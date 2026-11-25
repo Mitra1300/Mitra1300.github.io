@@ -1,0 +1,8 @@
+# A capo uniformi (LF) per tutti i file di testo, così git non avvisa a ogni commit su Windows
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.ttf binary
+*.woff2 binary
+*.glb binary
