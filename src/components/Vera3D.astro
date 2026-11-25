@@ -1,0 +1,51 @@
+---
+/**
+ * VERA in 3D. Mostra subito la foto statica del colore scelto e la sostituisce con il modello appena è pronto.
+ * Se WebGL manca o il caricamento fallisce, resta la foto.
+ * Props: colore iniziale, id della zona in cui il cursore muove il modello.
+ */
+interface Props { colore?: 'azzurro' | 'fucsia' | 'giallo' | 'lime'; zona?: string; class?: string }
+const { colore = 'azzurro', zona, class: classe = '' } = Astro.props;
+---
+
+<div class:list={['vera3d', classe]} data-vera3d data-colore={colore} data-zona={zona}>
+  <img
+    class="vera3d-foto"
+    src={`/img/render/${colore}-front34.webp`}
+    alt={`VERA ${colore}, vista di tre quarti`}
+    width="1200"
+    height="1500"
+    decoding="async"
+    fetchpriority="high"
+  />
+</div>
+
+<style>
+  .vera3d { position: relative; width: 100%; height: 100%; }
+  .vera3d :global(canvas) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
+  .vera3d-foto {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+    transition: opacity 240ms ease;
+  }
+  /* quando il modello è pronto la foto sfuma via; se c'è un errore la foto resta */
+  .vera3d:global(.is-ready) .vera3d-foto { opacity: 0; pointer-events: none; }
+  .vera3d:global(.is-error) :global(canvas) { display: none; }
+  .vera3d:global(.is-error) .vera3d-foto { opacity: 1; }
+</style>
+
+<script>
+  import { creaVisore, type NomeColore } from '../scripts/vera3d';
+
+  function supportaWebGL() {
+    try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-vera3d]').forEach((el) => {
+    if (!supportaWebGL()) { el.classList.add('is-error'); return; }
+    const zona = el.dataset.zona ? document.getElementById(el.dataset.zona) ?? undefined : undefined;
+    const visore = creaVisore({ contenitore: el, zona, colore: el.dataset.colore as NomeColore });
+    // accesso per i selettori di colore e per le verifiche
+    (el as HTMLElement & { visore?: typeof visore }).visore = visore;
+    el.dispatchEvent(new CustomEvent('vera3d:creato', { bubbles: true }));
+  });
+</script>

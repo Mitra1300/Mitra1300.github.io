@@ -1,16 +1,70 @@
 ---
-// Fase 0: pagina segnaposto. Lo scheletro vero arriva con la Fase 1.
+// Pagina di prova del modello 3D (prima della Fase 1). Solo il modello e i quattro colori: nessuna direzione visiva ancora.
+import Vera3D from '../components/Vera3D.astro';
+const colori = [
+  { id: 'azzurro', nome: 'Azzurro', hex: '#009ADE' },
+  { id: 'fucsia', nome: 'Fucsia', hex: '#F82DBB' },
+  { id: 'giallo', nome: 'Giallo', hex: '#FFEE00' },
+  { id: 'lime', nome: 'Lime', hex: '#9AF51B' },
+];
 ---
 
 <html lang="it">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="generator" content={Astro.generator} />
-		<title>VERA, sito in costruzione</title>
-	</head>
-	<body>
-		<h1>VERA</h1>
-		<p>Non per dire, ma per davvero.</p>
-	</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>VERA, prova del modello 3D</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <main>
+      <section class="prova" id="zona-hero" aria-labelledby="titolo">
+        <h1 id="titolo">VERA in 3D</h1>
+        <div class="palco"><Vera3D colore="azzurro" zona="zona-hero" /></div>
+        <div class="colori" role="group" aria-label="Colore di VERA">
+          {colori.map((c, i) => (
+            <button type="button" class="campione" style={`--c:${c.hex}`} data-colore={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+              <span class="pallino" aria-hidden="true"></span>{c.nome}
+            </button>
+          ))}
+        </div>
+        <p class="nota">Muovi il mouse sulla pagina: VERA ti segue. Sul telefono trascinala con un dito.</p>
+      </section>
+    </main>
+
+    <style is:global>
+      :root { --nero: #000; --bianco: #fff; color-scheme: light; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bianco); color: var(--nero); font: 400 1rem/1.5 'Geist', system-ui, sans-serif; }
+      .prova { min-height: 100svh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; justify-items: center; gap: 16px; padding: 24px 20px 32px; }
+      h1 { margin: 0; font-weight: 700; font-size: 1.125rem; letter-spacing: -0.01em; }
+      .palco { width: min(100%, 720px); height: 100%; min-height: 360px; }
+      .colori { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+      /* stato premuto segnalato con il colore, niente rimbalzo né sottolineature */
+      .campione {
+        display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
+        border-radius: 999px; border: 1.5px solid rgba(0, 0, 0, 0.14); background: transparent; color: inherit;
+        font: 600 0.9375rem/1 'Geist', system-ui, sans-serif; cursor: pointer;
+        transition: border-color 160ms ease, background-color 160ms ease;
+      }
+      .campione[aria-pressed='true'] { border-color: var(--nero); background: rgba(0, 0, 0, 0.04); }
+      @media (hover: hover) and (pointer: fine) { .campione:hover { border-color: var(--nero); } }
+      .campione:focus-visible { outline: 2px solid var(--nero); outline-offset: 3px; }
+      .pallino { width: 14px; height: 14px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+      .nota { margin: 0; font-size: 0.875rem; color: #555; text-align: center; }
+    </style>
+
+    <script>
+      const contenitore = document.querySelector<HTMLElement & { visore?: { impostaColore(c: string): void } }>('[data-vera3d]');
+      document.querySelectorAll<HTMLButtonElement>('.campione').forEach((b) => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('.campione').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          contenitore?.visore?.impostaColore(b.dataset.colore!);
+        });
+      });
+    </script>
+  </body>
 </html>
