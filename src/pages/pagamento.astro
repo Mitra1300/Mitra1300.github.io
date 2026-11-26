@@ -72,7 +72,7 @@ const METODI = [
             <div><dt>Consegna a</dt><dd data-e-indirizzo></dd></div>
             <div><dt>Consegna stimata</dt><dd data-e-consegna></dd></div>
             <div><dt>Pagamento</dt><dd data-e-metodo></dd></div>
-            <div class="pagamento-dettagli-totale"><dt>Totale</dt><dd class="prezzo" data-e-totale></dd></div>
+            <div class="pagamento-dettagli-totale"><dt>Totale</dt><dd class="prezzo totale-grande" data-e-totale></dd></div>
           </dl>
           <div class="riquadro pagamento-avviso">
             <p data-e-nota></p>
@@ -215,7 +215,6 @@ const METODI = [
   .pagamento-dettagli dt { color: var(--voce); }
   .pagamento-dettagli dd { margin: 0; overflow-wrap: anywhere; }
   .pagamento-dettagli-totale dt { color: var(--nero); font-weight: 600; }
-  .pagamento-dettagli-totale dd { font: 700 clamp(1.75rem, 3vw, 2.25rem)/1 var(--f-titoli); letter-spacing: -0.02em; }
   .pagamento-prodotti { list-style: none; display: grid; gap: 4px; }
   .pagamento-esito .riquadro { margin-bottom: 28px; }
 </style>

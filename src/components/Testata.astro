@@ -37,6 +37,19 @@ const VOCI_MENU = [...VOCI, { href: '/configura', etichetta: 'Configura la tua V
     </div>
   </div>
 </header>
+<script is:inline>
+  // L'altezza vera della testata cambia con la larghezza (navigazione impilata a sinistra). La si misura subito,
+  // in modo sincrono prima del primo disegno, e la si espone come --testata-reale: la usano gli elementi fermi (sticky),
+  // le altezze «schermo meno testata» e lo scroll alle ancore. global.css ne dà già un valore per larghezza, qui lo si corregge.
+  // Variabile separata da --testata, che è il minimo della barra: così la misura non si alimenta da sola.
+  (function () {
+    var t = document.currentScript && document.currentScript.previousElementSibling;
+    if (!t) return;
+    var misura = function () { document.documentElement.style.setProperty('--testata-reale', t.offsetHeight + 'px'); };
+    misura();
+    if ('ResizeObserver' in window) new ResizeObserver(misura).observe(t);
+  })();
+</script>
 
 <dialog class="menu-mobile" id="menu-mobile" aria-label="Menu">
   <div class="menu-mobile-dentro wrap">
@@ -85,14 +98,3 @@ const VOCI_MENU = [...VOCI, { href: '/configura', etichetta: 'Configura la tua V
   .menu-mobile nav a[aria-current='page'] { color: var(--voce); }
 </style>
 
-<script>
-  // l'altezza vera della testata cambia con la larghezza (navigazione impilata a sinistra):
-  // la si misura e la si espone come --testata-reale, usata da tutti gli elementi fermi (sticky) e dallo scroll alle ancore.
-  // Variabile separata da --testata, che è il minimo della barra: così la misura non si alimenta da sola.
-  const testata = document.querySelector<HTMLElement>('.testata');
-  if (testata) {
-    const misura = () => document.documentElement.style.setProperty('--testata-reale', `${testata.offsetHeight}px`);
-    new ResizeObserver(misura).observe(testata);
-    misura();
-  }
-</script>

@@ -65,6 +65,7 @@ spacing:
   larghezza: "1280px"
   sezione: "clamp(64px, 9vw, 128px)"
   testata: "76px"
+  testata-reale: "142px da 861 px, 76px fino a 860 px (misurata da Testata.astro)"
 components:
   pulsante:
     backgroundColor: "{colors.nero}"
@@ -180,7 +181,7 @@ Bianco e nero come struttura, quattro colori saturi del dispositivo come materia
 - **Label** (Geist 600, 0.9375rem): pulsanti, etichette dei campi, voce attiva della navigazione. Testo piccolo 0.875rem/1,45.
 
 ### Named Rules
-**La regola del peso unico.** CashMarket ha un solo peso (Bold Rounded, 700) e si usa sempre in grassetto, con spaziatura tra -0,02 e -0,04 em, mai più stretta: con CashMarket le lettere si toccano presto.
+**La regola del peso unico.** CashMarket ha un solo peso (Bold Rounded, 700) e si usa sempre in grassetto, con spaziatura tra -0,02 e -0,04 em, mai più stretta: con CashMarket le lettere si toccano presto. Vale per ogni uso, anche per le domande che si aprono e per i numeri dei passaggi.
 
 **La regola delle cqi.** La tipografia gigante si misura sul contenitore (`container-type: inline-size`, unità `cqi`), non sulla finestra: così il pay-off riempie esattamente le colonne laterali della hero a ogni larghezza.
 
@@ -193,7 +194,7 @@ Bianco e nero come struttura, quattro colori saturi del dispositivo come materia
 - Punti di rottura osservati: 760 px (hero del telefono), 860 px (testata, fascia, collage, collezione), 1024 px (griglia a 12).
 
 ### La home, dall'alto in basso
-1. **Hero** (altezza `100svh` meno la testata). Una griglia a tre colonne `1fr | 34% | 1fr`: le parole del pay-off stanno nelle colonne laterali, allineate verso il centro («non per | dire,» / «ma per | davvero»), e la colonna centrale del 34% è riservata a VERA 3D (altezza `min(56svh, 560px)`). Sotto, una riga a `5fr | 7fr`: a sinistra il micro-titolo in grigio voce (riga ufficiale della campagna), a destra h1 piccolo, prezzo e pillola «Scegli il tuo colore». **Al telefono** (sotto 760 px) le righe restano intere e si impilano: «non per dire,» sopra il modello, il modello (altezza `min(44svh, 380px)`), «ma per davvero» sotto.
+1. **Hero** (altezza `100svh` meno l'altezza vera della testata, `--testata-reale`). Una griglia a tre colonne `1fr | 34% | 1fr`: le parole del pay-off stanno nelle colonne laterali, allineate verso il centro («non per | dire,» / «ma per | davvero»), e la colonna centrale del 34% è riservata a VERA 3D (altezza `min(56svh, 560px)`). Sotto, una riga a `5fr | 7fr`: a sinistra il micro-titolo in grigio voce (riga ufficiale della campagna), a destra h1 piccolo, prezzo e pillola «Scegli il tuo colore». **Al telefono** (sotto 760 px) le righe restano intere e si impilano: «non per dire,» sopra il modello, il modello (altezza `min(44svh, 380px)`), «ma per davvero» sotto.
 2. **Fascia colore**. Sfondo `--c` a tutta larghezza, schede colore centrate in alto, tre cornici ad arco affiancate (ognuna un terzo, spazio 20 px) con le tre viste del render, e un piede con nome e prezzo a sinistra e la pillola «Vedi VERA [colore]» a destra. Sotto 860 px gli archi diventano una fila che scorre (74% ciascuno) con le frecce.
 3. **Collage**. Testo a sinistra (6 colonne: «what if» che si scurisce, paragrafo dell'interazione, pulsante secondario), foto della campagna a destra (6 colonne, raggio 16 px). Lo chiude il logo a tutta larghezza in fucsia, con due charm traslucidi appesi dall'alto nelle zone libere tra le lettere, mai sopra un testo.
 4. **Collezione dei charm**. Testata a `7fr | 5fr` (h2 e frase con il prezzo), poi tre charm scontornati direttamente sul bianco, grandi (proporzione 5:6), ognuno con la sua frase in CashMarket, e la pillola «Configura la tua VERA». Al telefono una colonna.
@@ -250,11 +251,25 @@ Il titolo visivo della fascia sono le schede stesse.
 
 ### Inputs / Fields
 - **Style:** etichetta sopra (Geist 600), campo di almeno 52 px, bordo #BDBDBD di 1,5 px, raggio 10 px, testo a 16 px; aiuto ed errore sotto il campo.
+- **Hover:** bordo grigio voce (`voce`); con il mouse soltanto.
 - **Focus:** bordo nero e anello nero di 2 px con 1 px di distacco.
 - **Error:** bordo e messaggio nel colore errore, messaggio in 600; gli esiti in `role="status"`.
+- **Blocco modulo** (`.blocco-modulo`, su `<fieldset>`): legenda in CashMarket `clamp(1.5rem, 2.4vw, 2rem)`, campi sotto con 16 px di spazio; i blocchi successivi sono separati da un filetto grigio. Due campi affiancati con `.coppia-campi` (vanno a capo sotto 220 px ciascuno).
+- **Scelta a scheda** (`.scelta-scheda`, label con radio): tutta la scheda è cliccabile, raggio 16 px, bordo grigio filetto; selezionata = bordo nero e fondo grigio chiaro; il focus da tastiera è un anello sulla scheda, non sul pallino. Per metodo di spedizione e di pagamento.
+
+### Acquisto e servizio (Fase 5c)
+Precisione prima dell'effetto: la stessa testa con parola gigante, ma bassa, e componenti condivisi.
+- **Testa bassa** (`<TestaPagina bassa>`): la parola gigante resta larga quanto il contenitore ma non supera il 22% dell'altezza dello schermo (`min(…, 22svh)` nel CSS, rifinito da JavaScript): il contenuto arriva subito. Su carrello, checkout, pagamento, aiuto (giallo), contatti (lime), privacy, termini, cookie.
+- **Parola con le gambe**: se la parola gigante contiene g, j, p, q o y, riceve 0,16 em di spazio sotto, così le gambe non toccano la riga dell'h1.
+- **Passaggi dell'acquisto** (`acquisto/Passi`): tre pillole numerate (carrello, dati e spedizione, pagamento); quelle fatte sono link, l'attuale è nera con `aria-current="step"`, le successive sono testo grigio. È l'unica numerazione ammessa, perché la sequenza è informazione.
+- **Conto** (`.conto`, riepilogo del carrello e dell'ordine): riquadro grigio chiaro di raggio 16 px, fermo a lato da 860 px; voci con etichetta in grigio voce e cifre tabellari; il totale dopo un filetto nero, in CashMarket `clamp(1.75rem, 3vw, 2.25rem)` (`.totale-grande`, usato anche nella conferma dell'ordine). Al telefono sta sotto il modulo.
+- **Nota del negozio simulato** (`.nota-simulata`): testo piccolo in grigio voce con un pallino fucsia di 10 px, sempre accanto all'azione che conferma.
+- **Domande** (`.domande` / `.domanda` su `<details>`): filetto nero in testa, domanda in CashMarket con un cerchio di 32 px che passa da più a meno; si aprono senza JavaScript.
+- **Pagine legali** (`servizio/Documento`): colonna di lettura di 65 caratteri, indice fermo a sinistra da 860 px con la sezione in lettura segnata dal pallino fucsia; al telefono l'indice è una fila di pillole che scorre.
+- **404**: fascia fucsia con «404» gigante in CashMarket e lo «0» inclinato di -13° e scivolato in basso, che ci arriva una volta al caricamento (fermo col movimento ridotto); sotto h1, frase e due pulsanti. Al telefono la fascia non è a tutta altezza.
 
 ### Navigation
-- **Testata** (dal video), bianca e fissa in alto: voci impilate a sinistra in Geist 0.9375rem grigio voce, la voce attiva in nero 600 con un pallino fucsia di 7 px; logo al centro (28 px di altezza); carrello a destra come pulsante a icona con contatore nero.
+- **Testata** (dal video), bianca e ferma in alto (`position: sticky`); la sua altezza vera, che con le voci impilate supera i 76 px della barra, è misurata subito e messa in `--testata-reale`, usata da elementi fermi, altezze a schermo e scroll alle ancore: voci impilate a sinistra in Geist 0.9375rem grigio voce, la voce attiva in nero 600 con un pallino fucsia di 7 px; logo al centro (28 px di altezza); carrello a destra come pulsante a icona con contatore nero.
 - **Telefono** (sotto 860 px): pulsante menu a sinistra che apre un foglio bianco a tutto schermo con voci in CashMarket separate da filetti grigi; dissolvenza di 220 ms in entrata e 160 ms in uscita.
 - **Piè di pagina** nero: logo fucsia, pay-off in CashMarket, quattro colonne di link (fucsia al passaggio), nota legale sul progetto speculativo e sul negozio simulato.
 

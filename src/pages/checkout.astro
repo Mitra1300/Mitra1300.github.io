@@ -25,8 +25,6 @@ const metodi = Object.values(SPEDIZIONE);
     <Passi attivo="dati" />
 
     <div class="checkout-impianto">
-      <Riepilogo />
-
       <form class="checkout-modulo" novalidate data-checkout-modulo>
         <p class="sr" role="status" data-checkout-annuncio></p>
 
@@ -104,6 +102,8 @@ const metodi = Object.values(SPEDIZIONE);
           <p class="nota-simulata">Nel passaggio successivo scegli come pagare: non ti chiederemo alcun dato della carta.</p>
         </div>
       </form>
+
+      <Riepilogo />
     </div>
   </div>
 </Base>
@@ -204,10 +204,8 @@ const metodi = Object.values(SPEDIZIONE);
 <style>
   .checkout-pagina { padding-bottom: clamp(64px, 9vw, 128px); }
 
-  /* telefono: il riepilogo sta sopra il modulo (si vede cosa si compra prima di scrivere); desktop: a destra, fermo */
+  /* il riepilogo viene dopo il modulo nel codice (ordine della tastiera = ordine di lettura): al telefono sta sotto, come nel pagamento; da 860 px a destra, fermo */
   .checkout-impianto { display: grid; gap: 40px; }
-  /* al telefono il modulo viene prima: il riepilogo completo lo spingeva giù di quasi uno schermo (come nel pagamento, sta sotto) */
-  @media (max-width: 859px) { .checkout-impianto > :global(.riepilogo-ordine) { order: 2; } }
   @media (min-width: 860px) {
     .checkout-impianto { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 48px; align-items: start; }
     .checkout-impianto > :global(.riepilogo-ordine) { grid-column: 2; grid-row: 1; }
@@ -215,11 +213,11 @@ const metodi = Object.values(SPEDIZIONE);
   }
 
   /* filetto nero in testa al modulo, come all'elenco del carrello; i blocchi si separano tra loro in global.css */
-  .checkout-modulo { display: grid; min-width: 0; padding-top: clamp(20px, 3vw, 28px); border-top: 1.5px solid var(--nero); }
+  .checkout-modulo { display: grid; min-width: 0; padding-top: clamp(20px, 3vw, 28px); border-top: 1.5px solid var(--nero); container-type: inline-size; }
 
-  /* CAP e provincia stretti, città larga; sotto 560 px un campo per riga */
+  /* CAP e provincia stretti, città larga; la misura è quella del modulo (che da 860 px sta in una colonna stretta), non della finestra */
   .checkout-terna { display: grid; gap: 16px; }
-  @media (min-width: 560px) {
+  @container (min-width: 460px) {
     .checkout-terna { grid-template-columns: 120px minmax(0, 1fr) 120px; }
   }
 

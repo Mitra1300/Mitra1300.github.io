@@ -30,6 +30,8 @@
   --r: 16px;
   --pillola: 999px;
   --testata: 76px;
+  /* altezza vera della testata, già giusta al primo disegno: sopra 860 px la navigazione è impilata (4 voci); Testata.astro la rimisura subito */
+  --testata-reale: 142px;
 
   --curva: cubic-bezier(0.23, 1, 0.32, 1);
   --curva-sposta: cubic-bezier(0.77, 0, 0.175, 1);
@@ -94,8 +96,6 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 .griglia { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px var(--spazio-griglia); }
 @media (min-width: 1024px) { .griglia { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
 .sezione { padding-block: clamp(64px, 9vw, 128px); }
-.testa-pagina { padding-block: clamp(40px, 6vw, 88px) clamp(24px, 3vw, 40px); }
-.testa-pagina p { color: var(--voce); max-width: 60ch; margin-top: 16px; }
 .misura { max-width: 65ch; }
 .voce { color: var(--voce); }
 .piccolo { font-size: 0.875rem; line-height: 1.45; }
@@ -174,6 +174,7 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 .fila { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 30%); gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding-bottom: 12px; scrollbar-width: thin; }
 .fila > * { scroll-snap-align: start; }
 .fila:focus-visible { outline-offset: 6px; }
+@media (max-width: 860px) { :root { --testata-reale: 76px; } }
 @media (max-width: 760px) { .fila { grid-auto-columns: 80%; } }
 
 /* ---------- Fase 5: il mondo della home esteso alle pagine interne (DESIGN.md) ---------- */
@@ -231,6 +232,8 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 }
 
 /* ---------- Fase 5c: acquisto e servizio. Precisione prima dell'effetto: stessa tipografia, componenti condivisi ---------- */
+/* il tetto del 22% vale già nel CSS (niente salto quando parte lo script, e anche senza JavaScript) */
+.testa-gigante--bassa .testa-gigante-parola { font-size: min(calc(100cqi / (var(--n) * 0.6)), 22svh); }
 .testa-gigante--bassa { padding-block: clamp(16px, 2.5vw, 32px) clamp(24px, 3.5vw, 44px); }
 .testa-gigante--bassa .testa-gigante-piede { margin-top: clamp(12px, 2vw, 24px); }
 
@@ -244,7 +247,7 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 }
 .passi a::before, .passi span::before {
   content: counter(passo); display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
-  background: var(--grigio-1); color: var(--nero); font: 700 0.9375rem/1 var(--f-titoli); font-variant-numeric: tabular-nums;
+  background: var(--grigio-1); color: var(--nero); font: 700 0.9375rem/1 var(--f-titoli); letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
 }
 .passi a { color: var(--nero); }
 @media (hover: hover) and (pointer: fine) { .passi a:hover { border-color: var(--nero); } }
@@ -255,10 +258,8 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 .blocco-modulo { margin: 0; padding: 0 0 clamp(28px, 4vw, 40px); border: 0; display: grid; gap: 16px; min-width: 0; }
 .blocco-modulo + .blocco-modulo { padding-top: clamp(28px, 4vw, 40px); border-top: 1px solid var(--grigio-2); }
 .blocco-modulo > legend { float: left; width: 100%; padding: 0; margin-bottom: 4px; font: 700 clamp(1.5rem, 2.4vw, 2rem)/1.05 var(--f-titoli); letter-spacing: -0.02em; }
-.blocco-modulo > legend + * { clear: left; }
 .coppia-campi { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
-.campo input::placeholder, .campo textarea::placeholder { color: #767676; }
-@media (hover: hover) and (pointer: fine) { .campo input:hover:not(:focus), .campo select:hover:not(:focus), .campo textarea:hover:not(:focus) { border-color: #8a8a8a; } }
+@media (hover: hover) and (pointer: fine) { .campo input:hover:not(:focus), .campo select:hover:not(:focus), .campo textarea:hover:not(:focus) { border-color: var(--voce); } }
 
 /* scelta a scheda (metodo di spedizione, di pagamento): tutta la scheda è cliccabile, la selezionata ha il bordo nero */
 .scelta-scheda {
@@ -268,8 +269,9 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 }
 .scelta-scheda input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--nero); }
 .scelta-scheda:has(input:checked) { border-color: var(--nero); background: var(--grigio-1); }
+.scelta-scheda input:focus-visible { outline: none; } /* l’anello lo porta la scheda intera, non il pallino */
 .scelta-scheda:has(input:focus-visible) { outline: 2px solid var(--nero); outline-offset: 3px; }
-@media (hover: hover) and (pointer: fine) { .scelta-scheda:hover { border-color: #8a8a8a; } .scelta-scheda:has(input:checked):hover { border-color: var(--nero); } }
+@media (hover: hover) and (pointer: fine) { .scelta-scheda:hover { border-color: var(--voce); } .scelta-scheda:has(input:checked):hover { border-color: var(--nero); } }
 
 /* conto (riepilogo del carrello e dell'ordine): totale in CashMarket, grande */
 .conto { border-radius: var(--r); background: var(--grigio-1); padding: clamp(20px, 3vw, 28px); display: grid; gap: 16px; }
@@ -281,7 +283,8 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 .conto-voci dd { margin: 0; font-variant-numeric: tabular-nums; }
 .conto-voci .conto-totale { padding-top: 14px; margin-top: 6px; border-top: 1.5px solid var(--nero); }
 .conto-voci .conto-totale dt { color: var(--nero); font-weight: 600; }
-.conto-voci .conto-totale dd { font: 700 clamp(1.75rem, 3vw, 2.25rem)/1 var(--f-titoli); letter-spacing: -0.02em; }
+/* totale grande in CashMarket: nel conto e nella conferma dell’ordine */
+.conto-voci .conto-totale dd, .totale-grande { font: 700 clamp(1.75rem, 3vw, 2.25rem)/1 var(--f-titoli); letter-spacing: -0.02em; }
 
 /* nota del negozio simulato: sempre visibile vicino all'azione, mai nascosta in fondo */
 .nota-simulata { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; margin: 0; font-size: 0.875rem; line-height: 1.45; color: var(--voce); }
@@ -292,7 +295,7 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 .domanda { border-bottom: 1px solid var(--grigio-2); }
 .domanda > summary {
   display: grid; grid-template-columns: minmax(0, 1fr) 32px; gap: 16px; align-items: center; min-height: 64px; padding: 14px 0;
-  list-style: none; cursor: pointer; font: 700 clamp(1.125rem, 1.8vw, 1.375rem)/1.15 var(--f-titoli); letter-spacing: -0.01em;
+  list-style: none; cursor: pointer; font: 700 clamp(1.125rem, 1.8vw, 1.375rem)/1.15 var(--f-titoli); letter-spacing: -0.02em;
 }
 .domanda > summary::-webkit-details-marker { display: none; }
 .domanda > summary::after {
