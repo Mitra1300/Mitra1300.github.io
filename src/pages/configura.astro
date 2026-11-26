@@ -1,121 +1,184 @@
 ---
 /**
  * Configuratore: colore e charm facoltativo, con il modello 3D che cambia colore dal vivo.
- * I colori sono un gruppo di pulsanti con aria-pressed, i charm un gruppo di radio (SceltaCharm).
+ * Il primo schermo è una fascia nel colore scelto (come la fascia della home): a sinistra VERA 3D grande in una cornice
+ * ad arco traslucida, a destra la scelta. Il colore scelto riempie tutta la scena (variabile --c sul modulo).
+ * In fondo una barra fissa al bordo inferiore con riepilogo, totale e aggiunta al carrello: il totale si vede sempre.
+ * I colori sono un gruppo di pulsanti con aria-pressed (schede colore), i charm un gruppo di radio (SceltaCharm).
  * Accetta ?colore=lime&charm=charm-3 per partire da una scelta (link dalle schede e dalla pagina dei charm).
  */
 import Base from '../layouts/Base.astro';
 import Vera3D from '../components/Vera3D.astro';
 import Icona from '../components/Icona.astro';
 import SceltaCharm from '../components/negozio/SceltaCharm.astro';
-import { COLORI, PREZZI, euro } from '../data/vera';
+import { COLORI, CHARM, PREZZI, euro } from '../data/vera';
+
+// per lo script in linea che applica la scelta dell'indirizzo prima che la pagina si disegni
+const coloriHex = Object.fromEntries(COLORI.map((c) => [c.id, c.hex]));
+const idCharm = CHARM.map((c) => c.id);
 ---
 <Base
   titolo="Configura la tua VERA: colore e charm"
   descrizione="Scegli uno dei quattro colori traslucidi, aggancia un charm in gomma se vuoi e guarda il modello cambiare mentre decidi."
   attiva="negozio"
 >
-  <div class="wrap config griglia">
-    <div class="config-palco" id="palco-config">
-      <div class="arco" data-arco style={`--c:${COLORI[0].hex}`}>
-        <Vera3D colore="azzurro" zona="palco-config" />
-        <img class="config-charm" data-charm-anteprima src="/img/charm/charm-1.webp" alt="" width="600" height="720" hidden />
+  <form class="config fascia-prodotto" data-form-config style={`--c:${COLORI[0].hex}`} novalidate aria-labelledby="h1-config">
+    <div class="wrap griglia config-griglia">
+      <div class="config-palco" id="palco-config">
+        <div class="cornice-arco config-arco">
+          <Vera3D colore="azzurro" zona="palco-config" />
+        </div>
       </div>
-    </div>
 
-    <div class="config-pannello">
-      <h1>Configura la tua VERA</h1>
-      <p class="voce intro">Scegli il colore e, se vuoi, aggancia un charm. Il modello cambia mentre scegli; muovi il cursore sopra per girarlo.</p>
+      <div class="config-pannello">
+        <h1 id="h1-config">Configura la tua VERA</h1>
+        <p class="intro">Scegli il colore e, se vuoi, aggancia un charm. Il modello cambia mentre scegli; muovi il cursore sopra per girarlo.</p>
 
-      <form class="config-form" data-form-config novalidate>
         <div class="blocco">
           <p class="etichetta" id="et-colore-config">1. Colore: <b data-nome-colore>{COLORI[0].nome}</b></p>
-          <div class="campioni" role="group" aria-labelledby="et-colore-config">
+          <div class="schede-colore config-colori" role="group" aria-labelledby="et-colore-config">
             {COLORI.map((c, i) => (
-              <button type="button" class="campione" style={`--c:${c.hex}`} data-colore={c.id} aria-label={c.nome} aria-pressed={i === 0 ? 'true' : 'false'}></button>
+              <button type="button" class="scheda-colore" data-scegli-colore={c.id} style={`--punto:${c.hex}`} aria-pressed={i === 0 ? 'true' : 'false'}><span class="punto" aria-hidden="true"></span>{c.nome}</button>
             ))}
           </div>
         </div>
 
         <div class="blocco"><SceltaCharm nome="charm-config" legenda="2. Charm" /></div>
 
-        <div class="riepilogo riquadro">
-          <div>
-            <p class="riepilogo-nome" data-riepilogo>VERA {COLORI[0].nome}</p>
-            <p class="piccolo voce" data-riepilogo-charm>Senza charm</p>
-          </div>
-          <p class="riepilogo-totale"><span class="voce piccolo">Totale</span><span class="prezzo" data-totale aria-live="polite">{euro(PREZZI.dispositivo)}</span></p>
-        </div>
-
-        <button type="submit" class="pulsante pulsante--blocco">Aggiungi al carrello<span class="freccia"><Icona nome="freccia" /></span></button>
-        <p class="esito piccolo" role="status" data-esito></p>
-      </form>
-
-      <p class="piccolo voce dopo">Specifiche, misure e viste sono nella <a class="link" data-link-scheda href="/vera-azzurro">scheda di VERA {COLORI[0].nome}</a>. Il negozio è simulato: nessun ordine parte davvero.</p>
+        <p class="piccolo dopo">Specifiche, misure e viste sono nella <a class="link" data-link-scheda href="/vera-azzurro">scheda di VERA {COLORI[0].nome}</a>. Il negozio è simulato: nessun ordine parte davvero.</p>
+      </div>
     </div>
-  </div>
+
+    <!-- barra del riepilogo: resta attaccata al bordo inferiore finché il configuratore è sullo schermo -->
+    <div class="wrap config-barra-palco">
+      <div class="config-barra">
+        <div class="barra-scelta">
+          <span class="barra-charm" data-barra-charm hidden>
+            <img data-barra-charm-foto src="/img/charm-vere/charm-1-opaco.webp" alt="" width="625" height="900" loading="lazy" decoding="async" hidden />
+          </span>
+          <div class="barra-testo">
+            <p class="barra-nome" data-riepilogo>VERA {COLORI[0].nome}</p>
+            <p class="piccolo barra-dettaglio" data-riepilogo-charm>Senza charm</p>
+          </div>
+        </div>
+        <p class="barra-totale"><span class="piccolo">Totale</span><span class="prezzo" data-totale aria-live="polite">{euro(PREZZI.dispositivo)}</span></p>
+        <button type="submit" class="pulsante barra-pulsante">Aggiungi al carrello<span class="freccia"><Icona nome="freccia" /></span></button>
+        <p class="esito piccolo" role="status" data-esito></p>
+      </div>
+    </div>
+
+    <!-- scelta dall'indirizzo applicata subito (colore della scena, modello e foto di riserva, charm), senza lampo dell'azzurro -->
+    <script is:inline define:vars={{ coloriHex, idCharm }}>
+      (function () {
+        var form = document.querySelector('[data-form-config]');
+        if (!form) return;
+        var p = new URLSearchParams(location.search);
+        var col = p.get('colore');
+        if (col && coloriHex[col]) {
+          form.style.setProperty('--c', coloriHex[col]);
+          var v = form.querySelector('[data-vera3d]');
+          if (v) {
+            v.setAttribute('data-colore', col);
+            var foto = v.querySelector('.vera3d-foto');
+            if (foto) foto.src = '/img/render/' + col + '-front34.webp';
+          }
+        }
+        var ch = p.get('charm');
+        if (ch && idCharm.indexOf(ch) !== -1) {
+          var r = form.querySelector('input[name="charm-config"][value="' + ch + '"]');
+          if (r) r.checked = true;
+        }
+      })();
+    </script>
+  </form>
 </Base>
 
 <style>
-  .config { padding-block: clamp(24px, 4vw, 56px) clamp(64px, 9vw, 128px); align-items: start; }
+  /* ---------- scena: fascia nel colore scelto (.fascia-prodotto) ---------- */
+  .config { padding-block: clamp(24px, 4vw, 56px) 16px; }
+  /* tutto ciò che sta sulla fascia è nero (regola della fascia, DESIGN.md) */
+  .config { --sc-fondo: rgba(255, 255, 255, 0.4); --sc-voce: var(--nero); }
+  .config-griglia { align-items: start; }
   .config-palco { grid-column: span 7; }
-  .config-pannello { grid-column: span 5; min-width: 0; }
+  .config-pannello { grid-column: span 5; min-width: 0; display: grid; gap: 28px; align-content: start; }
   @media (min-width: 1024px) { .config-palco { position: sticky; top: calc(var(--testata) + 16px); } }
 
-  /* cornice ad arco con la tinta del colore scelto */
-  .arco {
-    position: relative;
-    height: min(calc(100svh - var(--testata) - 48px), 780px, 125vw); aspect-ratio: 4 / 5; width: auto; max-width: 100%;
-    margin-inline: auto; border-radius: 999px 999px var(--r) var(--r); overflow: hidden;
-    background: color-mix(in srgb, var(--c) 22%, var(--bianco));
-    padding: clamp(16px, 4vw, 48px);
-    transition: background-color 240ms ease;
-  }
-  /* anteprima del charm scelto: in basso a destra, nessun testo nella cornice */
-  .config-charm {
-    position: absolute; right: 6%; bottom: 4%; width: 22%; height: auto; pointer-events: none;
-    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.12));
+  /* arco traslucido sopra il colore, come le cornici della home; lascia spazio alla barra in basso */
+  .config-arco {
+    height: min(calc(100svh - var(--testata) - 150px), 760px, 125vw); width: auto; max-width: 100%;
+    margin-inline: auto; padding: clamp(16px, 4vw, 48px);
+    background: rgba(255, 255, 255, 0.32); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55);
   }
 
-  .intro { margin-top: 16px; max-width: 46ch; }
-  .config-form { margin-top: 32px; display: grid; gap: 28px; }
-  .etichetta { font-weight: 600; font-size: 0.9375rem; margin-bottom: 12px; }
-  .etichetta b { font-weight: 400; color: var(--voce); }
-  @media (hover: hover) and (pointer: fine) {
-    .campione[aria-pressed='false']:hover { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 0 0 3px var(--bianco), 0 0 0 5px var(--grigio-2); }
-  }
+  .config-pannello h1 { font-size: clamp(2.5rem, 4.6vw, 4rem); }
+  .intro { margin: 0; max-width: 46ch; }
+  .etichetta { font-weight: 600; font-size: 0.9375rem; margin: 0 0 12px; }
+  .etichetta b { font-weight: 400; }
 
-  .riepilogo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; }
-  .riepilogo p { margin: 0; }
-  .riepilogo-nome { font-weight: 600; }
-  .riepilogo-totale { display: grid; justify-items: end; gap: 2px; }
-  .riepilogo-totale .prezzo { font-size: 1.375rem; font-weight: 600; }
-  .esito { min-height: 1.45em; margin-top: -16px; }
-  .dopo { margin-top: 24px; max-width: 52ch; }
+  /* schede colore sulla fascia: l'attiva ha fondo nero e testo nel colore della scena */
+  .config-colori .scheda-colore { gap: 10px; min-height: 44px; padding: 0 18px 0 14px; font-size: 1.125rem; }
+  .punto { width: 14px; height: 14px; border-radius: 50%; background: var(--punto); box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.35); flex: none; }
+  .scheda-colore[aria-pressed='true'] .punto { box-shadow: none; }
+  .scheda-colore:active { background: rgba(0, 0, 0, 0.16); }
+  .scheda-colore[aria-pressed='true']:active { background: var(--nero); }
+  .scheda-colore:focus-visible { outline: 3px solid var(--nero); outline-offset: 3px; }
+
+  .dopo { margin: 0; max-width: 52ch; }
+
+  /* ---------- barra del riepilogo ---------- */
+  .config-barra-palco { position: sticky; bottom: 12px; z-index: 2; margin-top: clamp(32px, 5vw, 64px); }
+  .config-barra {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px 24px;
+    background: var(--bianco); color: var(--nero); border-radius: var(--r); padding: 12px 12px 12px 16px;
+  }
+  .config-barra p { margin: 0; }
+  .barra-scelta { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .barra-charm { width: 40px; height: 48px; flex: none; border-radius: 8px; display: grid; place-items: center; background: var(--grigio-1); overflow: hidden; }
+  .barra-charm img { width: 100%; height: 100%; object-fit: contain; padding: 3px; }
+  /* charm senza foto vera: solo il colore della faccina; la frase è scritta accanto */
+  .barra-charm--tinta { background: var(--tinta); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+  .barra-testo { min-width: 0; }
+  .barra-nome { font-family: var(--f-titoli); font-weight: 700; font-size: 1.125rem; letter-spacing: -0.02em; line-height: 1.15; }
+  .barra-dettaglio { color: var(--voce); overflow-wrap: anywhere; }
+  .barra-totale { display: grid; justify-items: end; gap: 2px; }
+  .barra-totale .piccolo { color: var(--voce); }
+  .barra-totale .prezzo { font-family: var(--f-titoli); font-weight: 700; font-size: clamp(1.25rem, 2vw, 1.625rem); letter-spacing: -0.02em; line-height: 1; }
+  .esito { grid-column: 1 / -1; }
+  /* vuoto non occupa spazio, ma resta nella pagina perché i lettori di schermo annuncino l'esito */
+  .esito:empty { margin-top: -12px; }
 
   @media (max-width: 1023px) {
     .config-palco, .config-pannello { grid-column: auto; }
-    .arco { height: min(62svh, 125vw - 40px); }
+    /* altezza dalla larghezza utile (finestra meno i margini): l'arco 4:5 non viene mai schiacciato da max-width */
+    .config-arco { height: min(52svh, (100vw - 2 * var(--margine)) * 1.25); }
+  }
+  @media (max-width: 640px) {
+    /* al telefono: nome e totale sulla prima riga, pulsante a tutta larghezza sotto */
+    .config-barra { grid-template-columns: minmax(0, 1fr) auto; padding: 12px; }
+    .barra-pulsante { grid-column: 1 / -1; width: 100%; }
   }
 </style>
 
 <script>
   import { aggiungi } from '../scripts/carrello';
-  import { CHARM, COLORI, PREZZI, euro, type IdColore } from '../data/vera';
+  import { CHARM, COLORI, PREZZI, colore as trovaColore, euro, type IdColore } from '../data/vera';
 
   type ElementoVisore = HTMLElement & { visore?: { impostaColore(nome: IdColore): void } };
   const form = document.querySelector<HTMLFormElement>('[data-form-config]');
   const visivo = document.querySelector<ElementoVisore>('[data-vera3d]');
-  const arco = document.querySelector<HTMLElement>('[data-arco]');
-  const anteprima = document.querySelector<HTMLImageElement>('[data-charm-anteprima]');
 
   if (form) {
-    const pulsanti = [...form.querySelectorAll<HTMLButtonElement>('[data-colore]')];
+    // attenzione: anche il visore 3D ha data-colore, per questo i pulsanti usano data-scegli-colore
+    const pulsanti = [...form.querySelectorAll<HTMLButtonElement>('[data-scegli-colore]')];
     const totale = form.querySelector<HTMLElement>('[data-totale]')!;
     const riepilogo = form.querySelector<HTMLElement>('[data-riepilogo]')!;
     const riepilogoCharm = form.querySelector<HTMLElement>('[data-riepilogo-charm]')!;
     const esito = form.querySelector<HTMLElement>('[data-esito]')!;
-    const linkScheda = document.querySelector<HTMLAnchorElement>('[data-link-scheda]');
+    const linkScheda = form.querySelector<HTMLAnchorElement>('[data-link-scheda]');
+    const anteprima = form.querySelector<HTMLElement>('[data-barra-charm]')!;
+    const anteprimaFoto = form.querySelector<HTMLImageElement>('[data-barra-charm-foto]')!;
+    // solo i charm 1-3 hanno una foto vera
+    const CON_FOTO = new Set(['charm-1', 'charm-2', 'charm-3']);
 
     // scelta iniziale dall'indirizzo, se valida
     const parametri = new URLSearchParams(location.search);
@@ -130,10 +193,11 @@ import { COLORI, PREZZI, euro } from '../data/vera';
     const charm = () => form.querySelector<HTMLInputElement>('input[name="charm-config"]:checked')?.value || '';
 
     function applicaColore() {
-      const c = COLORI.find((x) => x.id === colore)!;
-      pulsanti.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.colore === colore)));
+      const c = trovaColore(colore);
+      pulsanti.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scegliColore === colore)));
       form!.querySelector('[data-nome-colore]')!.textContent = c.nome;
-      arco?.style.setProperty('--c', c.hex);
+      // il colore scelto riempie tutta la scena
+      form!.style.setProperty('--c', c.hex);
       // il modello cambia dal vivo; finché non è pronto cambia la foto di riserva
       visivo?.visore?.impostaColore(colore);
       const foto = visivo?.querySelector<HTMLImageElement>('.vera3d-foto');
@@ -143,21 +207,26 @@ import { COLORI, PREZZI, euro } from '../data/vera';
     }
 
     function aggiorna() {
-      const c = COLORI.find((x) => x.id === colore)!;
+      const c = trovaColore(colore);
       const ch = CHARM.find((x) => x.id === charm());
       riepilogo.textContent = `VERA ${c.nome}`;
       riepilogoCharm.textContent = ch ? `con il charm «${ch.frase}»` : 'Senza charm';
       totale.textContent = euro(PREZZI.dispositivo + (ch ? PREZZI.charm : 0));
-      if (anteprima) {
-        anteprima.hidden = !ch;
-        if (ch) anteprima.src = `/img/charm/${ch.id}.webp`;
+      // anteprima del charm nella barra: la foto vera, oppure il colore della faccina
+      anteprima.hidden = !ch;
+      if (ch) {
+        const conFoto = CON_FOTO.has(ch.id);
+        anteprima.classList.toggle('barra-charm--tinta', !conFoto);
+        anteprima.style.setProperty('--tinta', trovaColore(ch.faccina).hex);
+        anteprimaFoto.hidden = !conFoto;
+        if (conFoto) anteprimaFoto.src = `/img/charm-vere/${ch.id}-opaco.webp`;
       }
     }
 
     form.addEventListener('click', (e) => {
-      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-colore]');
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-scegli-colore]');
       if (!b) return;
-      colore = b.dataset.colore as IdColore;
+      colore = b.dataset.scegliColore as IdColore;
       applicaColore();
     });
     form.addEventListener('change', aggiorna);
@@ -168,7 +237,7 @@ import { COLORI, PREZZI, euro } from '../data/vera';
       e.preventDefault();
       const ch = charm();
       aggiungi({ tipo: 'dispositivo', colore, ...(ch ? { charm: ch } : {}), qta: 1 });
-      esito.textContent = `VERA ${COLORI.find((x) => x.id === colore)!.nome} aggiunta al carrello.`;
+      esito.textContent = `VERA ${trovaColore(colore).nome} aggiunta al carrello.`;
       window.dispatchEvent(new Event('vera:apri-carrello'));
     });
 

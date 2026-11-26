@@ -1,13 +1,20 @@
 ---
 /**
- * Scelta facoltativa di un charm: gruppo di radio nativi (frecce da tastiera, un solo valore).
- * Ogni voce mostra la foto del charm; il nome accessibile è la sua frase.
- * Sotto il gruppo una riga dice cosa è scelto. Chi usa il componente legge `input[name=<nome>]:checked`.
+ * Scelta facoltativa di un charm: gruppo di radio nativi (frecce da tastiera, un solo valore, «nessuno» possibile).
+ * I charm 1-3 mostrano la foto vera (slide 41 della presentazione, public/img/charm-vere/).
+ * I charm 4-8 non hanno ancora una foto vera e le immagini in /img/charm/ hanno le targhette illeggibili:
+ * al loro posto la frase stessa, in una piccola tessera nel colore della faccina (.charm-frase-grande ridotta).
+ * Il nome accessibile di ogni voce è la sua frase. Sotto il gruppo una riga dice cosa è scelto.
+ * Chi usa il componente legge `input[name=<nome>]:checked`.
  * Props: nome del gruppo, testo della legenda, charm iniziale (id o vuoto).
+ * Variabili per adattarlo al fondo (es. su una fascia colore): --sc-fondo (riquadro delle foto), --sc-voce (testo secondario).
  */
-import { CHARM, PREZZI, euro } from '../../data/vera';
+import { CHARM, PREZZI, colore, euro } from '../../data/vera';
 interface Props { nome?: string; legenda?: string; iniziale?: string }
 const { nome = 'charm', legenda = 'Charm', iniziale = '' } = Astro.props;
+// solo per questi esiste una foto vera (larghezza in pixel, altezza 900)
+const FOTO: Record<string, number> = { 'charm-1': 625, 'charm-2': 623, 'charm-3': 613 };
+const CON_FOTO = new Set(Object.keys(FOTO));
 ---
 <fieldset class="scelta-charm" data-scelta-charm>
   <legend class="sc-legenda">{legenda} <span class="sc-facoltativo">facoltativo, {euro(PREZZI.charm)} in più</span></legend>
@@ -19,7 +26,9 @@ const { nome = 'charm', legenda = 'Charm', iniziale = '' } = Astro.props;
     {CHARM.map((c) => (
       <label class="sc-voce">
         <input type="radio" name={nome} value={c.id} checked={iniziale === c.id} data-frase={c.frase} />
-        <img src={`/img/charm/${c.id}.webp`} alt="" width="600" height="720" loading="lazy" decoding="async" />
+        {CON_FOTO.has(c.id)
+          ? <img src={`/img/charm-vere/${c.id}-opaco.webp`} alt="" width={FOTO[c.id]} height="900" loading="lazy" decoding="async" />
+          : <span class="charm-frase-grande sc-tessera" style={`--c:${colore(c.faccina).hex}`} aria-hidden="true">{c.frase}</span>}
         <span class="sr">Charm «{c.frase}»</span>
       </label>
     ))}
@@ -30,24 +39,40 @@ const { nome = 'charm', legenda = 'Charm', iniziale = '' } = Astro.props;
 <style>
   .scelta-charm { border: 0; margin: 0; padding: 0; min-width: 0; }
   .sc-legenda { padding: 0; font-weight: 600; font-size: 0.9375rem; margin-bottom: 12px; }
-  .sc-facoltativo { font-weight: 400; color: var(--voce); }
-  .sc-griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+  .sc-facoltativo { font-weight: 400; color: var(--sc-voce, var(--voce)); }
+  .sc-griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 10px; }
+
+  /* ogni voce è un riquadro 5:6; lo stato si legge dall'anello, mai da una scala */
   .sc-voce {
-    position: relative; display: grid; place-items: center; aspect-ratio: 5 / 6; min-height: 64px;
-    border-radius: 12px; background: var(--grigio-1); cursor: pointer;
-    box-shadow: inset 0 0 0 1.5px transparent;
+    position: relative; display: grid; aspect-ratio: 5 / 6; min-height: 72px;
+    border-radius: 12px; background: var(--sc-fondo, var(--grigio-1)); cursor: pointer;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
     transition: box-shadow 160ms ease, background-color 160ms ease;
   }
   /* il radio resta nel flusso della tastiera ma non si vede: lo stato lo mostra il riquadro */
-  .sc-voce input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-  .sc-voce img { width: 82%; height: 82%; object-fit: contain; pointer-events: none; }
-  .sc-nessuno span { font-size: 0.8125rem; font-weight: 600; color: var(--voce); }
-  @media (hover: hover) and (pointer: fine) { .sc-voce:hover { box-shadow: inset 0 0 0 1.5px var(--grigio-2); background: #ebebeb; } }
-  .sc-voce:active { background: var(--grigio-2); }
-  .sc-voce:has(input:checked) { box-shadow: inset 0 0 0 2px var(--nero); background: var(--bianco); }
-  .sc-voce:has(input:checked) span { color: var(--nero); }
-  .sc-voce:has(input:focus-visible) { outline: 2px solid var(--nero); outline-offset: 3px; }
-  .sc-scelto { margin-top: 10px; color: var(--voce); min-height: 1.45em; }
+  .sc-voce input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+  .sc-voce img { width: 100%; height: 100%; padding: 8%; object-fit: contain; pointer-events: none; }
+  .sc-nessuno { place-items: center; }
+  .sc-nessuno span { font-size: 0.8125rem; font-weight: 600; }
+
+  /* tessera con la frase: la versione ridotta di .charm-frase-grande, che riempie il riquadro */
+  .sc-tessera {
+    aspect-ratio: auto; width: 100%; height: 100%; padding: 10%; border-radius: 12px;
+    font-size: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem); line-height: 1.05; letter-spacing: -0.02em;
+    overflow-wrap: anywhere; pointer-events: none;
+    /* filetto: la tessera resta distinta anche su una fascia del suo stesso colore */
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .sc-voce:hover { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 0 0 3px var(--bianco), 0 0 0 5px rgba(0, 0, 0, 0.25); }
+  }
+  /* pressione: l'anello si scurisce, il riquadro non cambia misura */
+  .sc-voce:active { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 0 0 3px var(--bianco), 0 0 0 5px rgba(0, 0, 0, 0.5); }
+  .sc-voce:has(input:checked) { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 0 0 3px var(--bianco), 0 0 0 5px var(--nero); }
+  .sc-nessuno:has(input:checked) { background: var(--nero); color: var(--bianco); }
+  .sc-voce:has(input:focus-visible) { outline: 2px solid var(--nero); outline-offset: 8px; }
+  .sc-scelto { margin-top: 12px; color: var(--sc-voce, var(--voce)); min-height: 1.45em; }
 </style>
 
 <script>

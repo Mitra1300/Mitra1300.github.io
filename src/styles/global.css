@@ -176,8 +176,62 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 .fila:focus-visible { outline-offset: 6px; }
 @media (max-width: 760px) { .fila { grid-auto-columns: 80%; } }
 
+/* ---------- Fase 5: il mondo della home esteso alle pagine interne (DESIGN.md) ---------- */
+/* testa gigante (componente TestaPagina) */
+.testa-gigante { padding-block: clamp(24px, 4vw, 56px) clamp(32px, 5vw, 64px); }
+.testa-gigante--colore { background: var(--c); }
+.testa-gigante-palco { container-type: inline-size; }
+.testa-gigante-parola {
+  margin: 0; font-family: var(--f-titoli); font-weight: 700; line-height: 0.86; letter-spacing: -0.04em;
+  /* CashMarket ha caratteri larghi circa 0,62 em: con --n caratteri la parola riempie la larghezza */
+  font-size: calc(100cqi / (var(--n) * 0.6)); white-space: nowrap; width: max-content; max-width: none; margin-inline: auto;
+}
+.testa-lettera { display: inline-block; animation: testa-entra 420ms var(--curva) backwards; animation-delay: calc(var(--w) * 90ms + var(--l) * 22ms + 80ms); }
+@keyframes testa-entra { 0% { opacity: 0; transform: translateY(0.14em); } }
+.testa-gigante-piede { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px 24px; align-items: end; margin-top: clamp(20px, 3vw, 40px); }
+.testa-gigante-micro { color: var(--voce); margin: 0; max-width: 32ch; }
+.testa-gigante--colore .testa-gigante-micro { color: var(--nero); }
+.testa-gigante-azione { justify-self: end; max-width: 32rem; display: grid; gap: 12px; justify-items: start; }
+.testa-gigante-azione h1 { font-size: clamp(1.375rem, 2vw, 1.75rem); letter-spacing: -0.02em; line-height: 1.1; }
+.testa-gigante-azione p { margin: 0; color: var(--voce); }
+.testa-gigante--colore .testa-gigante-azione p { color: var(--nero); }
+@media (max-width: 760px) {
+  .testa-gigante-piede { grid-template-columns: minmax(0, 1fr); }
+  .testa-gigante-azione { justify-self: start; }
+}
+
+/* cornice ad arco, come nella fascia della home */
+.cornice-arco { display: block; aspect-ratio: 4 / 5; border-radius: 999px 999px 28px 28px; overflow: hidden; background: color-mix(in srgb, var(--c, var(--grigio-1)) 24%, var(--bianco)); transition: background-color 240ms ease; }
+.cornice-arco img { width: 100%; height: 100%; object-fit: contain; }
+.cornice-arco--piena { background: var(--c); }
+
+/* fascia nel colore del prodotto, a tutta larghezza */
+.fascia-prodotto { background: var(--c); color: var(--nero); padding-block: clamp(56px, 7vw, 96px); transition: background-color 240ms ease; }
+
+/* riga di testa di una sezione: titolo a sinistra, azione a destra */
+.testa-sezione { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; margin-bottom: clamp(24px, 3vw, 40px); }
+.testa-sezione p { margin: 0; max-width: 46ch; color: var(--voce); }
+
+/* scheda attiva in una fila di schede (come la fascia della home): fondo nero, testo nel colore */
+.schede-colore { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.scheda-colore {
+  display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: var(--pillola); border: 2px solid var(--nero); background: transparent; color: var(--nero);
+  font: 700 clamp(1.125rem, 2vw, 1.625rem)/1 var(--f-titoli); letter-spacing: -0.02em; transition: background-color 240ms ease, color 240ms ease;
+}
+.scheda-colore[aria-pressed='true'], .scheda-colore[aria-current='page'], .scheda-colore[aria-current='true'] { background: var(--nero); color: var(--c, var(--bianco)); }
+@media (hover: hover) and (pointer: fine) { .scheda-colore:not([aria-pressed='true']):not([aria-current]):hover { background: rgba(0, 0, 0, 0.08); } }
+.scheda-colore:focus-visible { outline: 3px solid var(--nero); outline-offset: 3px; border-radius: var(--pillola); }
+
+/* frase di un charm senza foto vera: la frase stessa diventa l'immagine (charm 4-8, in attesa delle foto del gruppo) */
+.charm-frase-grande {
+  display: grid; place-items: center; aspect-ratio: 5 / 6; padding: 12%; border-radius: var(--r);
+  background: var(--c, var(--grigio-1)); color: var(--nero); text-align: center;
+  font: 700 clamp(1.5rem, 2.6vw, 2.25rem)/1 var(--f-titoli); letter-spacing: -0.03em; text-wrap: balance;
+}
+
 /* ---------- movimento ridotto: spegne solo ciò che si muove da solo ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   [data-movimento-automatico] { animation: none !important; }
+  .testa-lettera { animation: none; }
 }

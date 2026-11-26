@@ -1,0 +1,58 @@
+---
+/**
+ * Testa delle pagine interne, nel mondo della home (DESIGN.md): una parola gigante in CashMarket a tutta larghezza,
+ * sotto una riga con micro-titolo a sinistra e, a destra, h1 piccolo che nomina la categoria, testo e azione (slot).
+ * La parola gigante è decorativa (aria-hidden): il titolo vero per i lettori di schermo è l'h1.
+ * Le lettere entrano una volta, parola per parola; col movimento ridotto compaiono subito.
+ */
+interface Props {
+  /** parola gigante, corta (es. «negozio»); deve stare in una riga a ogni larghezza */
+  parola: string;
+  /** h1 piccolo che nomina la categoria */
+  titolo: string;
+  /** micro-titolo a sinistra, facoltativo */
+  micro?: string;
+  /** colore del brand dietro la parola (var(--fucsia) ecc.); senza, la parola è nera su bianco */
+  colore?: string;
+}
+const { parola, titolo, micro, colore } = Astro.props;
+let w = 0;
+const parti = parola.split(' ').flatMap((p, k) => {
+  const pw = w++;
+  const ls = [...p].map((l, i) => ({ l, w: pw, i, spazio: false }));
+  return k === 0 ? ls : [{ l: ' ', w: pw, i: 0, spazio: true }, ...ls];
+});
+// la dimensione si ricava dal numero di caratteri: la parola riempie la larghezza senza mai andare a capo
+const n = Math.max(parola.length, 4);
+---
+<header class:list={['testa-gigante', { 'testa-gigante--colore': colore }]} style={colore ? `--c:${colore}` : undefined}>
+  <div class="wrap testa-gigante-palco" style={`--n:${n}`}>
+    <p class="testa-gigante-parola" aria-hidden="true">
+      {parti.map((x) => x.spazio ? <span>{x.l}</span> : <span class="testa-lettera" style={`--w:${x.w};--l:${x.i}`}>{x.l}</span>)}
+    </p>
+  </div>
+  <div class="wrap testa-gigante-piede">
+    {micro ? <p class="testa-gigante-micro">{micro}</p> : <span></span>}
+    <div class="testa-gigante-azione">
+      <h1>{titolo}</h1>
+      <slot />
+    </div>
+  </div>
+</header>
+
+<script>
+  // la parola riempie esattamente la larghezza: il CSS dà una misura prudente (non sborda mai),
+  // qui la si corregge sulla larghezza vera di CashMarket, una volta caricato il carattere e a ogni ridimensionamento
+  const adatta = () => document.querySelectorAll<HTMLElement>('.testa-gigante-parola').forEach((p) => {
+    p.style.fontSize = '';
+    const palco = p.parentElement!;
+    const disponibile = palco.clientWidth;
+    const ora = p.getBoundingClientRect().width;
+    if (!ora || !disponibile) return;
+    const base = parseFloat(getComputedStyle(p).fontSize);
+    p.style.fontSize = `${Math.min(base * (disponibile / ora) * 0.98, 520)}px`;
+  });
+  document.fonts.ready.then(adatta);
+  let attesa = 0;
+  addEventListener('resize', () => { cancelAnimationFrame(attesa); attesa = requestAnimationFrame(adatta); });
+</script>

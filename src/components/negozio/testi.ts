@@ -18,3 +18,21 @@ export const VISTE = [
   { id: 'back34', nome: 'di tre quarti dal retro' },
   { id: 'side', nome: 'di fianco' },
 ] as const;
+
+/**
+ * Viste per la fila delle schede prodotto: senza il tre quarti, che è già la foto di riserva del modello 3D
+ * nel primo schermo (immagine diversa per sezione, nessuna foto ripetuta).
+ */
+export const VISTE_FILA = VISTE.filter((v) => v.id !== 'front34');
+
+/**
+ * Larghezza del nome del colore, in minuscolo, in CashMarket Bold Rounded con spaziatura -0,04 em,
+ * misurata in em dalle metriche del file del carattere (public/fonts/CashMarket-BoldRounded.ttf).
+ * Serve alla parola gigante della fascia: font-size = larghezza del contenitore / em, così riempie senza sbordare.
+ */
+export const LARGHEZZA_NOME: Record<IdColore, number> = {
+  azzurro: 3.35,
+  fucsia: 2.605,
+  giallo: 2.342,
+  lime: 1.851,
+};

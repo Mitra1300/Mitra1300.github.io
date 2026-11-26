@@ -1,121 +1,220 @@
 ---
 /**
- * Negozio: tutti i prodotti. Dispositivi nei quattro colori (cornici ad arco, dal video di riferimento) e otto charm.
- * Al posto di un filtro, due ancore semplici portano alle sezioni (funzionano senza JavaScript).
+ * Negozio (Fase 5): tutti i prodotti, nel mondo della home (DESIGN.md).
+ * Ritmo: parola gigante «negozio» → quattro dispositivi in grandi cornici ad arco (sfalsate) →
+ * fascia nel colore con la foto in studio → charm (tre foto vere, cinque frasi grandi in una fila che scorre) →
+ * rimando al configuratore con un charm traslucido.
+ * Regole: niente sottolineature, niente scale alla pressione (passaggio e pressione si vedono nel colore),
+ * movimento ridotto = niente movimenti automatici, le file scorrono in modo nativo.
+ * Le immagini in /img/charm/ hanno le targhette illeggibili: non si usano. I charm 4-8 sono la loro frase.
  */
 import Base from '../layouts/Base.astro';
+import TestaPagina from '../components/TestaPagina.astro';
 import Icona from '../components/Icona.astro';
 import { FRASE_COLORE } from '../components/negozio/testi';
 import { COLORI, CHARM, PREZZI, euro } from '../data/vera';
+
+const charmVeri = CHARM.slice(0, 3); // fotografati nella slide 41 della presentazione
+const charmFrase = CHARM.slice(3); // senza foto vera: la frase diventa l'immagine
+const DIM_CHARM: Record<string, [number, number]> = { 'charm-1': [625, 900], 'charm-2': [623, 900], 'charm-3': [613, 900] };
+const COLORE_FASCIA = COLORI.find((c) => c.id === 'fucsia')!;
 ---
 <Base
   titolo="Negozio: VERA in quattro colori e otto charm"
   descrizione="Il dispositivo che legge il corpo mentre parli, in versione azzurra, fucsia, gialla o lime, più i charm in gomma da agganciare."
   attiva="negozio"
 >
-  <header class="wrap testa-pagina">
-    <h1>Tutti i prodotti VERA</h1>
+  <TestaPagina parola="negozio" titolo="VERA in quattro colori e otto charm">
     <p>Il dispositivo in quattro colori traslucidi e otto charm in gomma da agganciare. Il negozio è simulato: nessun ordine parte davvero.</p>
-    <nav class="salti fila-pulsanti" aria-label="Sezioni del negozio">
-      <a class="pulsante-icona" href="#dispositivi">Dispositivi</a>
-      <a class="pulsante-icona" href="#charm">Charm</a>
-      <a class="pulsante-icona" href="/configura">Configura la tua VERA</a>
-    </nav>
-  </header>
-
-  <section class="wrap blocco-negozio" id="dispositivi" aria-labelledby="h-dispositivi">
-    <div class="testa-blocco">
-      <h2 id="h-dispositivi">Dispositivi</h2>
-      <p class="voce prezzo">{euro(PREZZI.dispositivo)}</p>
+    <div class="fila-pulsanti">
+      <a class="pulsante" href="#dispositivi">Scegli il tuo colore<span class="freccia"><Icona nome="freccia" /></span></a>
+      <a class="pulsante pulsante--secondario" href="#charm">Vai ai charm</a>
     </div>
-    <ul class="dispositivi">
-      {COLORI.map((c, i) => (
-        <li>
-          <a class="carta-dispositivo" href={`/vera-${c.id}`} style={`--c:${c.hex}`}>
-            <span class="arco">
-              <img src={`/img/render/${c.id}-front34.webp`} alt="" width="1200" height="1500" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
-            </span>
-            <div class="carta-riga">
-              <h3>VERA {c.nome}</h3>
-              <span class="prezzo">{euro(PREZZI.dispositivo)}</span>
-            </div>
-            <span class="carta-frase piccolo">{FRASE_COLORE[c.id]}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
+  </TestaPagina>
+
+  <!-- 1. Dispositivi: quattro cornici ad arco grandi; al passaggio l'arco si riempie del colore pieno -->
+  <section class="sezione dispositivi-sezione" id="dispositivi" aria-labelledby="h-dispositivi">
+    <div class="wrap">
+      <div class="testa-sezione">
+        <h2 id="h-dispositivi">Dispositivi</h2>
+        <p class="prezzo">{euro(PREZZI.dispositivo)}</p>
+      </div>
+      <ul class="dispositivi">
+        {COLORI.map((c, i) => (
+          <li>
+            <a class="dispositivo" href={`/vera-${c.id}`} style={`--c:${c.hex}`}>
+              <span class="cornice-arco dispositivo-arco">
+                <img src={`/img/render/${c.id}-front34.webp`} alt="" width="1200" height="1500" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+              </span>
+              <span class="dispositivo-riga">
+                <span class="dispositivo-nome">VERA {c.nome}</span>
+                <span class="prezzo">{euro(PREZZI.dispositivo)}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   </section>
 
-  <section class="wrap blocco-negozio" id="charm" aria-labelledby="h-charm">
-    <div class="testa-blocco">
-      <h2 id="h-charm">Charm</h2>
-      <p class="voce prezzo">{euro(PREZZI.charm)}</p>
+  <!-- 2. Fascia nel colore: la foto in studio; le schede cambiano colore, foto, frase e link -->
+  <section class="fascia-prodotto fascia-studio" aria-labelledby="h-studio" style={`--c:${COLORE_FASCIA.hex}`} data-fascia-studio>
+    <div class="wrap studio">
+      <h2 id="h-studio" class="sr">Ogni colore da vicino</h2>
+      <img class="studio-foto" src={`/img/scheda/${COLORE_FASCIA.id}-pedana.webp`} alt={`VERA ${COLORE_FASCIA.nome} su una pedana, su fondo ${COLORE_FASCIA.nome.toLowerCase()}`} width="928" height="1152" loading="lazy" decoding="async" data-studio-foto />
+      <div class="studio-testo">
+        <div class="schede-colore" role="group" aria-label="Colore di VERA">
+          {COLORI.map((c) => (
+            <button type="button" class="scheda-colore" data-colore={c.id} data-hex={c.hex} data-nome={c.nome} aria-pressed={c.id === COLORE_FASCIA.id ? 'true' : 'false'}>{c.nome}</button>
+          ))}
+        </div>
+        <p class="studio-nome"><span data-studio-nome>VERA {COLORE_FASCIA.nome}</span> · <span class="prezzo">{euro(PREZZI.dispositivo)}</span></p>
+        <p class="studio-frase" data-studio-frase aria-live="polite">{FRASE_COLORE[COLORE_FASCIA.id]}</p>
+        <a class="pulsante" href={`/vera-${COLORE_FASCIA.id}`} data-studio-link><span>Vedi VERA <span data-studio-link-nome>{COLORE_FASCIA.nome}</span></span><span class="freccia"><Icona nome="freccia" /></span></a>
+      </div>
     </div>
-    <p class="voce misura sotto-titolo">Charm in gomma con una faccina e una frase, da agganciare alla tua VERA.</p>
-    <ul class="charm">
-      {CHARM.map((ch) => (
-        <li>
-          <a class="carta-charm" href={`/charm#${ch.id}`} style={`--c:var(--${ch.faccina})`}>
-            <span class="foto-charm">
-              <img src={`/img/charm/${ch.id}.webp`} alt="" width="600" height="720" loading="lazy" decoding="async" />
-            </span>
-            <h3>«{ch.frase}»</h3>
-            <span class="prezzo piccolo">{euro(PREZZI.charm)}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
   </section>
 
-  <section class="wrap blocco-negozio" aria-labelledby="h-insieme">
-    <div class="insieme riquadro">
-      <h2 id="h-insieme">Il tuo colore con il tuo charm</h2>
-      <p class="voce">Scegli il colore, aggancia un charm e guarda il modello cambiare mentre decidi.</p>
-      <a class="pulsante" href="/configura">Configura la tua VERA<span class="freccia"><Icona nome="freccia" /></span></a>
+  <!-- 3. Charm: i tre fotografati, grandi sul bianco; gli altri cinque sono la loro frase, in una fila che scorre -->
+  <section class="sezione" id="charm" aria-labelledby="h-charm">
+    <div class="wrap">
+      <div class="testa-sezione">
+        <h2 id="h-charm">Charm</h2>
+        <p>Charm in gomma con una faccina e una frase, da agganciare alla tua VERA. <span class="prezzo">{euro(PREZZI.charm)}</span> l’uno.</p>
+      </div>
+      <ul class="charm-veri">
+        {charmVeri.map((ch) => (
+          <li>
+            <a class="charm-vero" href={`/charm#${ch.id}`}>
+              <img src={`/img/charm-vere/${ch.id}-opaco.webp`} alt="" width={DIM_CHARM[ch.id][0]} height={DIM_CHARM[ch.id][1]} loading="lazy" decoding="async" />
+              <span class="charm-vero-frase">«{ch.frase}»</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <ul class="fila charm-fila" tabindex="0" aria-label="Altri charm, scorri in orizzontale">
+        {charmFrase.map((ch) => (
+          <li>
+            <a class="charm-frase-grande charm-tessera" href={`/charm#${ch.id}`} style={`--c:var(--${ch.faccina})`}>«{ch.frase}»</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. Rimando al configuratore -->
+  <section class="sezione insieme-sezione" aria-labelledby="h-insieme">
+    <div class="wrap griglia insieme">
+      <div class="insieme-testo">
+        <h2 id="h-insieme">Il tuo colore con il tuo charm</h2>
+        <p class="voce">Scegli il colore, aggancia un charm e guarda il modello cambiare mentre decidi.</p>
+        <a class="pulsante" href="/configura">Configura la tua VERA<span class="freccia"><Icona nome="freccia" /></span></a>
+      </div>
+      <img class="insieme-charm" src="/img/charm-vere/charm-2-traslucido.webp" alt="Charm traslucido con la faccina gialla che fa l’occhiolino e la frase «Chiudi gli occhi e ascolta»" width="623" height="900" loading="lazy" decoding="async" />
     </div>
   </section>
 </Base>
 
 <style>
-  .salti { margin-top: 24px; }
-  .blocco-negozio { padding-bottom: clamp(56px, 8vw, 112px); }
-  .testa-blocco { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-top: 1px solid var(--grigio-2); padding-top: 24px; margin-bottom: 32px; }
-  .testa-blocco p { margin: 0; }
-  .sotto-titolo { margin: -16px 0 32px; }
   ul { list-style: none; }
 
-  /* dispositivi: quattro cornici ad arco */
-  .dispositivi { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px var(--spazio-griglia); }
-  @media (min-width: 560px) { .dispositivi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 1024px) { .dispositivi { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .carta-dispositivo { display: grid; gap: 12px; }
-  .arco {
-    display: block; aspect-ratio: 4 / 5; border-radius: 999px 999px var(--r) var(--r); overflow: hidden;
-    background: color-mix(in srgb, var(--c) 22%, var(--bianco)); padding: 12%;
-    transition: background-color 200ms ease;
+  /* ---------- 1. dispositivi: due per riga, la colonna destra sfalsata verso il basso ---------- */
+  .dispositivi-sezione { padding-top: clamp(24px, 4vw, 56px); }
+  .dispositivi-sezione .testa-sezione { border-top: 1px solid var(--grigio-2); padding-top: 24px; }
+  .dispositivi-sezione .testa-sezione p { color: var(--nero); font-weight: 600; }
+  .dispositivi-sezione > .wrap, #charm > .wrap { container-type: inline-size; }
+  .dispositivi { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(32px, 5vw, 64px) clamp(20px, 4vw, 56px); }
+  @container (min-width: 620px) {
+    .dispositivi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* lo sfalsamento rompe la griglia a tessere uguali, come in una pagina di rivista */
+    .dispositivi > li:nth-child(even) { margin-top: clamp(48px, 14cqi, 180px); }
   }
-  .arco img { width: 100%; height: 100%; object-fit: contain; }
-  .carta-riga { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-  .carta-riga h3 { font-size: clamp(1.25rem, 2vw, 1.5rem); }
-  .carta-frase { color: var(--voce); }
-  @media (hover: hover) and (pointer: fine) { .carta-dispositivo:hover .arco { background: color-mix(in srgb, var(--c) 40%, var(--bianco)); } }
-  .carta-dispositivo:active .arco { background: color-mix(in srgb, var(--c) 52%, var(--bianco)); }
-  .carta-dispositivo:focus-visible { outline-offset: 6px; border-radius: var(--r); }
+  .dispositivo { display: grid; gap: 16px; }
+  .dispositivo-arco { padding: 8% 6% 0; }
+  .dispositivo-arco img { object-position: 50% 100%; }
+  .dispositivo-riga { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .dispositivo-nome { font-family: var(--f-titoli); font-weight: 700; font-size: clamp(1.5rem, 3vw, 2.5rem); letter-spacing: -0.03em; line-height: 1; }
+  .dispositivo-riga .prezzo { font-weight: 600; }
+  /* passaggio e pressione si vedono nel colore: l'arco si riempie, poi si scurisce appena */
+  @media (hover: hover) and (pointer: fine) { .dispositivo:hover .dispositivo-arco { background: var(--c); } }
+  .dispositivo:focus-visible { outline-offset: 8px; border-radius: 28px; }
+  .dispositivo:focus-visible .dispositivo-arco { background: var(--c); }
+  .dispositivo:active .dispositivo-arco { background: color-mix(in srgb, var(--c) 86%, var(--nero)); }
 
-  /* charm: due per riga sul telefono (riquadri piccoli), quattro da 1024 px */
-  .charm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; }
-  @media (min-width: 1024px) { .charm { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px var(--spazio-griglia); } }
-  .carta-charm { display: grid; gap: 10px; align-content: start; }
-  .foto-charm {
-    display: grid; place-items: center; aspect-ratio: 1; border-radius: var(--r);
-    background: var(--grigio-1); transition: background-color 200ms ease;
+  /* ---------- 2. fascia con la foto in studio ---------- */
+  .studio { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+  @media (min-width: 860px) { .studio { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+  .studio-foto { width: 100%; max-width: 520px; border-radius: var(--r); transition: opacity 240ms ease; }
+  .studio-foto.cambia { opacity: 0; }
+  .studio-testo { display: grid; gap: 20px; justify-items: start; }
+  .studio-testo .schede-colore { margin-bottom: clamp(8px, 2vw, 24px); }
+  .scheda-colore:focus-visible { outline: 3px solid var(--nero); outline-offset: 3px; }
+  .studio-nome { margin: 0; font-family: var(--f-titoli); font-weight: 700; font-size: clamp(2rem, 4.4vw, 3.75rem); letter-spacing: -0.035em; line-height: 0.95; }
+  .studio-frase { margin: 0; max-width: 40ch; font-size: clamp(1.0625rem, 1.3vw, 1.25rem); line-height: 1.5; }
+
+  /* ---------- 3. charm ---------- */
+  .charm-veri { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px 20px; margin-bottom: clamp(32px, 5vw, 64px); }
+  @container (min-width: 640px) { .charm-veri { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .charm-vero { display: grid; gap: 10px; justify-items: center; text-align: center; }
+  /* scontornati direttamente sul bianco, grandi; al passaggio solo una piccola rotazione e la frase nel colore */
+  .charm-vero img { width: min(100%, 360px); aspect-ratio: 5 / 6; object-fit: contain; transition: transform 240ms var(--curva); }
+  .charm-vero-frase { font-family: var(--f-titoli); font-weight: 700; font-size: clamp(1.25rem, 2vw, 1.625rem); letter-spacing: -0.02em; line-height: 1.1; text-wrap: balance; transition: color 240ms ease; }
+  @media (hover: hover) and (pointer: fine) {
+    .charm-vero:hover img { transform: rotate(-3deg); }
+    .charm-vero:hover .charm-vero-frase { color: var(--fucsia); }
   }
-  .foto-charm img { width: 70%; height: 80%; object-fit: contain; }
-  .carta-charm h3 { font-size: clamp(1.0625rem, 1.6vw, 1.25rem); line-height: 1.1; }
-  @media (hover: hover) and (pointer: fine) { .carta-charm:hover .foto-charm { background: color-mix(in srgb, var(--c) 22%, var(--bianco)); } }
-  .carta-charm:active .foto-charm { background: color-mix(in srgb, var(--c) 34%, var(--bianco)); }
-  .carta-charm:focus-visible { outline-offset: 6px; border-radius: var(--r); }
+  .charm-vero:active .charm-vero-frase { color: var(--fucsia); }
+  .charm-vero:focus-visible { outline-offset: 8px; border-radius: var(--r); }
+  /* fila dei charm-frase: scorre con dito, rotella e frecce anche senza JavaScript */
+  .charm-fila { grid-auto-columns: minmax(240px, 28%); gap: 20px; padding: 4px 4px 16px; }
+  @media (max-width: 760px) { .charm-fila { grid-auto-columns: 72%; } }
+  /* la tessera è la frase: al passaggio si rovescia come la scheda attiva (fondo nero, testo nel colore) */
+  .charm-tessera { transition: background-color 240ms ease, color 240ms ease; }
+  @media (hover: hover) and (pointer: fine) { .charm-tessera:hover { background: var(--nero); color: var(--c); } }
+  .charm-tessera:active { background: var(--nero); color: var(--c); }
+  .charm-tessera:focus-visible { outline-offset: 4px; }
 
-  .insieme { display: grid; gap: 16px; justify-items: start; }
-  .insieme p { max-width: 50ch; margin: 0; }
+  /* ---------- 4. configuratore ---------- */
+  .insieme-sezione { border-top: 1px solid var(--grigio-2); }
+  .insieme { align-items: center; }
+  .insieme-testo { grid-column: 1 / span 7; display: grid; gap: 20px; justify-items: start; }
+  .insieme-testo h2 { max-width: 14ch; }
+  .insieme-testo p { margin: 0; max-width: 46ch; }
+  .insieme-charm { grid-column: 9 / span 4; justify-self: center; width: min(100%, 320px); height: auto; transform: rotate(6deg); }
+  @media (max-width: 1023px) {
+    .insieme-testo, .insieme-charm { grid-column: 1 / -1; }
+    .insieme-charm { width: min(60%, 260px); }
+  }
 </style>
+
+<script>
+  import { FRASE_COLORE } from '../components/negozio/testi';
+  import type { IdColore } from '../data/vera';
+
+  // fascia in studio: una scheda cambia colore della fascia, foto, nome, frase e link
+  const fascia = document.querySelector<HTMLElement>('[data-fascia-studio]');
+  const foto = fascia?.querySelector<HTMLImageElement>('[data-studio-foto]');
+  fascia?.querySelectorAll<HTMLButtonElement>('.scheda-colore').forEach((b) => {
+    b.addEventListener('click', () => {
+      const { colore, hex, nome } = b.dataset as { colore: IdColore; hex: string; nome: string };
+      fascia.querySelectorAll('.scheda-colore').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      fascia.style.setProperty('--c', hex);
+      fascia.querySelector('[data-studio-nome]')!.textContent = `VERA ${nome}`;
+      fascia.querySelector('[data-studio-frase]')!.textContent = FRASE_COLORE[colore];
+      fascia.querySelector('[data-studio-link-nome]')!.textContent = nome;
+      fascia.querySelector<HTMLAnchorElement>('[data-studio-link]')!.href = `/vera-${colore}`;
+      if (!foto) return;
+      // dissolvenza (nasce da un clic, quindi resta anche col movimento ridotto); vince l'ultimo clic
+      const nuova = `/img/scheda/${colore}-pedana.webp`;
+      foto.dataset.atteso = nuova;
+      foto.classList.add('cambia');
+      const pre = new Image(); pre.src = nuova;
+      pre.decode().catch(() => {}).finally(() => setTimeout(() => {
+        if (foto.dataset.atteso !== nuova) return;
+        foto.src = nuova;
+        foto.alt = `VERA ${nome} su una pedana, su fondo ${nome.toLowerCase()}`;
+        foto.classList.remove('cambia');
+      }, 240));
+    });
+  });
+</script>

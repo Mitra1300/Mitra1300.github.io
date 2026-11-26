@@ -1,14 +1,20 @@
 ---
 /**
  * Scheda prodotto di VERA, una per colore: /vera-azzurro, /vera-fucsia, /vera-giallo, /vera-lime.
- * A sinistra il modello 3D in una cornice ad arco (segue il cursore su tutta la cornice, anche con il movimento ridotto);
- * a destra colore, charm facoltativo, quantità e aggiunta al carrello simulato. Sotto, le quattro viste dei render.
+ * Nel mondo della home (DESIGN.md), dall'alto in basso:
+ * 1. primo schermo: VERA 3D nella cornice ad arco a sinistra (segue il cursore su tutto il primo schermo, anche col
+ *    movimento ridotto; il modello ha la sua colonna e non copre mai il testo), a destra percorso, h1, prezzo, frase,
+ *    colori come schede-link, charm facoltativo, quantità, totale e aggiunta al carrello simulato;
+ * 2. fascia a tutta larghezza nel colore del dispositivo: nome del colore gigante e foto in studio;
+ * 3. fila delle viste nelle cornici ad arco, con scorrimento nativo;
+ * 4. dettagli (cosa fa, componenti, misure, spedizione).
+ * Una immagine diversa per sezione: 3D (con il tre quarti come foto di riserva), pedana, viste frontale/retro/fianco, esploso.
  */
 import Base from '../layouts/Base.astro';
 import Vera3D from '../components/Vera3D.astro';
 import Icona from '../components/Icona.astro';
 import SceltaCharm from '../components/negozio/SceltaCharm.astro';
-import { FRASE_COLORE, VISTE } from '../components/negozio/testi';
+import { FRASE_COLORE, VISTE_FILA, LARGHEZZA_NOME } from '../components/negozio/testi';
 import { COLORI, PREZZI, SPEDIZIONE, RESO_GIORNI, colore, euro, type IdColore } from '../data/vera';
 
 export function getStaticPaths() {
@@ -31,6 +37,7 @@ const COMPONENTI = [
   'Sensori di sudorazione GSR/EDA',
   'Sensore del battito MAX30102',
 ];
+const MISURE = '86,6 × 132 × 71,6 mm';
 const std = SPEDIZIONE.standard;
 const exp = SPEDIZIONE.express;
 ---
@@ -39,9 +46,10 @@ const exp = SPEDIZIONE.express;
   descrizione={`${frase} Scegli un charm, la quantità e aggiungilo al carrello simulato.`}
   attiva="negozio"
 >
-  <div class="wrap scheda griglia">
-    <div class="scheda-palco" id="palco-scheda">
-      <div class="arco" style={`--c:${c.hex}`}>
+  <!-- 1. primo schermo: modello e acquisto -->
+  <section class="wrap scheda griglia" id="palco-scheda" aria-labelledby="h1-scheda">
+    <div class="scheda-palco">
+      <div class="cornice-arco palco-arco" style={`--c:${c.hex}`}>
         <Vera3D colore={id} zona="palco-scheda" />
       </div>
     </div>
@@ -50,23 +58,24 @@ const exp = SPEDIZIONE.express;
       <nav aria-label="Percorso" class="percorso piccolo">
         <ol><li><a href="/negozio">Negozio</a></li><li aria-current="page">VERA {c.nome}</li></ol>
       </nav>
-      <h1>VERA {c.nome}</h1>
+      <h1 id="h1-scheda">VERA {c.nome}</h1>
       <p class="scheda-prezzo prezzo">{euro(PREZZI.dispositivo)}</p>
       <p class="scheda-frase">{frase}</p>
 
       <form class="acquisto" data-form-scheda data-colore={id} novalidate>
-        <div class="blocco">
-          <p class="etichetta" id="et-colore">Colore: <b>{c.nome}</b></p>
-          <ul class="campioni" aria-labelledby="et-colore">
+        <div>
+          <p class="etichetta" id="et-colore">Colore</p>
+          <!-- le schede sono link alle altre schede prodotto; quella attiva ha fondo nero e testo nel suo colore -->
+          <ul class="schede-colore scheda-colori" aria-labelledby="et-colore">
             {COLORI.map((x) => (
-              <li><a class="campione" href={`/vera-${x.id}`} style={`--c:${x.hex}`} aria-label={`VERA ${x.nome}`} aria-current={x.id === id ? 'true' : undefined}></a></li>
+              <li><a class="scheda-colore" href={`/vera-${x.id}`} style={`--c:${x.hex}`} aria-current={x.id === id ? 'page' : undefined}><span class="punto" aria-hidden="true"></span>{x.nome}</a></li>
             ))}
           </ul>
         </div>
 
-        <div class="blocco"><SceltaCharm nome="charm-scheda" /></div>
+        <SceltaCharm nome="charm-scheda" />
 
-        <div class="blocco fila-quantita">
+        <div class="fila-quantita">
           <div>
             <label class="etichetta" for="qta-scheda">Quantità</label>
             <div class="passo">
@@ -88,7 +97,50 @@ const exp = SPEDIZIONE.express;
         <li>Reso entro {RESO_GIORNI} giorni.</li>
         <li>Negozio simulato: nessun ordine parte e non ti chiediamo mai i dati della carta.</li>
       </ul>
+    </div>
+  </section>
 
+  <!-- 2. fascia nel colore del dispositivo: nome gigante e foto in studio -->
+  <section class="fascia-prodotto fascia-scheda" style={`--c:${c.hex}`} aria-labelledby="h-studio">
+    <h2 id="h-studio" class="sr">VERA {c.nome} in studio</h2>
+    <div class="wrap">
+      <div class="nome-palco" style={`--em:${LARGHEZZA_NOME[id]}`}>
+        <p class="nome-gigante" aria-hidden="true">{c.nome.toLowerCase()}</p>
+      </div>
+      <div class="studio griglia">
+        <!-- in studio: fondo generato con AI e corretto al colore del brand, dispositivo = render vero (VERA_libreria/02_prodotto/fondi-generati/PROVENIENZA.md) -->
+        <div class="cornice-arco studio-foto">
+          <img src={`/img/scheda/${id}-pedana.webp`} alt={`VERA ${c.nome} su una pedana, su fondo ${c.nome.toLowerCase()}`} width="928" height="1152" loading="lazy" decoding="async" />
+        </div>
+        <div class="studio-piede">
+          <p class="studio-nome">VERA {c.nome} · <span class="prezzo">{euro(PREZZI.dispositivo)}</span></p>
+          <p class="studio-misure"><span class="num">{MISURE}</span>. Guscio traslucido {c.nome.toLowerCase()}.</p>
+          <a class="pulsante" href={`/configura?colore=${id}`}>Configura con un charm<span class="freccia"><Icona nome="freccia" /></span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. le viste nelle cornici ad arco: la fila scorre con dito, rotella e frecce anche senza JavaScript -->
+  <section class="sezione viste" aria-labelledby="h-viste">
+    <div class="wrap">
+      <div class="testa-sezione">
+        <h2 id="h-viste">Le viste</h2>
+      </div>
+      <ul class="fila viste-fila" tabindex="0" aria-label={`Viste di VERA ${c.nome}`}>
+        {VISTE_FILA.map((v) => (
+          <li class="cornice-arco vista" style={`--c:${c.hex}`}>
+            <img src={`/img/render/${id}-${v.id}.webp`} alt={`VERA ${c.nome} vista ${v.nome}`} width="1200" height="1500" loading="lazy" decoding="async" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. dettagli -->
+  <section class="sezione dettagli-sezione" aria-labelledby="h-dettagli">
+    <div class="wrap griglia">
+      <h2 id="h-dettagli" class="dettagli-titolo">Dettagli</h2>
       <div class="dettagli">
         <details open>
           <summary>Cosa fa</summary>
@@ -110,7 +162,7 @@ const exp = SPEDIZIONE.express;
         <details>
           <summary>Misure</summary>
           <div class="dettagli-corpo">
-            <p><span class="num">86,6 × 132 × 71,6 mm</span>. Guscio traslucido {c.nome.toLowerCase()}.</p>
+            <p><span class="num">{MISURE}</span>. Guscio traslucido {c.nome.toLowerCase()}.</p>
           </div>
         </details>
         <details>
@@ -121,63 +173,43 @@ const exp = SPEDIZIONE.express;
         </details>
       </div>
     </div>
-  </div>
-
-  <section class="sezione viste" aria-labelledby="h-viste">
-    <div class="wrap">
-      <div class="viste-testa">
-        <h2 id="h-viste">Le viste</h2>
-        <a class="pulsante pulsante--secondario" href={`/configura?colore=${id}`}>Configura con un charm</a>
-      </div>
-      <ul class="fila" tabindex="0" aria-label={`Viste di VERA ${c.nome}`}>
-        <!-- in studio: fondo generato con AI e corretto al colore del brand, dispositivo = render vero (VERA_libreria/02_prodotto/fondi-generati/PROVENIENZA.md) -->
-        <li class="vista vista--studio">
-          <img src={`/img/scheda/${id}-pedana.webp`} alt={`VERA ${c.nome} su una pedana, su fondo ${c.nome.toLowerCase()}`} width="928" height="1152" loading="lazy" decoding="async" />
-        </li>
-        {VISTE.map((v) => (
-          <li class="vista" style={`--c:${c.hex}`}>
-            <img src={`/img/render/${id}-${v.id}.webp`} alt={`VERA ${c.nome} vista ${v.nome}`} width="1200" height="1500" loading="lazy" decoding="async" />
-          </li>
-        ))}
-      </ul>
-    </div>
   </section>
 </Base>
 
 <style>
-  .scheda { padding-block: clamp(24px, 4vw, 56px) 0; align-items: start; }
+  /* ---------- 1. primo schermo ---------- */
+  .scheda { padding-block: clamp(24px, 4vw, 56px) clamp(64px, 8vw, 112px); align-items: start; }
   .scheda-palco { grid-column: span 7; }
   .scheda-info { grid-column: span 5; min-width: 0; }
   @media (min-width: 1024px) {
     .scheda-palco { position: sticky; top: calc(var(--testata) + 16px); }
   }
 
-  /* cornice ad arco (dal video di riferimento), tinta leggera del colore scelto */
-  .arco {
-    /* altezza definita e larghezza dal rapporto: la cornice resta un arco a ogni larghezza */
-    height: min(calc(100svh - var(--testata) - 48px), 780px, 125vw); aspect-ratio: 4 / 5; width: auto; max-width: 100%;
-    margin-inline: auto;
-    border-radius: 999px 999px var(--r) var(--r); overflow: hidden;
-    background: color-mix(in srgb, var(--c) 22%, var(--bianco));
-    padding: clamp(16px, 4vw, 48px);
+  /* la cornice ad arco comune (.cornice-arco) con un'altezza definita: resta un arco a ogni larghezza */
+  .palco-arco {
+    height: min(calc(100svh - var(--testata) - 48px), 780px, 125vw); width: auto; max-width: 100%;
+    margin-inline: auto; padding: clamp(16px, 4vw, 48px);
   }
 
-  .percorso ol { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; color: var(--voce); margin-bottom: 16px; }
+  .percorso ol { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--voce); margin-bottom: 8px; }
   .percorso li + li::before { content: '/'; margin-right: 8px; }
   .percorso a { display: inline-flex; align-items: center; min-height: 44px; }
   @media (hover: hover) and (pointer: fine) { .percorso a:hover { color: var(--nero); } }
 
-  .scheda-prezzo { font-size: 1.375rem; font-weight: 600; margin: 16px 0 8px; }
+  .scheda-info h1 { font-size: clamp(2.5rem, 5vw, 4.5rem); }
+  .scheda-prezzo { font-family: var(--f-titoli); font-weight: 700; font-size: clamp(1.25rem, 2vw, 1.75rem); letter-spacing: -0.02em; margin: 16px 0 8px; }
   .scheda-frase { color: var(--voce); max-width: 44ch; }
 
   .acquisto { margin-top: 32px; display: grid; gap: 28px; }
   .etichetta { font-weight: 600; font-size: 0.9375rem; margin-bottom: 12px; display: block; }
-  .etichetta b { font-weight: 400; color: var(--voce); }
-  .campioni { list-style: none; }
-  .campioni a.campione { display: block; }
-  @media (hover: hover) and (pointer: fine) {
-    .campioni a.campione:not([aria-current]):hover { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 0 0 3px var(--bianco), 0 0 0 5px var(--grigio-2); }
-  }
+
+  /* schede colore sul bianco, un po' più piccole che sulla fascia, con il pallino del colore */
+  .scheda-colori { list-style: none; }
+  .scheda-colori .scheda-colore { gap: 10px; min-height: 44px; padding: 0 18px 0 14px; font-size: 1.125rem; }
+  .punto { width: 14px; height: 14px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15); flex: none; }
+  .scheda-colore[aria-current='page'] .punto { box-shadow: none; }
+  .scheda-colore:active { background: rgba(0, 0, 0, 0.16); }
+  .scheda-colore[aria-current='page']:active { background: var(--nero); }
 
   .fila-quantita { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
   .passo { display: flex; align-items: center; gap: 8px; }
@@ -188,36 +220,59 @@ const exp = SPEDIZIONE.express;
   .passo input::-webkit-inner-spin-button, .passo input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   .passo input:focus { outline: 2px solid var(--nero); outline-offset: 1px; border-color: var(--nero); }
   .totale { display: grid; justify-items: end; gap: 2px; margin: 0; }
-  .totale .prezzo { font-size: 1.375rem; font-weight: 600; }
+  .totale .prezzo { font-family: var(--f-titoli); font-weight: 700; font-size: clamp(1.25rem, 2vw, 1.75rem); letter-spacing: -0.02em; }
   .esito { min-height: 1.45em; margin-top: -16px; }
 
   .note { list-style: none; display: grid; gap: 6px; margin-top: 24px; color: var(--voce); }
 
-  .dettagli { margin-top: 32px; border-top: 1px solid var(--grigio-2); }
+  /* ---------- 2. fascia nel colore ---------- */
+  /* la parola si misura sul suo contenitore: con la larghezza in em del nome riempie la riga senza sbordare */
+  .nome-palco { container-type: inline-size; overflow-x: clip; }
+  .nome-gigante {
+    margin: 0; font-family: var(--f-titoli); font-weight: 700; letter-spacing: -0.04em; line-height: 0.84;
+    font-size: min(calc(100cqi / var(--em) * 0.97), 420px); white-space: nowrap; text-align: center;
+  }
+  .studio { margin-top: clamp(24px, 4vw, 56px); align-items: end; }
+  .studio-foto { grid-column: 1 / span 7; background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55); }
+  /* la foto ha già il suo fondo nel colore: riempie l'arco */
+  .studio-foto img { object-fit: cover; }
+  .studio-piede { grid-column: 9 / span 4; display: grid; gap: 16px; justify-items: start; padding-bottom: 8px; }
+  .studio-piede p { margin: 0; }
+  .studio-nome { font-family: var(--f-titoli); font-weight: 700; font-size: clamp(1.25rem, 2vw, 1.75rem); letter-spacing: -0.02em; line-height: 1.1; }
+  .studio-misure { max-width: 34ch; }
+
+  /* ---------- 3. viste ---------- */
+  .viste-fila { list-style: none; grid-auto-columns: calc((100% - 2 * 20px) / 3); gap: 20px; padding: 4px 4px 12px; }
+  .vista { display: grid; }
+  /* il render scontornato appoggiato in basso, come nella fascia della home */
+  .vista img { height: 96%; align-self: end; }
+
+  /* ---------- 4. dettagli ---------- */
+  .dettagli-sezione { padding-top: 0; }
+  .dettagli-titolo { grid-column: 1 / span 4; }
+  .dettagli { grid-column: 6 / span 7; border-top: 1px solid var(--grigio-2); }
   details { border-bottom: 1px solid var(--grigio-2); }
   summary {
-    display: flex; align-items: center; justify-content: space-between; min-height: 56px;
-    font-weight: 600; cursor: pointer; list-style: none;
+    display: flex; align-items: center; justify-content: space-between; min-height: 64px;
+    font-family: var(--f-titoli); font-weight: 700; font-size: clamp(1.125rem, 1.6vw, 1.375rem); letter-spacing: -0.02em;
+    cursor: pointer; list-style: none;
   }
   summary::-webkit-details-marker { display: none; }
-  summary::after { content: '+'; font-size: 1.375rem; font-weight: 400; }
+  summary::after { content: '+'; font-family: var(--f-testo); font-size: 1.5rem; font-weight: 400; }
   details[open] summary::after { content: '−'; }
   @media (hover: hover) and (pointer: fine) { summary:hover { color: #333; } }
-  .dettagli-corpo { padding-bottom: 20px; max-width: 60ch; }
+  .dettagli-corpo { padding-bottom: 24px; max-width: 60ch; }
   .elenco { padding-left: 1.2em; display: grid; gap: 4px; }
   .esploso { margin-top: 20px; border-radius: var(--r); background: var(--grigio-1); width: 100%; }
 
-  .viste-testa { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
-  .fila { list-style: none; }
-  .vista { border-radius: var(--r); background: color-mix(in srgb, var(--c) 14%, var(--bianco)); padding: 24px; }
-  .vista img { width: 100%; aspect-ratio: 4 / 5; object-fit: contain; }
-  /* la foto in studio riempie la sua cornice: il fondo colore è già nell'immagine */
-  .vista--studio { padding: 0; overflow: hidden; }
-  .vista--studio img { height: 100%; object-fit: cover; }
-
   @media (max-width: 1023px) {
-    .scheda-palco, .scheda-info { grid-column: auto; }
-    .arco { height: min(70svh, 125vw - 40px); }
+    .scheda-palco, .scheda-info, .studio-foto, .studio-piede, .dettagli-titolo, .dettagli { grid-column: auto; }
+    /* altezza dalla larghezza utile (finestra meno i margini): l'arco 4:5 non viene mai schiacciato da max-width */
+    .palco-arco { height: min(70svh, (100vw - 2 * var(--margine)) * 1.25); }
+    .studio-foto { width: min(100%, 520px); }
+  }
+  @media (max-width: 760px) {
+    .viste-fila { grid-auto-columns: 78%; }
   }
 </style>
 
