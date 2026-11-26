@@ -220,7 +220,7 @@ export function creaVisore(o: OpzioniVisore): Visore {
     // molla: rigidità 70, smorzamento 13 (quasi critico, un filo di rimbalzo al ritorno)
     let movimento = 0;
     for (const k of ['x', 'y'] as const) {
-      const acc = (bersaglio[k] - incl[k]) * 70 - vel[k] * 13;
+      const acc = (bersaglio[k] - incl[k]) * 70 - vel[k] * 16.7; // smorzamento critico: arriva senza oscillare (niente rimbalzo)
       vel[k] += acc * dt; incl[k] += vel[k] * dt;
       movimento += Math.abs(vel[k]) + Math.abs(bersaglio[k] - incl[k]);
     }

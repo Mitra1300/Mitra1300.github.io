@@ -12,9 +12,14 @@ import { COLORI, CHARM, PREZZI, PAYOFF, euro } from '../data/vera';
 
 // pay-off diviso attorno alla colonna riservata: [sinistra, destra] per riga
 const RIGHE = [['non per', 'dire,'], ['ma per', 'davvero']];
-let indice = 0;
-// lo spazio diventa non divisibile: dentro uno span in linea a blocco uno spazio normale si annulla
-const lettere = (parola: string) => [...parola].map((l) => ({ l: l === ' ' ? ' ' : l, i: indice++ }));
+// ritmo per parola più ritmo per lettera: il pay-off si legge parola per parola e chiude in meno di un secondo
+let parolaN = 0;
+// lo spazio diventa non divisibile (dentro uno span in linea a blocco uno spazio normale si annulla) e non si anima
+const lettere = (gruppo: string) => gruppo.split(' ').flatMap((p, k) => {
+  const w = parolaN++;
+  const ls = [...p].map((l, i) => ({ l, w, i, spazio: false }));
+  return k === 0 ? ls : [{ l: ' ', w, i: 0, spazio: true }, ...ls];
+});
 const righe = RIGHE.map(([sx, dx]) => ({ sx: lettere(sx), dx: lettere(dx) }));
 
 const VISTE = [
@@ -36,19 +41,20 @@ const charmVeri = CHARM.slice(0, 3); // i tre fotografati nella presentazione
       <div class="hero-parole" aria-hidden="true">
         {righe.map((r, n) => (
           <span class={`riga riga-${n + 1}`}>
-            <span class="parola parola-sx">{r.sx.map((x) => <span class="lettera" style={`--i:${x.i}`}>{x.l}</span>)}</span>
-            <span class="parola parola-dx">{r.dx.map((x) => <span class="lettera" style={`--i:${x.i}`}>{x.l}</span>)}</span>
+            <span class="parola parola-sx">{r.sx.map((x) => x.spazio ? <span>{x.l}</span> : <span class="lettera" style={`--w:${x.w};--l:${x.i}`}>{x.l}</span>)}</span>
+            <span class="parola parola-dx">{r.dx.map((x) => x.spazio ? <span>{x.l}</span> : <span class="lettera" style={`--w:${x.w};--l:${x.i}`}>{x.l}</span>)}</span>
           </span>
         ))}
       </div>
-      <div class="hero-modello"><Vera3D colore="azzurro" zona="hero" /></div>
+      <div class="hero-modello"><Vera3D colore={COLORE_INIZIALE.id} zona="hero" /></div>
     </div>
     <div class="wrap hero-piede">
-      <p class="hero-micro">Quattro sensori sotto le dita.<br /><strong>Una voce sola.</strong></p>
+      <!-- riga ufficiale della campagna (testi.md, manifesto 4) -->
+      <p class="hero-micro">Vera confronta le parole che usi<br />con quello che senti.</p>
       <div class="hero-azione">
         <h1 id="h1">Il dispositivo che manda il tuo corpo insieme alla tua voce</h1>
-        <p class="voce">Lo tieni in mano mentre registri un vocale. {euro(PREZZI.dispositivo)}, in quattro colori traslucidi.</p>
-        <a class="pulsante" href="/negozio">Scegli il tuo colore<span class="freccia"><Icona nome="freccia" /></span></a>
+        <p class="voce">Lo tieni in mano mentre registri un vocale. {euro(PREZZI.dispositivo)}.</p>
+        <a class="pulsante" href="#colori">Scegli il tuo colore<span class="freccia"><Icona nome="freccia" /></span></a>
       </div>
     </div>
     <p class="sr">{PAYOFF}</p>
@@ -57,7 +63,8 @@ const charmVeri = CHARM.slice(0, 3); // i tre fotografati nella presentazione
   <!-- 2. Fascia colore: le schede cambiano il colore della fascia e le tre viste nelle cornici ad arco -->
   <section class="fascia-colori" id="colori" aria-labelledby="h-colori" style={`--c:${COLORE_INIZIALE.hex}`} data-fascia>
     <div class="wrap">
-      <h2 id="h-colori" class="fascia-titolo">Quattro colori traslucidi</h2>
+      <!-- come nel video, il titolo visivo sono le schede stesse -->
+      <h2 id="h-colori" class="sr">Quattro colori traslucidi</h2>
       <div class="schede" role="group" aria-label="Colore di VERA">
         {COLORI.map((c) => (
           <button type="button" class="scheda" data-colore={c.id} data-hex={c.hex} data-nome={c.nome} aria-pressed={c.id === COLORE_INIZIALE.id ? 'true' : 'false'}>{c.nome}</button>
@@ -86,13 +93,16 @@ const charmVeri = CHARM.slice(0, 3); // i tre fotografati nella presentazione
     <div class="wrap griglia">
       <div class="collage-testo">
         <h2 id="h-cosa" class="collage-titolo" data-scurisci>{WHAT_IF}</h2>
-        <p class="collage-par" data-scurisci>{INTERAZIONE}</p>
+        <p class="collage-par">{INTERAZIONE}</p>
         <a class="pulsante pulsante--secondario" href="/come-funziona">Leggi come funziona</a>
-        <div class="logo-grande" aria-hidden="true"><Logo /></div>
       </div>
       <div class="collage-immagini">
         <img class="collage-foto" src="/img/campagna/campagna-fermata-900.webp" srcset="/img/campagna/campagna-fermata-900.webp 900w, /img/campagna/campagna-fermata-1600.webp 1600w" sizes="(max-width: 860px) 92vw, 600px" alt="Manifesto lime alla fermata dell’autobus, ripreso con un grandangolo: «Non ho niente, davvero.»" width="1600" height="1113" loading="lazy" decoding="async" />
-        <img class="charm-oscilla charm-a" src="/img/charm-vere/charm-2-opaco.webp" alt="Charm giallo con l’occhiolino e la targhetta «Chiudi gli occhi e ascolta»" width="623" height="900" loading="lazy" decoding="async" data-movimento-automatico />
+      </div>
+      <!-- il logo gigante chiude il collage a tutta larghezza; i charm traslucidi ci pendono sopra, nella fascia libera tra le lettere -->
+      <div class="logo-palco">
+        <div class="logo-grande" aria-hidden="true"><Logo /></div>
+        <img class="charm-oscilla charm-a" src="/img/charm-vere/charm-1-traslucido.webp" alt="Charm traslucido con la targhetta «La voce finge, il corpo confessa»" width="620" height="900" loading="lazy" decoding="async" data-movimento-automatico />
         <img class="charm-oscilla charm-b" src="/img/charm-vere/charm-3-traslucido.webp" alt="Charm azzurro traslucido, scettico, con la targhetta «Scegli di essere chi sei»" width="614" height="900" loading="lazy" decoding="async" data-movimento-automatico />
       </div>
     </div>
@@ -103,7 +113,7 @@ const charmVeri = CHARM.slice(0, 3); // i tre fotografati nella presentazione
     <div class="wrap">
       <div class="collezione-testa">
         <h2 id="h-config">Il tuo colore, il tuo charm</h2>
-        <p class="voce">Scegli il colore di VERA e aggancia un charm in gomma con la sua frase. Dispositivo {euro(PREZZI.dispositivo)}, charm {euro(PREZZI.charm)}.</p>
+        <p class="voce">Scegli il colore di VERA e aggancia un charm in gomma con la sua frase: {euro(PREZZI.charm)}.</p>
       </div>
       <ul class="collezione-lista">
         {charmVeri.map((c) => (
@@ -111,7 +121,6 @@ const charmVeri = CHARM.slice(0, 3); // i tre fotografati nella presentazione
             <a class="collezione-voce" href={`/configura?charm=${c.id}`}>
               <img src={`/img/charm-vere/${c.id}-opaco.webp`} alt="" width="620" height="900" loading="lazy" decoding="async" />
               <span class="collezione-frase">«{c.frase}»</span>
-              <span class="voce piccolo">Agganciala alla tua VERA</span>
             </a>
           </li>
         ))}
@@ -139,8 +148,8 @@ const charmVeri = CHARM.slice(0, 3); // i tre fotografati nella presentazione
   .riga-1 > .parola { grid-row: 1; } .riga-2 > .parola { grid-row: 2; }
   .hero-modello { grid-column: 2; grid-row: 1; position: relative; height: min(56svh, 560px); }
   /* entrata unica delle lettere al caricamento (nel video le lettere compaiono una alla volta) */
-  .lettera { display: inline-block; animation: lettera-entra 520ms var(--curva) both; animation-delay: calc(var(--i) * 38ms + 150ms); }
-  @keyframes lettera-entra { from { opacity: 0; transform: translateY(0.18em); } }
+  .lettera { display: inline-block; animation: lettera-entra 420ms var(--curva) backwards; animation-delay: calc(var(--w) * 90ms + var(--l) * 22ms + 120ms); }
+  @keyframes lettera-entra { 0% { opacity: 0; transform: translateY(0.18em); } }
   @media (prefers-reduced-motion: reduce) { .lettera { animation: none; } }
   .hero-piede { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: end; }
   .hero-micro { color: var(--voce); }
@@ -162,13 +171,12 @@ const charmVeri = CHARM.slice(0, 3); // i tre fotografati nella presentazione
   }
 
   /* ---------- 2. fascia colore ---------- */
-  .fascia-colori { background: var(--c); color: var(--nero); padding-block: clamp(56px, 7vw, 96px); transition: background-color 320ms ease; }
-  .fascia-titolo { font-family: var(--f-testo); font-size: 1rem; font-weight: 600; letter-spacing: 0; text-align: center; margin-bottom: 16px; }
+  .fascia-colori { background: var(--c); color: var(--nero); padding-block: clamp(56px, 7vw, 96px); transition: background-color 240ms ease; }
   .schede { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; margin-bottom: clamp(28px, 4vw, 48px); }
   .scheda {
     min-height: 48px; padding: 0 22px; border-radius: var(--pillola); border: 2px solid var(--nero); background: transparent; color: var(--nero);
     font: 700 clamp(1.125rem, 2vw, 1.625rem)/1 var(--f-titoli); letter-spacing: -0.02em;
-    transition: background-color 160ms ease, color 160ms ease;
+    transition: background-color 240ms ease, color 240ms ease;
   }
   .scheda[aria-pressed='true'] { background: var(--nero); color: var(--c); }
   @media (hover: hover) and (pointer: fine) { .scheda:not([aria-pressed='true']):hover { background: rgba(0, 0, 0, 0.08); } }
@@ -178,9 +186,11 @@ const charmVeri = CHARM.slice(0, 3); // i tre fotografati nella presentazione
   .archi::-webkit-scrollbar { display: none; }
   .archi:focus-visible { outline: 3px solid var(--nero); outline-offset: 4px; border-radius: 24px; }
   .arco { scroll-snap-align: start; aspect-ratio: 4 / 5; border-radius: 999px 999px 28px 28px; background: rgba(255, 255, 255, 0.32); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55); display: grid; place-items: center; overflow: hidden; }
-  .arco img { width: 100%; height: 96%; object-fit: contain; align-self: end; transition: opacity 220ms ease, filter 220ms ease; }
-  .arco img.cambia { opacity: 0; filter: blur(4px); }
-  @media (prefers-reduced-motion: reduce) { .arco img { transition: opacity 120ms ease; } .arco img.cambia { filter: none; } .fascia-colori { transition: none; } }
+  .arco img { width: 100%; height: 96%; object-fit: contain; align-self: end; transition: opacity 240ms ease, filter 240ms ease; }
+  .arco img.cambia { opacity: 0; filter: blur(2px); }
+  /* il cambio colore nasce da un clic: col movimento ridotto resta la dissolvenza, senza sfocatura */
+  @media (prefers-reduced-motion: reduce) { .arco img.cambia { filter: none; } }
+  .freccia-fila:disabled { opacity: 0.35; }
   .freccia-fila { position: absolute; top: 50%; transform: translateY(-50%); z-index: 1; background: var(--bianco); border-color: var(--nero); display: none; }
   .freccia-sx { left: -8px; } .freccia-dx { right: -8px; }
   .fascia-piede { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-top: clamp(24px, 3vw, 40px); }
@@ -192,24 +202,29 @@ const charmVeri = CHARM.slice(0, 3); // i tre fotografati nella presentazione
 
   /* ---------- 3. collage ---------- */
   .collage-testo { grid-column: 1 / span 6; display: grid; gap: 24px; align-content: start; }
+  .collage-titolo .parole-visive { display: inline; }
   .collage-titolo { font-size: clamp(2rem, 3.6vw, 3.25rem); line-height: 1.02; }
   .collage-par { font-size: clamp(1.0625rem, 1.3vw, 1.25rem); line-height: 1.5; max-width: 52ch; margin: 0; }
   /* parole che si scuriscono: il grigio iniziale è già leggibile (4,5:1), mai testo nascosto */
   :global(.parola-scura) { color: #767676; transition: color 220ms ease; }
   :global(.parola-scura.letta) { color: var(--nero); }
   .collage-testo .pulsante { justify-self: start; }
-  .logo-grande { color: var(--fucsia); margin-top: clamp(16px, 4vw, 48px); }
-  .logo-grande :global(svg) { width: 100%; height: auto; }
-  .collage-immagini { grid-column: 7 / span 6; position: relative; align-self: start; padding-bottom: 18%; }
+  .collage-immagini { grid-column: 7 / span 6; align-self: start; }
   .collage-foto { width: 100%; height: auto; border-radius: var(--r); }
-  .charm-oscilla { position: absolute; width: 30%; height: auto; transform-origin: 30% 0; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.18)); }
-  .charm-a { left: -6%; bottom: 0; animation: oscilla 4.6s ease-in-out infinite; }
-  .charm-b { right: 4%; bottom: -4%; width: 24%; animation: oscilla 5.4s ease-in-out -1.8s infinite; }
+  /* logo a tutta larghezza; i charm pendono dall'alto sopra il logo, mai sopra un testo */
+  .logo-palco { grid-column: 1 / -1; position: relative; margin-top: clamp(32px, 6vw, 88px); }
+  .logo-grande { color: var(--fucsia); }
+  .logo-grande :global(svg) { display: block; width: 100%; height: auto; }
+  .charm-oscilla { position: absolute; top: -14%; height: auto; transform-origin: 50% 0; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.18)); }
+  .charm-a { left: 31%; width: 13%; animation: oscilla 4.6s ease-in-out infinite; }
+  .charm-b { right: 6%; width: 11%; animation: oscilla 5.4s ease-in-out -1.8s infinite; }
   @keyframes oscilla { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
-  @media (prefers-reduced-motion: reduce) { .charm-oscilla { animation: none; transform: rotate(-2deg); } }
   @media (max-width: 860px) {
     .collage-testo, .collage-immagini { grid-column: 1 / -1; }
     .collage-immagini { margin-top: 16px; }
+    .logo-palco { margin-top: 64px; }
+    .charm-oscilla { top: -48%; }
+    .charm-a { left: 30%; width: 19%; } .charm-b { right: 4%; width: 16%; }
   }
 
   /* ---------- 4. collezione ---------- */
@@ -217,8 +232,11 @@ const charmVeri = CHARM.slice(0, 3); // i tre fotografati nella presentazione
   .collezione-testa p { margin: 0; }
   .collezione-lista { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-bottom: 32px; }
   .collezione-voce { display: grid; gap: 8px; }
-  .collezione-voce img { width: 100%; aspect-ratio: 5 / 6; object-fit: contain; background: var(--grigio-1); border-radius: var(--r); padding: 6% 10%; transition: background-color 200ms ease; }
-  @media (hover: hover) and (pointer: fine) { .collezione-voce:hover img { background: #e9e9e9; } }
+  /* charm scontornati direttamente sul bianco, grandi */
+  .collezione-voce img { width: 100%; aspect-ratio: 5 / 6; object-fit: contain; transition: transform 240ms var(--curva); }
+  @media (hover: hover) and (pointer: fine) { .collezione-voce:hover img { transform: rotate(-3deg); } }
+  @media (hover: hover) and (pointer: fine) { .collezione-voce:hover .collezione-frase { color: var(--fucsia); } }
+  .collezione-frase { transition: color 240ms ease; }
   .collezione-frase { font-family: var(--f-titoli); font-weight: 700; font-size: clamp(1.125rem, 1.6vw, 1.375rem); letter-spacing: -0.02em; line-height: 1.15; }
   @media (max-width: 860px) {
     .collezione-testa { grid-template-columns: minmax(0, 1fr); }
@@ -241,50 +259,61 @@ const charmVeri = CHARM.slice(0, 3); // i tre fotografati nella presentazione
       fascia.querySelectorAll<HTMLImageElement>('[data-vista]').forEach((img) => {
         const nuova = `/img/render/${colore}-${img.dataset.vista}.webp`;
         const alt = `VERA ${nome.toLowerCase()} vista ${img.dataset.nomeVista}`;
-        if (ridotto()) { img.src = nuova; img.alt = alt; return; }
-        // dissolvenza con un filo di sfocatura, così non si vedono due immagini sovrapposte
+        // dissolvenza (con un filo di sfocatura se il movimento è attivo); solo l'ultimo clic vince
+        img.dataset.atteso = nuova;
         img.classList.add('cambia');
         const pre = new Image(); pre.src = nuova;
-        pre.decode().catch(() => {}).finally(() => setTimeout(() => { img.src = nuova; img.alt = alt; img.classList.remove('cambia'); }, 160));
+        pre.decode().catch(() => {}).finally(() => setTimeout(() => {
+          if (img.dataset.atteso !== nuova) return;
+          img.src = nuova; img.alt = alt; img.classList.remove('cambia');
+        }, 240));
       });
     });
   });
   // frecce della fila (visibili quando la fila scorre, cioè al telefono)
   const archi = document.querySelector<HTMLElement>('[data-archi]');
-  document.querySelectorAll<HTMLButtonElement>('[data-scorri]').forEach((b) => b.addEventListener('click', () => {
+  const frecce = [...document.querySelectorAll<HTMLButtonElement>('[data-scorri]')];
+  frecce.forEach((b) => b.addEventListener('click', () => {
     if (!archi) return;
     const passo = (archi.firstElementChild as HTMLElement)?.getBoundingClientRect().width ?? 300;
     archi.scrollBy({ left: Number(b.dataset.scorri) * (passo + 20), behavior: ridotto() ? 'auto' : 'smooth' });
   }));
-  archi?.addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    e.preventDefault(); archi.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * 280, behavior: ridotto() ? 'auto' : 'smooth' });
-  });
+  // agli estremi la freccia corrispondente si spegne (la tastiera usa lo scorrimento nativo della fila)
+  function statoFrecce() {
+    if (!archi) return;
+    const max = archi.scrollWidth - archi.clientWidth - 2;
+    frecce.forEach((b) => { b.disabled = Number(b.dataset.scorri) < 0 ? archi.scrollLeft <= 2 : archi.scrollLeft >= max; });
+  }
+  archi?.addEventListener('scroll', statoFrecce, { passive: true });
+  addEventListener('resize', statoFrecce);
+  statoFrecce();
 
-  // ---- testo che si scurisce parola per parola mentre la sezione attraversa lo schermo (il momento della pagina) ----
-  const blocchi = [...document.querySelectorAll<HTMLElement>('[data-scurisci]')];
+  // ---- il «what if» si scurisce parola per parola mentre attraversa lo schermo (il momento della pagina) ----
+  // È un cambio di colore guidato dallo scorrimento, non un movimento: resta attivo anche col movimento ridotto.
+  const titolo = document.querySelector<HTMLElement>('[data-scurisci]');
   const parole: HTMLElement[] = [];
-  blocchi.forEach((el) => {
-    const testo = el.textContent ?? '';
-    el.setAttribute('aria-label', testo); // il lettore di schermo legge la frase intera, non le parole spezzate
-    el.innerHTML = testo.split(/(\s+)/).map((p) => (/\s+/.test(p) ? p : `<span class="parola-scura" aria-hidden="true">${p}</span>`)).join('');
-    parole.push(...el.querySelectorAll<HTMLElement>('.parola-scura'));
-  });
-  const primo = blocchi[0];
+  if (titolo) {
+    const testo = titolo.textContent ?? '';
+    // il testo intero resta per i lettori di schermo; le parole visive sono nascoste a loro
+    titolo.innerHTML = `<span class="sr">${testo}</span><span class="parole-visive" aria-hidden="true">${testo.split(/(\s+)/).map((p) => (/\s+/.test(p) ? p : `<span class="parola-scura">${p}</span>`)).join('')}</span>`;
+    parole.push(...titolo.querySelectorAll<HTMLElement>('.parola-scura'));
+  }
   function aggiorna() {
-    if (!primo) return;
-    if (ridotto()) { parole.forEach((p) => p.classList.add('letta')); return; }
-    const r = primo.getBoundingClientRect();
-    const fine = blocchi[blocchi.length - 1].getBoundingClientRect().bottom;
-    // da quando il titolo entra dal basso a quando il paragrafo arriva a metà schermo
-    const inizio = innerHeight * 0.9, arrivo = innerHeight * 0.45;
-    const corsa = (fine - r.top) + (inizio - arrivo);
-    const p = Math.min(1, Math.max(0, (inizio - r.top) / corsa));
+    if (!titolo) return;
+    const r = titolo.getBoundingClientRect();
+    // da quando il titolo entra dal basso a quando arriva a poco sopra la metà dello schermo
+    const inizio = innerHeight * 0.9, arrivo = innerHeight * 0.4;
+    const p = Math.min(1, Math.max(0, (inizio - r.top) / (inizio - arrivo + r.height)));
     const n = Math.round(p * parole.length);
     parole.forEach((w, i) => w.classList.toggle('letta', i < n));
   }
   let attesa = 0;
-  addEventListener('scroll', () => { if (!attesa) attesa = requestAnimationFrame(() => { attesa = 0; aggiorna(); }); }, { passive: true });
+  const allo = () => { if (!attesa) attesa = requestAnimationFrame(() => { attesa = 0; aggiorna(); }); };
+  // l'ascoltatore dello scorrimento vive solo mentre il titolo è vicino allo schermo
+  if (titolo) new IntersectionObserver(([v]) => {
+    if (v.isIntersecting) { addEventListener('scroll', allo, { passive: true }); aggiorna(); }
+    else { removeEventListener('scroll', allo); aggiorna(); }
+  }, { rootMargin: '20% 0px' }).observe(titolo);
   addEventListener('resize', aggiorna);
   aggiorna();
 </script>
