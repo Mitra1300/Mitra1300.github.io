@@ -260,9 +260,9 @@ Il titolo visivo della fascia sono le schede stesse.
 
 ### Vetro (Rifinitura)
 Il «liquid glass» di VERA: la regola del vetro applicata alle superfici sotto cui scorre la pagina.
-- **Dove:** testata, barra del totale del configuratore, cassetto del carrello, menu del telefono, frecce della fila sopra la fascia colorata. Mai sui riquadri appoggiati sul bianco (riepiloghi, checkout), dove il vetro non si vede e conta la leggibilità.
+- **Dove:** barra del totale del configuratore, cassetto del carrello, menu del telefono, frecce della fila sopra la fascia colorata. **Non sulla testata**: provato e tolto il 26/11 (su Windows il vetro restava a fascia); la testata è bianca piena. Mai sui riquadri appoggiati sul bianco (riepiloghi, checkout), dove il vetro non si vede e conta la leggibilità.
 - **Materia** (classe `.vetro`): velo bianco al 60% con un riflesso di luce su tutta l’altezza (bianco dal 34% in alto al 6% in basso, mai tagliato a metà), sfocatura di 18 px e saturazione 2,1 di ciò che sta dietro, filo di luce sul bordo alto, filo più tenue sul basso, bordo bianco al 45%. Nessuna ombra.
-- **Rifrazione** (classe `.vetro--liquido`, solo testata e barra): filtro SVG `#vetro-liquido` in `Testata.astro`, due mappe di spostamento che piegano ciò che passa sotto i bordi verso l'interno, come una lente. Solo su Chromium; altrove resta il vetro con il riflesso. Mai sui pannelli alti, dove la lente deformerebbe metà del contenuto.
+- **Rifrazione** (classe `.vetro--liquido`, solo sulla barra del configuratore): filtro SVG `#vetro-liquido` in `Testata.astro`, due mappe di spostamento che piegano ciò che passa sotto i bordi verso l'interno, come una lente. Solo su Chromium; altrove resta il vetro con il riflesso. Mai sui pannelli alti, dove la lente deformerebbe metà del contenuto.
 - **Testo secondario sul vetro** (`--vetro-testo`, #2F2F2F: grigio voce al 55% col nero): regge 4,5:1 anche quando sotto passa una sezione nera.
 - **Mai un `view-transition-name` sull’elemento col vetro**: ne rompe lo sfondo sfocato (il vetro della testata restava su una fascia sola). Il passaggio tra pagine usa la barra interna e `<main>`.
 - **Trasparenza ridotta** (`prefers-reduced-transparency`, su Windows «Effetti di trasparenza» spenti): il vetro si attenua (velo al 70%, saturazione 1,9), non si spegne.
