@@ -105,7 +105,9 @@ export function creaVisore(o: OpzioniVisore): Visore {
   const schermata = new THREE.MeshBasicMaterial({ map: fotogrammi[0], transparent: true, toneMapped: false });
 
   // --- modello -----------------------------------------------------------
-  const draco = new DRACOLoader().setDecoderPath('/draco/');
+  // decoder Draco: quello che three.js porta con sé (il bundler lo include con un nome con impronta, in _astro/).
+  // Niente più copia in public/draco: era un doppione da circa 760 KB nel sito compilato.
+  const draco = new DRACOLoader();
   const loader = new GLTFLoader().setDRACOLoader(draco);
   let pronto = false;
   loader.load(
