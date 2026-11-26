@@ -106,7 +106,8 @@ export function creaVisore(o: OpzioniVisore): Visore {
 
   // --- modello -----------------------------------------------------------
   // decoder Draco: quello che three.js porta con sé (il bundler lo include con un nome con impronta, in _astro/).
-  // Niente più copia in public/draco: era un doppione da circa 760 KB nel sito compilato.
+  // Tolta la copia in public/draco (sito compilato da 9,3 a 8,5 MB). Il bundler copia comunque due varianti del
+  // decoder (base e gltf, circa 1 MB in tutto) perché DRACOLoader le dichiara entrambe; a ogni visita se ne scarica una sola.
   const draco = new DRACOLoader();
   const loader = new GLTFLoader().setDRACOLoader(draco);
   let pronto = false;

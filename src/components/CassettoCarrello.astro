@@ -44,8 +44,10 @@ import Icona from './Icona.astro';
   .cassetto :global(.voce), :global(.carrello-vuoto) { color: var(--vetro-testo); }
   .cassetto-totale { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.125rem; }
   :global(.riga-carrello) { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--grigio-2); }
-  :global(.riga-carrello img) { width: 72px; height: 88px; object-fit: contain; border-radius: 10px; background: var(--grigio-1); }
+  :global(.riga-carrello img), :global(.riga-carrello .riga-tessera) { width: 72px; height: 88px; object-fit: contain; border-radius: 10px; background: var(--grigio-1); }
+  /* charm senza foto vera: tessera nel colore della faccina (come nel configuratore) */
+  :global(.riga-carrello .riga-tessera) { display: block; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12); }
   :global(.riga-carrello b) { display: block; font-weight: 600; }
   :global(.riga-carrello small) { display: block; color: var(--vetro-testo); font-size: 0.8125rem; }
-  :global(.carrello-vuoto) { padding: 32px 0; display: grid; gap: 12px; justify-items: start; }
+.cassetto :global(.carrello-vuoto) { padding: 32px 0; display: grid; gap: 12px; justify-items: start; }
 </style>

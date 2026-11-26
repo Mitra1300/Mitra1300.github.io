@@ -28,7 +28,7 @@ import Icona from '../components/Icona.astro';
     </noscript>
 
     <div class="carrello-stato-vuoto" data-carrello-vuoto hidden>
-      <p>Il carrello è vuoto. Scegli il colore del tuo VERA o un charm da appendere.</p>
+      <p>Il carrello è vuoto. Scegli il colore della tua VERA o un charm da agganciare.</p>
       <a class="pulsante" href="/negozio">Vai al negozio <span class="freccia"><Icona nome="freccia" /></span></a>
     </div>
 
@@ -78,7 +78,7 @@ import Icona from '../components/Icona.astro';
 <script>
   import { leggi, impostaQuantita, togli, prezzoRiga, subtotale, costoSpedizione, numeroPezzi, type RigaCarrello } from '../scripts/carrello';
   import { PREZZI, euro } from '../data/vera';
-  import { descriviRiga, MAX_QTA } from '../scripts/acquisto/comune';
+  import { descriviRiga, riempiMiniatura, MAX_QTA } from '../scripts/acquisto/comune';
 
   const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
   // l'h1 è dentro TestaPagina: lo si trova dal contenitore e lo si rende focalizzabile solo via script
@@ -101,7 +101,7 @@ import Icona from '../components/Icona.astro';
     const x = descriviRiga(r);
     const nodo = modello.content.firstElementChild!.cloneNode(true) as HTMLElement;
     nodo.dataset.indice = String(i);
-    nodo.querySelector('img')!.src = x.img;
+    riempiMiniatura(nodo.querySelector('img')!, x);
     nodo.querySelector('[data-a-titolo]')!.textContent = x.titolo;
     nodo.querySelector('[data-a-sotto]')!.textContent = x.sotto;
     nodo.querySelector('[data-a-unita]')!.textContent = r.qta > 1 ? `${euro(prezzoRiga({ ...r, qta: 1 }))} l’uno` : '';
@@ -162,7 +162,7 @@ import Icona from '../components/Icona.astro';
     const azione = b.dataset.azione!;
     if (azione === 'togli') {
       togli(i);
-      annuncia(`${nome} tolto dal carrello.`);
+      annuncia(`Hai tolto ${nome} dal carrello.`);
       const righe = leggi();
       if (!righe.length) titolo.focus();
       else rimettiFocus(Math.min(i, righe.length - 1), 'togli');

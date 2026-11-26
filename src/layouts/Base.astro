@@ -36,6 +36,21 @@ const { titolo, descrizione, attiva, noindex = false } = Astro.props;
     <!-- classe di stato prefissata (mai nomi generici: vedi LEZIONI.md) -->
     <script is:inline>
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion-ridotto');
+      // passaggio tra le pagine: i nomi di transizione (global.css) valgono solo mentre avviene, poi si tolgono
+      addEventListener('pageswap', function (e) { if (e.viewTransition) document.documentElement.classList.add('is-transizione'); });
+      addEventListener('pagereveal', function (e) {
+        if (!e.viewTransition) return;
+        var h = document.documentElement; h.classList.add('is-transizione');
+        e.viewTransition.finished.finally(function () { h.classList.remove('is-transizione'); });
+      });
+      // tornando indietro dalla cache la pagina vecchia non deve restare con i nomi
+      addEventListener('pageshow', function (e) { if (e.persisted) document.documentElement.classList.remove('is-transizione'); });
+      // le immagini loading="lazy" dentro una <details> chiusa al caricamento non partono più, neanche aprendola (Chrome):
+      // all'apertura si avviano subito
+      document.addEventListener('toggle', function (e) {
+        var d = e.target;
+        if (d.tagName === 'DETAILS' && d.open) d.querySelectorAll('img[loading="lazy"]').forEach(function (i) { i.loading = 'eager'; });
+      }, true);
     </script>
     <slot name="testa" />
   </head>
@@ -49,7 +64,8 @@ const { titolo, descrizione, attiva, noindex = false } = Astro.props;
 
     <script>
       import { leggi, numeroPezzi, subtotale, prezzoRiga, togli, impostaQuantita } from '../scripts/carrello';
-      import { CHARM, COLORI, PREZZI, euro } from '../data/vera';
+      import { PREZZI, euro } from '../data/vera';
+      import { descriviRiga } from '../scripts/acquisto/comune';
 
       // ---- finestre: menu mobile e cassetto ----
       const menu = document.getElementById('menu-mobile') as HTMLDialogElement | null;
@@ -84,7 +100,7 @@ const { titolo, descrizione, attiva, noindex = false } = Astro.props;
       function vibra(el: Element | undefined, lampo = false) {
         if (!el || !(el as HTMLElement).animate) return;
         if (ridotto.matches) {
-          if (lampo) el.animate([{ backgroundColor: '#f82dbb', color: '#000000' }, {}], { duration: 700, easing: 'ease-out' });
+          if (lampo) el.animate([{ backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--fucsia').trim(), color: '#000000' }, {}], { duration: 700, easing: 'ease-out' });
           return;
         }
         el.animate([
@@ -98,15 +114,8 @@ const { titolo, descrizione, attiva, noindex = false } = Astro.props;
       let aggiunta: number | null = null; // indice della riga appena aggiunta o aumentata
 
       // ---- carrello: contatore e righe del cassetto ----
-      const nomeRiga = (r: ReturnType<typeof leggi>[number]) => {
-        if (r.tipo === 'dispositivo') {
-          const c = COLORI.find((x) => x.id === r.colore)!;
-          const ch = r.charm ? CHARM.find((x) => x.id === r.charm) : undefined;
-          return { titolo: `VERA ${c.nome}`, sotto: ch ? `con charm «${ch.frase}»` : 'Dispositivo', img: `/img/render/${c.id}-front34.webp` };
-        }
-        const ch = CHARM.find((x) => x.id === r.charm)!;
-        return { titolo: `Charm «${ch.frase}»`, sotto: 'Charm in gomma', img: `/img/charm/${ch.id}.webp` };
-      };
+      // stessa descrizione delle righe di carrello e riepilogo (foto vera per i charm 1-3, tessera colorata per gli altri)
+      const nomeRiga = descriviRiga;
       function disegna() {
         const righe = leggi();
         const n = numeroPezzi(righe);
@@ -128,7 +137,7 @@ const { titolo, descrizione, attiva, noindex = false } = Astro.props;
         }
         box.innerHTML = righe.map((r, i) => { const x = nomeRiga(r); return `
           <div class="riga-carrello">
-            <img src="${x.img}" alt="" width="72" height="88" decoding="async">
+            ${x.img ? `<img src="${x.img}" alt="" width="72" height="88" decoding="async">` : `<span class="riga-tessera" style="background:${x.tinta}" aria-hidden="true"></span>`}
             <div><b>${x.titolo}</b><small>${x.sotto} · quantità ${r.qta}</small></div>
             <div><span class="prezzo">${euro(prezzoRiga(r))}</span><br><button type="button" class="pulsante-icona" data-togli="${i}" aria-label="Togli ${x.titolo} dal carrello">Togli</button></div>
           </div>`; }).join('');

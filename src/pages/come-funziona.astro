@@ -63,9 +63,9 @@ const componenti = [
 
 const due = (n: number) => String(n).padStart(2, '0');
 ---
-<Base titolo="Come funziona VERA: sensori, schermo e componenti" descrizione="Si sceglie il contatto con la rotella, si appoggiano i polpastrelli negli incavi e si registra: VERA invia la voce insieme a battito, sudore, pressione e tremori." attiva="come-funziona">
+<Base titolo="Come funziona VERA: sensori, schermo e componenti" descrizione="Si sceglie il contatto con la rotella, si appoggiano i polpastrelli negli incavi e si registra: VERA invia la voce insieme a battito, sudorazione, pressione e tremori." attiva="come-funziona">
   <TestaPagina parola="così" titolo="Come funziona VERA" colore="var(--lime)">
-    <p>Si sceglie il contatto con la rotella, si appoggiano i polpastrelli negli incavi e si registra: VERA invia la voce insieme a battito, sudore, pressione e tremori.</p>
+    <p>Si sceglie il contatto con la rotella, si appoggiano i polpastrelli negli incavi e si registra: VERA invia la voce insieme a battito, sudorazione, pressione e tremori.</p>
     <a class="pulsante" href="#passaggi">Guarda i passaggi<span class="freccia"><Icona nome="freccia" /></span></a>
   </TestaPagina>
 
@@ -199,7 +199,7 @@ const due = (n: number) => String(n).padStart(2, '0');
   }
   .cf-passo-testo { min-width: 0; display: grid; gap: 16px; justify-items: start; align-content: center; }
   .cf-numero {
-    font-family: var(--f-titoli); font-weight: 700; line-height: 0.8; letter-spacing: -0.05em;
+    font-family: var(--f-titoli); font-weight: 700; line-height: 0.8; letter-spacing: -0.04em;
     font-size: clamp(5.5rem, 15vw, 13rem);
   }
   .cf-passo-testo h3 { font-size: clamp(2rem, 4.4vw, 3.75rem); letter-spacing: -0.035em; line-height: 0.95; max-width: 13ch; }
@@ -233,7 +233,7 @@ const due = (n: number) => String(n).padStart(2, '0');
   }
   .cf-sensori div:last-child { border-bottom: 2px solid var(--nero); }
   @media (min-width: 860px) { .cf-sensori div { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); } }
-  .cf-sensori dt { font-family: var(--f-titoli); font-weight: 700; font-size: clamp(3rem, 9.4vw, 8.5rem); letter-spacing: -0.045em; line-height: 0.9; min-width: 0; overflow-wrap: anywhere; }
+  .cf-sensori dt { font-family: var(--f-titoli); font-weight: 700; font-size: clamp(3rem, 9.4vw, 8.5rem); letter-spacing: -0.04em; line-height: 0.9; min-width: 0; overflow-wrap: anywhere; }
   .cf-sensori dd { margin: 0; max-width: 34ch; font-size: 1.0625rem; }
 
   /* ---------- 3. esplosi e componenti ---------- */

@@ -331,8 +331,10 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
    Il nome va sulla barra interna e su <main>, MAI sulla .testata: un view-transition-name sull’elemento col vetro
    ne rompe lo sfondo (backdrop-filter), e il vetro restava solo su una fascia. */
 @view-transition { navigation: auto; }
-.testata-barra { view-transition-name: testata-barra; }
-#contenuto { view-transition-name: pagina; }
+/* i nomi esistono SOLO durante il passaggio (classe is-transizione su <html>, messa e tolta da Base.astro):
+   un view-transition-name permanente su <main> impedisce a Chrome di avviare le immagini loading=lazy che contiene */
+.is-transizione .testata-barra { view-transition-name: testata-barra; }
+.is-transizione #contenuto { view-transition-name: pagina; }
 ::view-transition-group(testata-barra), ::view-transition-group(pagina) { animation: none; }
 ::view-transition-old(pagina) { animation: vt-esce 160ms ease-in both; }
 ::view-transition-new(pagina) { animation: vt-entra 360ms var(--curva) 60ms both; }
@@ -344,8 +346,9 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
   @keyframes vt-dissolve { from { opacity: 0; } }
 }
 
-/* ---------- vetro (prova, Rifinitura): «ciò che sta sopra il colore è traslucido» (DESIGN.md, regola del vetro) ----------
-   Solo dove dietro scorre qualcosa: testata ferma in alto, barra del configuratore. Fermo, non si muove da solo.
+/* ---------- vetro (Rifinitura): «ciò che sta sopra il colore è traslucido» (DESIGN.md, regola del vetro) ----------
+   Solo dove dietro scorre qualcosa: barra del configuratore, cassetto, menu del telefono, frecce della fascia.
+   Non sulla testata (provato e tolto il 26/11). Fermo, non si muove da solo.
    Velo bianco al 60% con un riflesso di luce su tutta l’altezza (più forte in alto, mai tagliato a metà), filo di luce sul bordo alto,
    filo più tenue sul bordo basso e bordo bianco traslucido; nessuna ombra (il sistema è piatto).
    Contrasto: sopra una sezione nera sfocata il velo diventa grigio (circa #999); il testo grigio voce scenderebbe sotto 3:1,

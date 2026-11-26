@@ -56,7 +56,7 @@ rounded:
   fascia: "0px"
   campo: "10px"
   r: "16px"
-  arco: "999px 999px 28px 28px"
+  teca: "999px"
   pillola: "999px"
 spacing:
   unita: "8px"
@@ -112,8 +112,8 @@ components:
     backgroundColor: "{colors.grigio-1}"
     rounded: "{rounded.r}"
     padding: "clamp(20px, 3vw, 32px)"
-  arco:
-    rounded: "{rounded.arco}"
+  teca:
+    rounded: "{rounded.teca}"
 ---
 
 # Design System: VERA
@@ -134,7 +134,7 @@ Rifiuti confermati: la landing a schede tutte uguali, l'hero con la foto di sfon
 - Pay-off gigante in CashMarket diviso attorno a una colonna centrale riservata al modello 3D.
 - Bianco pieno e nero; un solo colore del brand alla volta, quello del dispositivo scelto.
 - Pillola nera con la freccia nel cerchio come unica azione principale.
-- Cornici ad arco traslucide sopra la fascia di colore.
+- Teche a capsula di vetro sopra la fascia di colore.
 - Prodotto e charm veri, fotografati o in 3D, sempre grandi.
 - Movimento guidato dall'utente sempre attivo; movimento automatico solo dove il sistema lo consente.
 
@@ -195,7 +195,7 @@ Bianco e nero come struttura, quattro colori saturi del dispositivo come materia
 
 ### La home, dall'alto in basso
 1. **Hero** (altezza `100svh` meno l'altezza vera della testata, `--testata-reale`). Una griglia a tre colonne `1fr | 34% | 1fr`: le parole del pay-off stanno nelle colonne laterali, allineate verso il centro («non per | dire,» / «ma per | davvero»), e la colonna centrale del 34% è riservata a VERA 3D (altezza `min(56svh, 560px)`). Sotto, una riga a `5fr | 7fr`: a sinistra il micro-titolo in grigio voce (riga ufficiale della campagna), a destra h1 piccolo, prezzo e pillola «Scegli il tuo colore». **Al telefono** (sotto 760 px) le righe restano intere e si impilano: «non per dire,» sopra il modello, il modello (altezza `min(44svh, 380px)`), «ma per davvero» sotto.
-2. **Fascia colore**. Sfondo `--c` a tutta larghezza, schede colore centrate in alto, tre teche a capsula affiancate (raggio 999 px, curve sopra e sotto come il guscio, nessun riempimento: filo di luce sul bordo alto, bordo bianco al 50% e un riflesso che svanisce entro metà altezza; il render è centrato all’84% d’altezza) (ognuna un terzo, spazio 20 px) con le tre viste del render, e un piede con nome e prezzo a sinistra e la pillola «Vedi VERA [colore]» a destra. Sotto 860 px gli archi diventano una fila che scorre (74% ciascuno) con le frecce.
+2. **Fascia colore**. Sfondo `--c` a tutta larghezza, schede colore centrate in alto, tre teche a capsula affiancate (raggio 999 px, curve sopra e sotto come il guscio, nessun riempimento: filo di luce sul bordo alto, bordo bianco al 50% e un riflesso che svanisce entro metà altezza; il render è centrato all’84% d’altezza; ognuna un terzo, spazio 20 px) con le tre viste del render, e un piede con nome e prezzo a sinistra e la pillola «Vedi VERA [colore]» a destra. Sotto 860 px le teche diventano una fila che scorre (74% ciascuno) con le frecce.
 3. **Collage**. Testo a sinistra (6 colonne: «what if» che si scurisce, paragrafo dell'interazione, pulsante secondario), foto della campagna a destra (6 colonne, raggio 16 px). Lo chiude il logo a tutta larghezza in fucsia, con due charm traslucidi appesi dall'alto nelle zone libere tra le lettere, mai sopra un testo.
 4. **Collezione dei charm**. Testata a `7fr | 5fr` (h2 e frase con il prezzo), poi tre charm scontornati direttamente sul bianco, grandi (proporzione 5:6), ognuno con la sua frase in CashMarket, e la pillola «Configura la tua VERA». Al telefono una colonna.
 
@@ -206,7 +206,7 @@ Bianco e nero come struttura, quattro colori saturi del dispositivo come materia
 
 ## Elevation & Depth
 
-Il sistema è piatto. La profondità la danno il modello 3D (vetro colorato traslucido con ambiente di luce) e la traslucenza delle cornici ad arco (bianco al 32% con filetto interno bianco al 55%) sopra la fascia colore. Non ci sono ombre su pulsanti, riquadri o immagini.
+Il sistema è piatto. La profondità la danno il modello 3D (vetro colorato traslucido con ambiente di luce) e il vetro: teche a capsula sopra la fascia colore (riflesso che svanisce e filo di luce, mai un velo bianco pieno), barra del configuratore, cassetto, menu del telefono e frecce. Non ci sono ombre su pulsanti, riquadri o immagini.
 
 ### Shadow Vocabulary
 - **Charm appeso** (`filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.18))`): solo sui charm scontornati che pendono sopra il logo, per staccarli dal colore pieno.
@@ -233,7 +233,7 @@ Nero, pieno, sicuro; il clic si sente nel colore, mai nella forma.
 - **Primary:** fondo nero, testo bianco Geist 600 0.9375rem, imbottitura `0 8px 0 22px` con la freccia nel cerchio a destra; senza freccia `0 22px`.
 - **Hover / Focus:** al passaggio del mouse #262626, alla pressione #3A3A3A, transizione di 160 ms sul colore. Focus: anello nero di 2 px con 3 px di distacco (bianco sui fondi scuri).
 - **Secondario:** contorno nero di 1,5 px su fondo trasparente; al passaggio diventa nero pieno.
-- **Pulsante a icona:** pillola di almeno 44 × 44 px, bordo grigio filetto che diventa nero al passaggio, fondo grigio chiaro alla pressione. Sulla fascia le frecce della fila sono bianche con bordo nero.
+- **Pulsante a icona:** pillola di almeno 44 × 44 px, bordo grigio filetto che diventa nero al passaggio, fondo grigio chiaro alla pressione. Sulla fascia le frecce della fila sono di vetro (`.vetro`) con bordo nero.
 
 ### Schede colore
 Il titolo visivo della fascia sono le schede stesse.
@@ -280,7 +280,7 @@ Precisione prima dell'effetto: la stessa testa con parola gigante, ma bassa, e c
 
 ### Navigation
 - **Testata** (dal video), bianca e ferma in alto (`position: sticky`); la sua altezza vera, che con le voci impilate supera i 76 px della barra, è misurata subito e messa in `--testata-reale`, usata da elementi fermi, altezze a schermo e scroll alle ancore: voci impilate a sinistra in Geist 0.9375rem grigio voce, la voce attiva in nero 600 con un pallino fucsia di 7 px; logo al centro (28 px di altezza); carrello a destra come pulsante a icona con contatore nero.
-- **Telefono** (sotto 860 px): pulsante menu a sinistra che apre un foglio bianco a tutto schermo con voci in CashMarket separate da filetti grigi; dissolvenza di 220 ms in entrata e 160 ms in uscita.
+- **Telefono** (sotto 860 px): pulsante menu a sinistra che apre un foglio di vetro (`.vetro`) a tutto schermo con voci in CashMarket separate da filetti grigi; dissolvenza di 220 ms in entrata e 160 ms in uscita.
 - **Piè di pagina** nero: logo fucsia, pay-off in CashMarket, quattro colonne di link (fucsia al passaggio), nota legale sul progetto speculativo e sul negozio simulato.
 
 ### Superfici del browser
@@ -314,7 +314,7 @@ Tutte le immagini vengono dalla libreria `../VERA_libreria/` (indice in `../VERA
 - **Do** misurare la tipografia gigante in `cqi` sul suo contenitore.
 - **Do** usare la pillola nera con la freccia nel cerchio per l'azione principale di ogni sezione, una sola per sezione.
 - **Do** colorare la fascia con la sola variabile `--c` e tenere nero tutto ciò che ci sta sopra.
-- **Do** incorniciare i render sulla fascia negli archi `999px 999px 28px 28px` traslucidi.
+- **Do** incorniciare render e 3D nelle teche a capsula (`.cornice-arco`): tinta leggera sul bianco, solo vetro sopra il colore.
 - **Do** segnalare passaggio e pressione con il colore (160 ms per gli stati, 240 ms per il cambio colore).
 - **Do** sottolineare solo i link dentro un testo corrente (1,5 px, distacco 0,18 em, 2,5 px al passaggio).
 - **Do** far scorrere ogni fila in modo nativo, con frecce come aiuto aggiuntivo.

@@ -13,7 +13,7 @@ const voci = [
 ] as const;
 const i = voci.findIndex((v) => v.id === attivo);
 ---
-<nav aria-label="Passaggi dell'acquisto">
+<nav aria-label="Passaggi dell’acquisto">
   <ol class="passi">
     {voci.map((v, k) => (
       <li>

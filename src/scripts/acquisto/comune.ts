@@ -10,8 +10,14 @@ export const MAX_QTA = 9;
 
 export type MetodoSpedizione = keyof typeof SPEDIZIONE;
 
-/** Nome, sottotitolo e immagine di una riga del carrello */
-export function descriviRiga(r: RigaCarrello) {
+/** I charm che hanno una foto vera (slide 41): gli altri si mostrano come tessera nel colore della faccina */
+const CHARM_CON_FOTO = new Set(['charm-1', 'charm-2', 'charm-3']);
+
+/**
+ * Nome, sottotitolo e immagine di una riga del carrello (carrello, cassetto, riepilogo dell'ordine).
+ * img vuoto = niente foto vera: si usa la tessera nel colore `tinta`. Mai le immagini /img/charm/ con le targhette illeggibili.
+ */
+export function descriviRiga(r: RigaCarrello): { titolo: string; sotto: string; img: string; tinta?: string } {
   if (r.tipo === 'dispositivo') {
     const c = COLORI.find((x) => x.id === r.colore)!;
     const ch = r.charm ? CHARM.find((x) => x.id === r.charm) : undefined;
@@ -22,7 +28,15 @@ export function descriviRiga(r: RigaCarrello) {
     };
   }
   const ch = CHARM.find((x) => x.id === r.charm)!;
-  return { titolo: `Charm «${ch.frase}»`, sotto: 'Charm in gomma', img: `/img/charm/${ch.id}.webp` };
+  return CHARM_CON_FOTO.has(ch.id)
+    ? { titolo: `Charm «${ch.frase}»`, sotto: 'Charm in gomma', img: `/img/charm-vere/${ch.id}-opaco.webp` }
+    : { titolo: `Charm «${ch.frase}»`, sotto: 'Charm in gomma', img: '', tinta: `var(--${ch.faccina})` };
+}
+
+/** Mette in un <img> di riga la foto, oppure (senza foto) lo svuota e lo colora come tessera */
+export function riempiMiniatura(img: HTMLImageElement, x: ReturnType<typeof descriviRiga>) {
+  if (x.img) { img.src = x.img; img.style.background = ''; }
+  else { img.removeAttribute('src'); img.style.background = x.tinta ?? 'var(--grigio-1)'; }
 }
 
 // ---------- dati del checkout ----------
@@ -89,8 +103,7 @@ export function disegnaRiepilogo(radice: HTMLElement, righe: RigaCarrello[], met
     ...righe.map((r) => {
       const x = descriviRiga(r);
       const nodo = modello.content.firstElementChild!.cloneNode(true) as HTMLElement;
-      const img = nodo.querySelector('img')!;
-      img.src = x.img;
+      riempiMiniatura(nodo.querySelector('img')!, x);
       nodo.querySelector('[data-r-titolo]')!.textContent = x.titolo;
       nodo.querySelector('[data-r-sotto]')!.textContent = `${x.sotto} · quantità ${r.qta}`;
       nodo.querySelector('[data-r-prezzo]')!.textContent = euro(prezzoRiga(r));
