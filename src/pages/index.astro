@@ -1,70 +1,96 @@
 ---
-// Pagina di prova del modello 3D (prima della Fase 1). Solo il modello e i quattro colori: nessuna direzione visiva ancora.
+/**
+ * Home. Fase 1: scheletro con l'ordine delle sezioni del video di riferimento (LEZIONI.md).
+ * La composizione visiva (parola gigante con il prodotto sopra, fascia ad archi, collage) si fa nella Fase 3.
+ */
+import Base from '../layouts/Base.astro';
 import Vera3D from '../components/Vera3D.astro';
-const colori = [
-  { id: 'azzurro', nome: 'Azzurro', hex: '#009ADE' },
-  { id: 'fucsia', nome: 'Fucsia', hex: '#F82DBB' },
-  { id: 'giallo', nome: 'Giallo', hex: '#FFEE00' },
-  { id: 'lime', nome: 'Lime', hex: '#9AF51B' },
-];
+import Icona from '../components/Icona.astro';
+import Logo from '../components/Logo.astro';
+import { COLORI, CHARM, PREZZI, PAYOFF, euro } from '../data/vera';
+const charmScelti = ['charm-1', 'charm-2', 'charm-3'].map((id) => CHARM.find((c) => c.id === id)!);
 ---
+<Base titolo="VERA: il dispositivo che manda il corpo insieme alla voce" descrizione="Tieni VERA in mano mentre registri un vocale: legge battito, sudore, pressione e tremori e li invia con la tua voce. Quattro colori traslucidi.">
+  <!-- 1. Hero: parola gigante (decorativa) + VERA in 3D + riga con titolo e azione -->
+  <section class="hero" id="hero" aria-labelledby="h1">
+    <div class="wrap hero-palco">
+      <p class="hero-parole" aria-hidden="true"><span>non per dire,</span><span>ma per davvero</span></p>
+      <div class="hero-modello"><Vera3D colore="azzurro" zona="hero" /></div>
+    </div>
+    <div class="wrap hero-piede">
+      <p class="hero-micro">Quattro sensori sotto le dita.<br /><strong>Una voce sola.</strong></p>
+      <div class="hero-azione">
+        <h1 id="h1">Il dispositivo che manda il tuo corpo insieme alla tua voce</h1>
+        <p class="voce">Lo tieni in mano mentre registri un vocale. {euro(PREZZI.dispositivo)}, in quattro colori traslucidi.</p>
+        <a class="pulsante" href="/negozio">Scegli il tuo colore<span class="freccia"><Icona nome="freccia" /></span></a>
+      </div>
+    </div>
+  </section>
 
-<html lang="it">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="generator" content={Astro.generator} />
-    <title>VERA, prova del modello 3D</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&display=swap" rel="stylesheet" />
-  </head>
-  <body>
-    <main>
-      <section class="prova" id="zona-hero" aria-labelledby="titolo">
-        <h1 id="titolo">VERA in 3D</h1>
-        <div class="palco"><Vera3D colore="azzurro" zona="zona-hero" /></div>
-        <div class="colori" role="group" aria-label="Colore di VERA">
-          {colori.map((c, i) => (
-            <button type="button" class="campione" style={`--c:${c.hex}`} data-colore={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>
-              <span class="pallino" aria-hidden="true"></span>{c.nome}
-            </button>
-          ))}
-        </div>
-        <p class="nota">Muovi il mouse sulla pagina: VERA ti segue. Sul telefono trascinala con un dito.</p>
-      </section>
-    </main>
+  <!-- 2. Fascia colore con i dispositivi (nel video: «New arrivals») -->
+  <section class="sezione fascia" style="--c: var(--fucsia)" aria-labelledby="h-colori">
+    <div class="wrap">
+      <h2 id="h-colori">Quattro colori traslucidi</h2>
+      <ul class="colori-lista">
+        {COLORI.map((c) => (
+          <li><a href={`/vera-${c.id}`}><img src={`/img/render/${c.id}-front34.webp`} alt={`VERA ${c.nome}`} width="1200" height="1500" loading="lazy" decoding="async" /><span>VERA {c.nome}</span><span class="prezzo">{euro(PREZZI.dispositivo)}</span></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
 
-    <style is:global>
-      :root { --nero: #000; --bianco: #fff; color-scheme: light; }
-      * { box-sizing: border-box; }
-      body { margin: 0; background: var(--bianco); color: var(--nero); font: 400 1rem/1.5 'Geist', system-ui, sans-serif; }
-      .prova { min-height: 100svh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; justify-items: center; gap: 16px; padding: 24px 20px 32px; }
-      h1 { margin: 0; font-weight: 700; font-size: 1.125rem; letter-spacing: -0.01em; }
-      .palco { width: min(100%, 720px); height: 100%; min-height: 360px; }
-      .colori { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-      /* stato premuto segnalato con il colore, niente rimbalzo né sottolineature */
-      .campione {
-        display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
-        border-radius: 999px; border: 1.5px solid rgba(0, 0, 0, 0.14); background: transparent; color: inherit;
-        font: 600 0.9375rem/1 'Geist', system-ui, sans-serif; cursor: pointer;
-        transition: border-color 160ms ease, background-color 160ms ease;
-      }
-      .campione[aria-pressed='true'] { border-color: var(--nero); background: rgba(0, 0, 0, 0.04); }
-      @media (hover: hover) and (pointer: fine) { .campione:hover { border-color: var(--nero); } }
-      .campione:focus-visible { outline: 2px solid var(--nero); outline-offset: 3px; }
-      .pallino { width: 14px; height: 14px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
-      .nota { margin: 0; font-size: 0.875rem; color: #555; text-align: center; }
-    </style>
+  <!-- 3. Testo che si scurisce parola per parola + logo gigante + foto della campagna -->
+  <section class="sezione" aria-labelledby="h-cosa">
+    <div class="wrap griglia">
+      <div class="testo-cosa">
+        <h2 id="h-cosa">Un dispositivo che legge il corpo</h2>
+        <p class="misura">E se si potesse conoscere la reale intenzione dietro ogni messaggio? VERA mette sensori sotto i polpastrelli: battito, sudorazione, pressione e tremori viaggiano insieme al vocale, e chi ascolta vede sullo schermo se parole e corpo coincidono.</p>
+        <a class="pulsante pulsante--secondario" href="/come-funziona">Leggi come funziona</a>
+        <div class="logo-grande" aria-hidden="true"><Logo /></div>
+      </div>
+      <img class="foto-cosa" src="/img/campagna/campagna-fermata-1600.webp" alt="Manifesto lime alla fermata dell'autobus: «Non ho niente, davvero.»" width="1600" height="1113" loading="lazy" decoding="async" />
+    </div>
+  </section>
 
-    <script>
-      const contenitore = document.querySelector<HTMLElement & { visore?: { impostaColore(c: string): void } }>('[data-vera3d]');
-      document.querySelectorAll<HTMLButtonElement>('.campione').forEach((b) => {
-        b.addEventListener('click', () => {
-          document.querySelectorAll('.campione').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-          contenitore?.visore?.impostaColore(b.dataset.colore!);
-        });
-      });
-    </script>
-  </body>
-</html>
+  <!-- 4. Configuratore in breve (nel video: «Our collections») -->
+  <section class="sezione" aria-labelledby="h-config">
+    <div class="wrap">
+      <h2 id="h-config">Il tuo colore, il tuo charm</h2>
+      <p class="voce misura">Scegli il colore di VERA e aggancia un charm in gomma con la sua frase. Dispositivo {euro(PREZZI.dispositivo)}, charm {euro(PREZZI.charm)}.</p>
+      <ul class="charm-lista">
+        {charmScelti.map((c) => (<li><img src={`/img/charm/${c.id}.webp`} alt={`Charm con la frase «${c.frase}»`} width="600" height="720" loading="lazy" decoding="async" /><span>«{c.frase}»</span></li>))}
+      </ul>
+      <a class="pulsante" href="/configura">Configura la tua VERA<span class="freccia"><Icona nome="freccia" /></span></a>
+    </div>
+  </section>
+
+  <p class="sr">{PAYOFF}</p>
+</Base>
+
+<style>
+  .hero { min-height: calc(100svh - var(--testata)); display: grid; grid-template-rows: minmax(0, 1fr) auto; padding-bottom: 32px; }
+  .hero-palco { position: relative; display: grid; place-items: center; min-height: 420px; }
+  .hero-parole { position: absolute; inset: 0; margin: 0; display: grid; align-content: center; justify-items: center; font-family: var(--f-titoli); font-weight: 700; font-size: clamp(2.5rem, 9vw, 8rem); line-height: 0.92; letter-spacing: -0.03em; text-align: center; pointer-events: none; }
+  .hero-modello { position: relative; width: min(100%, 520px); height: min(62svh, 620px); }
+  .hero-piede { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: end; }
+  .hero-micro { color: var(--voce); }
+  .hero-micro strong { color: var(--nero); }
+  .hero-azione h1 { font-size: clamp(1.5rem, 2.4vw, 2rem); letter-spacing: -0.02em; line-height: 1.1; max-width: 22ch; margin-bottom: 12px; }
+  .hero-azione .voce { margin-bottom: 16px; }
+  .colori-lista { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 32px; }
+  .colori-lista a { display: grid; gap: 4px; font-weight: 600; }
+  .colori-lista img { aspect-ratio: 4/5; object-fit: contain; width: 100%; }
+  .testo-cosa { grid-column: span 6; display: grid; gap: 20px; align-content: start; }
+  .foto-cosa { grid-column: span 6; border-radius: var(--r); width: 100%; height: auto; }
+  .logo-grande { color: var(--fucsia); margin-top: 24px; }
+  .logo-grande :global(svg) { width: 100%; height: auto; }
+  .charm-lista { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 24px 0 32px; }
+  .charm-lista li { display: grid; gap: 8px; font-weight: 600; }
+  .charm-lista img { aspect-ratio: 5/6; object-fit: contain; width: 100%; background: var(--grigio-1); border-radius: var(--r); }
+  @media (max-width: 860px) {
+    .hero-piede { grid-template-columns: minmax(0, 1fr); }
+    .colori-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .testo-cosa, .foto-cosa { grid-column: auto; }
+    .charm-lista { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

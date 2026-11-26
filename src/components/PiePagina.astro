@@ -1,0 +1,43 @@
+---
+import Logo from './Logo.astro';
+import { PAYOFF } from '../data/vera';
+const COLONNE = [
+  { titolo: 'Negozio', voci: [['/negozio', 'Tutti i prodotti'], ['/configura', 'Configura la tua VERA'], ['/charm', 'Charm'], ['/carrello', 'Carrello']] },
+  { titolo: 'VERA', voci: [['/come-funziona', 'Come funziona'], ['/chi-siamo', 'Chi siamo'], ['/campagna', 'Campagna']] },
+  { titolo: 'Aiuto', voci: [['/aiuto', 'Spedizioni e resi'], ['/aiuto#domande', 'Domande frequenti'], ['/contatti', 'Contatti']] },
+  { titolo: 'Legale', voci: [['/termini', 'Termini di vendita'], ['/privacy', 'Informativa privacy'], ['/cookie', 'Cookie']] },
+];
+---
+<footer class="piede su-scuro">
+  <div class="wrap piede-griglia">
+    <div class="piede-marchio">
+      <a href="/" aria-label="VERA, pagina iniziale"><Logo /></a>
+      <p class="piede-payoff">{PAYOFF}.</p>
+    </div>
+    {COLONNE.map((c) => (
+      <nav class="piede-colonna" aria-label={c.titolo}>
+        <h2>{c.titolo}</h2>
+        <ul>{c.voci.map(([href, testo]) => <li><a href={href}>{testo}</a></li>)}</ul>
+      </nav>
+    ))}
+    <div class="piede-legale">
+      <p>VERA (Verifica Emotiva di Risonanza e Autenticità) è un progetto di design speculativo del Gruppo 08, Antidisciplinary Lab 2026/27. Il negozio è una simulazione: nessun ordine viene spedito e nessun pagamento viene chiesto. Caratteri Geist (SIL Open Font License) e CashMarket (© Cash App).</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .piede { margin-top: clamp(64px, 9vw, 128px); }
+  .piede-griglia { display: grid; grid-template-columns: minmax(0, 5fr) repeat(4, minmax(0, 2fr)); gap: 32px 24px; padding-block: 64px 40px; }
+  .piede-marchio a { display: inline-flex; color: var(--fucsia); min-height: 44px; align-items: center; }
+  .piede-marchio :global(svg) { height: 34px; width: auto; }
+  .piede-payoff { font-family: var(--f-titoli); font-weight: 700; font-size: clamp(1.375rem, 2vw, 1.75rem); letter-spacing: -0.02em; line-height: 1.1; margin-top: 18px; max-width: 14ch; }
+  .piede-colonna h2 { font-family: var(--f-testo); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0; color: rgba(255, 255, 255, 0.62); margin-bottom: 4px; }
+  .piede-colonna ul { list-style: none; }
+  .piede-colonna a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9375rem; transition: color 160ms ease; }
+  @media (hover: hover) and (pointer: fine) { .piede-colonna a:hover { color: var(--fucsia); } }
+  .piede-legale { grid-column: 1 / -1; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.16); font-size: 0.8125rem; color: rgba(255, 255, 255, 0.7); }
+  .piede-legale p { max-width: 90ch; }
+  @media (max-width: 1080px) { .piede-griglia { grid-template-columns: repeat(4, minmax(0, 1fr)); } .piede-marchio { grid-column: 1 / -1; } }
+  @media (max-width: 560px) { .piede-griglia { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

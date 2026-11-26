@@ -1,0 +1,110 @@
+---
+/**
+ * Layout comune di tutte le pagine: testa (meta e caratteri), intestazione, contenuto, piè di pagina, cassetto del carrello.
+ * Props:
+ *  - titolo: «Nome della pagina: cosa è» (va nel <title>)
+ *  - descrizione: una frase, parole diverse dal titolo
+ *  - attiva: id della voce di navigazione corrente (negozio, come-funziona, chi-siamo, campagna, …)
+ *  - noindex: per 404, checkout e simili
+ */
+import '../styles/global.css';
+import Testata from '../components/Testata.astro';
+import PiePagina from '../components/PiePagina.astro';
+import CassettoCarrello from '../components/CassettoCarrello.astro';
+
+interface Props { titolo: string; descrizione: string; attiva?: string; noindex?: boolean }
+const { titolo, descrizione, attiva, noindex = false } = Astro.props;
+---
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{titolo}</title>
+    <meta name="description" content={descrizione} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#FFFFFF" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="VERA" />
+    <meta property="og:locale" content="it_IT" />
+    <meta property="og:title" content={titolo} />
+    <meta property="og:description" content={descrizione} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/CashMarket-BoldRounded.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&display=swap" rel="stylesheet" />
+    <!-- classe di stato prefissata (mai nomi generici: vedi LEZIONI.md) -->
+    <script is:inline>
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion-ridotto');
+    </script>
+    <slot name="testa" />
+  </head>
+  <body>
+    <Testata attiva={attiva} />
+    <main id="contenuto">
+      <slot />
+    </main>
+    <PiePagina />
+    <CassettoCarrello />
+
+    <script>
+      import { leggi, numeroPezzi, subtotale, prezzoRiga, togli, impostaQuantita } from '../scripts/carrello';
+      import { CHARM, COLORI, PREZZI, euro } from '../data/vera';
+
+      // ---- finestre: menu mobile e cassetto ----
+      const menu = document.getElementById('menu-mobile') as HTMLDialogElement | null;
+      const cassetto = document.getElementById('cassetto-carrello') as HTMLDialogElement | null;
+      document.addEventListener('click', (e) => {
+        const t = e.target as HTMLElement;
+        if (t.closest('[data-apri-menu]')) { menu?.showModal(); document.querySelectorAll('[data-apri-menu]').forEach((b) => b.setAttribute('aria-expanded', 'true')); }
+        if (t.closest('[data-apri-carrello]') && cassetto) { e.preventDefault(); disegna(); cassetto.showModal(); }
+        const chiudi = t.closest('[data-chiudi]'); if (chiudi) chiudi.closest('dialog')?.close();
+      });
+      document.querySelectorAll('dialog').forEach((d) => {
+        d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); // clic sullo sfondo
+        d.addEventListener('close', () => { if (d.id === 'menu-mobile') document.querySelectorAll('[data-apri-menu]').forEach((b) => b.setAttribute('aria-expanded', 'false')); });
+      });
+      window.addEventListener('vera:apri-carrello', () => { disegna(); cassetto?.showModal(); });
+
+      // ---- carrello: contatore e righe del cassetto ----
+      const nomeRiga = (r: ReturnType<typeof leggi>[number]) => {
+        if (r.tipo === 'dispositivo') {
+          const c = COLORI.find((x) => x.id === r.colore)!;
+          const ch = r.charm ? CHARM.find((x) => x.id === r.charm) : undefined;
+          return { titolo: `VERA ${c.nome}`, sotto: ch ? `con charm «${ch.frase}»` : 'Dispositivo', img: `/img/render/${c.id}-front34.webp` };
+        }
+        const ch = CHARM.find((x) => x.id === r.charm)!;
+        return { titolo: `Charm «${ch.frase}»`, sotto: 'Charm in gomma', img: `/img/charm/${ch.id}.webp` };
+      };
+      function disegna() {
+        const righe = leggi();
+        const n = numeroPezzi(righe);
+        document.querySelectorAll('[data-contatore]').forEach((el) => (el.textContent = String(n)));
+        document.querySelectorAll('[data-contatore-sr]').forEach((el) => (el.textContent = n ? `${n} ${n === 1 ? 'prodotto' : 'prodotti'} nel carrello` : 'Carrello vuoto'));
+        const box = document.querySelector('[data-righe-carrello]'); const piede = document.querySelector<HTMLElement>('[data-piede-carrello]');
+        if (!box || !piede) return;
+        if (!righe.length) {
+          box.innerHTML = `<div class="carrello-vuoto"><p>Il carrello è vuoto.</p><a class="pulsante" href="/negozio">Vai al negozio</a></div>`;
+          piede.hidden = true; return;
+        }
+        box.innerHTML = righe.map((r, i) => { const x = nomeRiga(r); return `
+          <div class="riga-carrello">
+            <img src="${x.img}" alt="" width="72" height="88" loading="lazy">
+            <div><b>${x.titolo}</b><small>${x.sotto} · quantità ${r.qta}</small></div>
+            <div><span class="prezzo">${euro(prezzoRiga(r))}</span><br><button type="button" class="pulsante-icona" data-togli="${i}" aria-label="Togli ${x.titolo} dal carrello">Togli</button></div>
+          </div>`; }).join('');
+        piede.hidden = false;
+        const s = subtotale(righe);
+        piede.querySelector('[data-subtotale]')!.textContent = euro(s);
+        piede.querySelector('[data-nota-spedizione]')!.textContent = s >= PREZZI.spedizioneGratisDa ? 'Spedizione standard gratuita.' : `Mancano ${euro(PREZZI.spedizioneGratisDa - s)} alla spedizione standard gratuita.`;
+      }
+      document.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-togli]'); if (b) togli(Number(b.dataset.togli)); });
+      window.addEventListener('vera:carrello', disegna);
+      window.addEventListener('storage', (e) => { if (e.key === 'vera-carrello-v1') disegna(); }); // altre schede aperte
+      disegna();
+      // esposto per le pagine che vogliono cambiare la quantità
+      (window as unknown as { veraCarrello: object }).veraCarrello = { impostaQuantita };
+    </script>
+  </body>
+</html>
