@@ -1,0 +1,128 @@
+---
+/** Aiuto: spedizioni, resi e garanzia, domande frequenti. Tutti i numeri vengono da src/data/vera.ts. */
+import Base from '../layouts/Base.astro';
+import Icona from '../components/Icona.astro';
+import { PREZZI, SPEDIZIONE, RESO_GIORNI, euro } from '../data/vera';
+const { standard, express } = SPEDIZIONE;
+const sezioni = [
+  { id: 'spedizioni', titolo: 'Spedizioni' },
+  { id: 'resi', titolo: 'Resi e garanzia' },
+  { id: 'domande', titolo: 'Domande frequenti' },
+];
+---
+<Base titolo="Aiuto: spedizioni, resi e domande su VERA" descrizione="Tempi e costi di spedizione, resi entro 30 giorni, garanzia e le risposte alle domande più comuni sul negozio VERA.">
+  <header class="wrap testa-pagina">
+    <h1>Aiuto</h1>
+    <p>Spedizioni, resi e le domande che ci fanno più spesso. Ricorda che il negozio è una simulazione: qui trovi come funzionerebbe.</p>
+    <nav class="aiuto-salti" aria-label="Sezioni della pagina">
+      <ul>{sezioni.map((s) => <li><a class="pulsante-icona" href={`#${s.id}`}>{s.titolo}</a></li>)}</ul>
+    </nav>
+  </header>
+
+  <section class="wrap aiuto-blocco" id="spedizioni" aria-labelledby="h-spedizioni">
+    <h2 id="h-spedizioni">Spedizioni</h2>
+    <div class="aiuto-contenuto">
+      <dl class="aiuto-tariffe">
+        <div>
+          <dt>{standard.nome}</dt>
+          <dd><span class="aiuto-tempo">{standard.giorni[0]}-{standard.giorni[1]} giorni lavorativi</span><span class="prezzo">{euro(standard.prezzo)}</span></dd>
+        </div>
+        <div>
+          <dt>{express.nome}</dt>
+          <dd><span class="aiuto-tempo">{express.giorni[0]}-{express.giorni[1]} giorni lavorativi</span><span class="prezzo">{euro(express.prezzo)}</span></dd>
+        </div>
+      </dl>
+      <p class="misura">La spedizione standard è gratuita da <span class="prezzo">{euro(PREZZI.spedizioneGratisDa)}</span> di spesa. Il costo compare nel carrello e nel checkout prima della conferma.</p>
+    </div>
+  </section>
+
+  <section class="wrap aiuto-blocco" id="resi" aria-labelledby="h-resi">
+    <h2 id="h-resi">Resi e garanzia</h2>
+    <div class="aiuto-contenuto misura">
+      <p>Hai {RESO_GIORNI} giorni dalla consegna per restituire VERA o un charm, senza spiegare perché. Il rimborso arriva sullo stesso metodo di pagamento entro 14 giorni dal recesso.</p>
+      <p>Ogni dispositivo ha la garanzia legale di conformità di 2 anni prevista dal Codice del consumo. Le condizioni complete sono nei <a class="link" href="/termini">termini di vendita</a>.</p>
+    </div>
+  </section>
+
+  <section class="wrap aiuto-blocco" id="domande" aria-labelledby="h-domande">
+    <h2 id="h-domande">Domande frequenti</h2>
+    <div class="aiuto-contenuto aiuto-domande">
+      <details>
+        <summary>Il negozio è vero?<Icona nome="piu" class="aiuto-segno" /></summary>
+        <div class="misura"><p>No. VERA è un progetto di design speculativo del Gruppo 08, Antidisciplinary Lab 2026/27. Puoi mettere i prodotti nel carrello e arrivare fino al pagamento, ma i dati della carta non vengono mai chiesti e nessun pacco parte.</p></div>
+      </details>
+      <details>
+        <summary>Quanto costano VERA e i charm?<Icona nome="piu" class="aiuto-segno" /></summary>
+        <div class="misura"><p>VERA costa <span class="prezzo">{euro(PREZZI.dispositivo)}</span>, in quattro colori: azzurro, fucsia, giallo e lime. Ogni charm costa <span class="prezzo">{euro(PREZZI.charm)}</span> e si può aggiungere al dispositivo o comprare da solo.</p></div>
+      </details>
+      <details>
+        <summary>Quando è gratuita la spedizione?<Icona nome="piu" class="aiuto-segno" /></summary>
+        <div class="misura"><p>Quando il carrello arriva a <span class="prezzo">{euro(PREZZI.spedizioneGratisDa)}</span>, la spedizione standard non costa nulla. L’express resta a <span class="prezzo">{euro(express.prezzo)}</span>.</p></div>
+      </details>
+      <details>
+        <summary>Cosa salva il sito di me?<Icona nome="piu" class="aiuto-segno" /></summary>
+        <div class="misura"><p>Solo il carrello, nella memoria del tuo browser, e i dati di prova del checkout, che spariscono quando chiudi la scheda. Niente statistiche e niente pubblicità: i dettagli sono nell’<a class="link" href="/privacy">informativa privacy</a>.</p></div>
+      </details>
+      <details>
+        <summary>Come capisco come funziona VERA?<Icona nome="piu" class="aiuto-segno" /></summary>
+        <div class="misura"><p>La pagina <a class="link" href="/come-funziona">Come funziona</a> spiega sensori, schermo e rotella, passo per passo.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="wrap aiuto-blocco aiuto-blocco--chiusura" aria-labelledby="h-altro">
+    <div class="riquadro aiuto-chiusura">
+      <h2 id="h-altro">Altre domande</h2>
+      <p class="voce">Se qui non c’è la risposta, scrivici: il modulo prepara l’email per te.</p>
+      <a class="pulsante" href="/contatti">Scrivi un messaggio<span class="freccia"><Icona nome="freccia" /></span></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* salti alle sezioni: pillole da 44 px */
+  .aiuto-salti { margin-top: 24px; }
+  .aiuto-salti ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* ogni blocco: titolo a sinistra, contenuto a destra da 860 px */
+  .aiuto-blocco {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px;
+    padding-block: clamp(32px, 5vw, 56px);
+    border-top: 1px solid var(--grigio-2);
+  }
+  @media (min-width: 860px) {
+    .aiuto-blocco { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px; }
+  }
+  .aiuto-blocco--chiusura { border-top: 0; grid-template-columns: minmax(0, 1fr) !important; }
+
+  /* tariffe di spedizione */
+  .aiuto-tariffe { margin: 0 0 20px; display: grid; gap: 8px; }
+  .aiuto-tariffe > div {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px;
+    padding: 16px 20px; border-radius: var(--r); background: var(--grigio-1);
+  }
+  .aiuto-tariffe dt { font-weight: 600; }
+  .aiuto-tariffe dd { margin: 0; display: contents; }
+  .aiuto-tempo { grid-column: 1; color: var(--voce); font-size: 0.9375rem; }
+  .aiuto-tariffe .prezzo { grid-column: 2; grid-row: 1 / span 2; font-weight: 600; font-size: 1.125rem; }
+
+  /* domande frequenti */
+  .aiuto-domande details { border-bottom: 1px solid var(--grigio-2); }
+  .aiuto-domande details:first-child { border-top: 1px solid var(--grigio-2); }
+  .aiuto-domande summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    min-height: 56px; padding-block: 14px; cursor: pointer; list-style: none;
+    font-weight: 600; font-size: 1.0625rem;
+    transition: color 160ms ease;
+  }
+  .aiuto-domande summary::-webkit-details-marker { display: none; }
+  @media (hover: hover) and (pointer: fine) { .aiuto-domande summary:hover { color: var(--voce); } }
+  .aiuto-domande :global(.aiuto-segno) { width: 22px; height: 22px; flex: none; transition: transform 200ms var(--curva); }
+  .aiuto-domande details[open] :global(.aiuto-segno) { transform: rotate(45deg); }
+  .aiuto-domande details > div { padding-bottom: 20px; color: var(--voce); }
+
+  /* chiusura con il rimando ai contatti */
+  .aiuto-chiusura { display: grid; gap: 12px; justify-items: start; }
+  .aiuto-chiusura h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); }
+  .aiuto-chiusura .pulsante { margin-top: 8px; }
+</style>

@@ -1,0 +1,157 @@
+---
+/**
+ * Chi siamo: what if, purpose, progetto, vision, mission, valori, target, Gruppo 08 e dichiarazione del progetto speculativo.
+ * Tutti i testi di strategia sono copiati da VERA_libreria/06_testi/testi.md senza riscriverli.
+ * Momento costruito della pagina: la domanda «what if» in grande.
+ */
+import Base from '../layouts/Base.astro';
+import Icona from '../components/Icona.astro';
+
+const valori = [
+  { nome: 'Autenticità', testo: 'Massima libertà nel rendere l’oggetto davvero tuo, per esprimere ciò che provi senza filtri.', c: 'var(--fucsia)' },
+  { nome: 'Connessione', testo: 'Costruire ponti sinceri tra le persone, dove capirsi torna ad essere semplice.', c: 'var(--giallo)' },
+  { nome: 'Consapevolezza', testo: 'Scegliere le parole con cura, comprendendo l’impatto reale che hanno su chi ci ascolta.', c: 'var(--lime)' },
+];
+const membri = ['Bellettini', 'Calabrese', 'Leonardi', 'Marcolin', 'Menegatti', 'Mori'];
+---
+<Base titolo="Chi siamo: il Gruppo 08 e il progetto VERA" descrizione="Scopo, visione, missione e valori di VERA, il dispositivo speculativo del Gruppo 08 per l’Antidisciplinary Lab 2026/27." attiva="chi-siamo">
+  <!-- apertura -->
+  <section class="wrap griglia cs-apertura" aria-labelledby="cs-h1">
+    <div class="cs-apertura-testo testa-pagina">
+      <h1 id="cs-h1">Chi siamo</h1>
+      <p>Siamo il Gruppo 08 dell’Antidisciplinary Lab 2026/27, tema «Sovranità lessicale». VERA, Verifica Emotiva di Risonanza e Autenticità, è il nostro progetto.</p>
+    </div>
+    <img class="cs-apertura-foto" src="/img/persone/p-trio.webp" alt="Tre ragazzi ripresi dall’alto, ognuno con una VERA in mano: azzurro, fucsia e lime" width="1286" height="1400" decoding="async" />
+  </section>
+
+  <!-- what if: momento costruito -->
+  <section class="sezione su-scuro" aria-labelledby="cs-h-domanda">
+    <div class="wrap">
+      <h2 id="cs-h-domanda" class="cs-domanda">E se si potesse conoscere la reale intenzione dietro ogni messaggio?</h2>
+    </div>
+  </section>
+
+  <!-- purpose e progetto -->
+  <section class="sezione" aria-label="Scopo e progetto">
+    <div class="wrap griglia">
+      <div class="cs-blocco cs-blocco--sx">
+        <h2 class="cs-titolo-medio">Scopo</h2>
+        <p class="cs-testo-grande">Restituire autenticità e trasparenza ai rapporti umani.</p>
+      </div>
+      <div class="cs-blocco cs-blocco--dx">
+        <h2 class="cs-titolo-medio">Progetto</h2>
+        <p class="cs-testo-grande">Un dispositivo che rieduca l’utente all’allineamento tra intenzione fisiologica e linguaggio utilizzato. Creato da una startup italiana di Affective Computing. <em>Garante di onestà digitale.</em></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- vision e mission -->
+  <section class="sezione fascia" style="--c: var(--azzurro)" aria-label="Visione e missione">
+    <div class="wrap griglia">
+      <div class="cs-blocco cs-blocco--sx">
+        <h2 class="cs-titolo-medio">Visione</h2>
+        <p class="cs-testo-grande">In un mondo dove le parole stanno perdendo il loro significato e le persone stanno smettendo di capirsi, riavvicinarle attraverso un dialogo più attento, capace di restituire valore al linguaggio e all’ascolto.</p>
+      </div>
+      <div class="cs-blocco cs-blocco--dx">
+        <h2 class="cs-titolo-medio">Missione</h2>
+        <p class="cs-testo-grande">Essere il ponte tra linguaggio digitale e relazioni umane, proponendoci come strumento di auto-consapevolezza e di sincerità reciproca, scongiurando equivoci, esagerazioni e falsità.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- valori -->
+  <section class="sezione" aria-labelledby="cs-h-valori">
+    <div class="wrap">
+      <h2 id="cs-h-valori">Tre valori</h2>
+      <ul class="cs-valori">
+        {valori.map((v) => (
+          <li style={`--c: ${v.c}`}>
+            <h3>{v.nome}</h3>
+            <p>{v.testo}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- target -->
+  <section class="sezione cs-target-sezione" aria-labelledby="cs-h-target">
+    <div class="wrap griglia">
+      <h2 id="cs-h-target" class="cs-target-titolo">Il pubblico</h2>
+      <dl class="cs-target">
+        <div><dt>Chi</dt><dd>Ragazzi 15-25 anni, nativi digitali.</dd></div>
+        <div><dt>Mindset</dt><dd>Conformismo, rapidità. Rifiutano strumenti rigidi, cercano strumenti espressivi.</dd></div>
+        <div><dt>Diffusione</dt><dd>Nasce dal basso tra la Gen Z, senza sembrare un obbligo. Mostrare le proprie emozioni diventa un vanto e uno stile. Non si esaurisce come una moda: si consolida e resta.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- gruppo 08 -->
+  <section class="sezione" aria-labelledby="cs-h-gruppo">
+    <div class="wrap griglia">
+      <div class="cs-gruppo-testa">
+        <h2 id="cs-h-gruppo">Gruppo 08</h2>
+        <p class="voce">Antidisciplinary Lab 2026/27, tema «Sovranità lessicale».</p>
+      </div>
+      <ul class="cs-membri">
+        {membri.map((m) => <li>{m}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- progetto speculativo dichiarato -->
+  <section class="sezione cs-speculativo-sezione" aria-labelledby="cs-h-speculativo">
+    <div class="wrap">
+      <div class="riquadro cs-speculativo">
+        <h2 id="cs-h-speculativo" class="cs-titolo-medio">Un progetto speculativo</h2>
+        <p class="misura">VERA non è in vendita e non esiste in commercio. La startup di Affective Computing, il negozio e le campagne fanno parte del progetto d’esame: nessun ordine parte davvero e non chiediamo mai i dati di una carta. Il dispositivo serve a far discutere di cosa succede quando l’onestà si può misurare, e di quanto teniamo alle piccole bugie di ogni giorno.</p>
+        <a class="pulsante" href="/contatti">Scrivi al gruppo<span class="freccia"><Icona nome="freccia" /></span></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cs-apertura { align-items: center; }
+  .cs-apertura-testo { grid-column: span 7; }
+  .cs-apertura-testo p { color: var(--nero); font-size: 1.125rem; }
+  .cs-apertura-foto { grid-column: span 5; width: 100%; max-height: 72svh; object-fit: contain; }
+
+  .cs-domanda { font-size: clamp(2.25rem, 6.5vw, 6rem); line-height: 0.98; letter-spacing: -0.035em; max-width: 16ch; }
+
+  .cs-blocco { display: grid; gap: 16px; align-content: start; }
+  .cs-blocco--sx { grid-column: 1 / span 5; }
+  .cs-blocco--dx { grid-column: 7 / span 6; }
+  .cs-titolo-medio { font-size: clamp(1.5rem, 2.6vw, 2.25rem); }
+  .cs-testo-grande { font-size: clamp(1.125rem, 1.6vw, 1.375rem); line-height: 1.45; max-width: 46ch; }
+  .cs-testo-grande em { font-style: normal; font-weight: 600; }
+
+  .cs-valori { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
+  .cs-valori li { background: var(--c); color: var(--nero); border-radius: var(--r); padding: clamp(24px, 3vw, 36px); display: grid; gap: 16px; align-content: start; min-height: 260px; }
+  .cs-valori h3 { font-size: clamp(1.5rem, 2.4vw, 2rem); }
+
+  .cs-target-sezione { background: var(--grigio-1); }
+  .cs-target-titolo { grid-column: span 4; }
+  .cs-target { grid-column: 5 / span 8; margin: 0; display: grid; }
+  .cs-target div { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 16px; padding: 16px 0; border-top: 1px solid var(--grigio-2); }
+  .cs-target dt { font-weight: 600; }
+  .cs-target dd { margin: 0; max-width: 60ch; }
+
+  .cs-gruppo-testa { grid-column: span 4; display: grid; gap: 12px; align-content: start; }
+  .cs-membri { grid-column: 5 / span 8; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+  .cs-membri li { font-family: var(--f-titoli); font-size: clamp(1.75rem, 3.4vw, 3rem); letter-spacing: -0.03em; line-height: 1.1; padding: 14px 0; border-top: 1.5px solid var(--nero); }
+
+  .cs-speculativo-sezione { padding-top: 0; }
+  .cs-speculativo { display: grid; gap: 20px; justify-items: start; }
+
+  @media (max-width: 1023px) {
+    .cs-apertura-testo, .cs-apertura-foto, .cs-blocco--sx, .cs-blocco--dx, .cs-target-titolo, .cs-target, .cs-gruppo-testa, .cs-membri { grid-column: auto; }
+    .cs-apertura-foto { max-height: 56svh; }
+  }
+  @media (max-width: 860px) {
+    .cs-valori { grid-template-columns: minmax(0, 1fr); }
+    .cs-valori li { min-height: 0; }
+    .cs-target div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .cs-membri { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

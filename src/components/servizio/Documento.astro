@@ -1,0 +1,66 @@
+---
+/**
+ * Impaginato comune delle pagine legali (privacy, termini, cookie).
+ * Props:
+ *  - titolo: testo dell'h1
+ *  - intro: frase sotto il titolo
+ *  - aggiornato: data di aggiornamento in parole (es. «25 novembre 2026»)
+ *  - dataIso: la stessa data in formato AAAA-MM-GG, per <time>
+ *  - indice: elenco delle sezioni [{ id, titolo }] per la navigazione laterale
+ * Il contenuto (sezioni con h2 e paragrafi) arriva dallo slot.
+ */
+interface Voce { id: string; titolo: string }
+interface Props { titolo: string; intro: string; aggiornato: string; dataIso: string; indice: Voce[] }
+const { titolo, intro, aggiornato, dataIso, indice } = Astro.props;
+---
+<header class="wrap testa-pagina">
+  <h1>{titolo}</h1>
+  <p>{intro}</p>
+  <p class="documento-data piccolo">Aggiornata il <time datetime={dataIso}>{aggiornato}</time>.</p>
+</header>
+
+<div class="wrap documento">
+  <nav class="documento-indice" aria-label="In questa pagina">
+    <p class="documento-indice-titolo">In questa pagina</p>
+    <ol>
+      {indice.map((v) => <li><a href={`#${v.id}`}>{v.titolo}</a></li>)}
+    </ol>
+  </nav>
+  <div class="documento-testo misura">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .documento-data { margin-top: 8px; }
+  .documento {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding-bottom: clamp(32px, 5vw, 64px);
+  }
+  @media (min-width: 860px) {
+    .documento { grid-template-columns: minmax(180px, 3fr) minmax(0, 9fr); gap: 24px; }
+    .documento-indice { position: sticky; top: calc(var(--testata) + 24px); align-self: start; }
+  }
+  .documento-indice { border-top: 1px solid var(--grigio-2); padding-top: 16px; }
+  .documento-indice-titolo { font-size: 0.8125rem; font-weight: 600; color: var(--voce); margin-bottom: 4px; }
+  .documento-indice ol { list-style: none; }
+  .documento-indice a {
+    display: flex; align-items: center; min-height: 44px;
+    font-size: 0.9375rem; font-weight: 500;
+    transition: color 160ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) { .documento-indice a:hover { color: var(--voce); } }
+
+  /* titoli e testo del contenuto passato nello slot */
+  .documento-testo :global(section) { padding-block: 0 40px; }
+  .documento-testo :global(section + section) { border-top: 1px solid var(--grigio-2); padding-top: 32px; }
+  .documento-testo :global(h2) { font-size: clamp(1.5rem, 2.6vw, 2rem); margin-bottom: 16px; }
+  .documento-testo :global(ul) { padding-left: 1.25em; margin: 0 0 1em; }
+  .documento-testo :global(li) { margin-bottom: 0.5em; }
+  .documento-testo :global(code) {
+    font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 0.875em;
+    background: var(--grigio-1); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere;
+  }
+</style>

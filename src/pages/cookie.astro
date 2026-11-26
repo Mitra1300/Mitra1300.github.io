@@ -1,0 +1,45 @@
+---
+/** Cookie: il sito non usa cookie di tracciamento; elenca invece cosa salva nella memoria del browser. */
+import Base from '../layouts/Base.astro';
+import Documento from '../components/servizio/Documento.astro';
+const indice = [
+  { id: 'cookie', titolo: 'Cookie' },
+  { id: 'memoria', titolo: 'Memoria del browser' },
+  { id: 'caratteri', titolo: 'Caratteri da Google' },
+  { id: 'cancellare', titolo: 'Cancellazione' },
+];
+---
+<Base titolo="Cookie: cosa salva il sito VERA nel browser" descrizione="Niente cookie di profilazione, statistica o pubblicità: il sito di VERA salva solo il carrello e i dati di prova del checkout.">
+  <Documento
+    titolo="Cookie"
+    intro="Il sito di VERA non usa cookie di tracciamento. Per questo non trovi un banner di consenso."
+    aggiornato="25 novembre 2026"
+    dataIso="2026-11-25"
+    indice={indice}
+  >
+    <section id="cookie" aria-labelledby="h-cookie">
+      <h2 id="h-cookie">Cookie</h2>
+      <p>Il sito non imposta cookie di profilazione, di statistica o di terze parti per la pubblicità. Non sappiamo chi lo visita, da dove arriva né quanto ci resta.</p>
+    </section>
+
+    <section id="memoria" aria-labelledby="h-memoria">
+      <h2 id="h-memoria">Memoria del browser</h2>
+      <p>Per far funzionare il negozio simulato il sito salva due informazioni tecniche, solo nel tuo dispositivo:</p>
+      <ul>
+        <li><code>vera-carrello-v1</code>, nella memoria locale (localStorage): i prodotti nel carrello, con colore, charm e quantità;</li>
+        <li>i dati di prova del checkout, nella memoria della scheda (sessionStorage): si cancellano da soli quando chiudi la scheda.</li>
+      </ul>
+      <p>Nessuna delle due viene inviata a un server.</p>
+    </section>
+
+    <section id="caratteri" aria-labelledby="h-caratteri">
+      <h2 id="h-caratteri">Caratteri da Google</h2>
+      <p>Il carattere Geist arriva da Google Fonts: il browser si collega ai server di Google, che ricevono il tuo indirizzo IP. Il resto è spiegato nell’<a class="link" href="/privacy#esterni">informativa privacy</a>.</p>
+    </section>
+
+    <section id="cancellare" aria-labelledby="h-cancellare">
+      <h2 id="h-cancellare">Cancellazione</h2>
+      <p>Svuota il carrello dalla pagina <a class="link" href="/carrello">Carrello</a>, oppure cancella i dati del sito dalle impostazioni del browser, alla voce dati dei siti.</p>
+    </section>
+  </Documento>
+</Base>

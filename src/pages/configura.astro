@@ -1,0 +1,177 @@
+---
+/**
+ * Configuratore: colore e charm facoltativo, con il modello 3D che cambia colore dal vivo.
+ * I colori sono un gruppo di pulsanti con aria-pressed, i charm un gruppo di radio (SceltaCharm).
+ * Accetta ?colore=lime&charm=charm-3 per partire da una scelta (link dalle schede e dalla pagina dei charm).
+ */
+import Base from '../layouts/Base.astro';
+import Vera3D from '../components/Vera3D.astro';
+import Icona from '../components/Icona.astro';
+import SceltaCharm from '../components/negozio/SceltaCharm.astro';
+import { COLORI, PREZZI, euro } from '../data/vera';
+---
+<Base
+  titolo="Configura la tua VERA: colore e charm"
+  descrizione="Scegli uno dei quattro colori traslucidi, aggancia un charm in gomma se vuoi e guarda il modello cambiare mentre decidi."
+  attiva="negozio"
+>
+  <div class="wrap config griglia">
+    <div class="config-palco" id="palco-config">
+      <div class="arco" data-arco style={`--c:${COLORI[0].hex}`}>
+        <Vera3D colore="azzurro" zona="palco-config" />
+        <img class="config-charm" data-charm-anteprima src="/img/charm/charm-1.webp" alt="" width="600" height="720" hidden />
+      </div>
+    </div>
+
+    <div class="config-pannello">
+      <h1>Configura la tua VERA</h1>
+      <p class="voce intro">Scegli il colore e, se vuoi, aggancia un charm. Il modello cambia mentre scegli; muovi il cursore sopra per girarlo.</p>
+
+      <form class="config-form" data-form-config novalidate>
+        <div class="blocco">
+          <p class="etichetta" id="et-colore-config">1. Colore: <b data-nome-colore>{COLORI[0].nome}</b></p>
+          <div class="campioni" role="group" aria-labelledby="et-colore-config">
+            {COLORI.map((c, i) => (
+              <button type="button" class="campione" style={`--c:${c.hex}`} data-colore={c.id} aria-label={c.nome} aria-pressed={i === 0 ? 'true' : 'false'}></button>
+            ))}
+          </div>
+        </div>
+
+        <div class="blocco"><SceltaCharm nome="charm-config" legenda="2. Charm" /></div>
+
+        <div class="riepilogo riquadro">
+          <div>
+            <p class="riepilogo-nome" data-riepilogo>VERA {COLORI[0].nome}</p>
+            <p class="piccolo voce" data-riepilogo-charm>Senza charm</p>
+          </div>
+          <p class="riepilogo-totale"><span class="voce piccolo">Totale</span><span class="prezzo" data-totale aria-live="polite">{euro(PREZZI.dispositivo)}</span></p>
+        </div>
+
+        <button type="submit" class="pulsante pulsante--blocco">Aggiungi al carrello<span class="freccia"><Icona nome="freccia" /></span></button>
+        <p class="esito piccolo" role="status" data-esito></p>
+      </form>
+
+      <p class="piccolo voce dopo">Specifiche, misure e viste sono nella <a class="link" data-link-scheda href="/vera-azzurro">scheda di VERA {COLORI[0].nome}</a>. Il negozio è simulato: nessun ordine parte davvero.</p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .config { padding-block: clamp(24px, 4vw, 56px) clamp(64px, 9vw, 128px); align-items: start; }
+  .config-palco { grid-column: span 7; }
+  .config-pannello { grid-column: span 5; min-width: 0; }
+  @media (min-width: 1024px) { .config-palco { position: sticky; top: calc(var(--testata) + 16px); } }
+
+  /* cornice ad arco con la tinta del colore scelto */
+  .arco {
+    position: relative;
+    height: min(calc(100svh - var(--testata) - 48px), 780px, 125vw); aspect-ratio: 4 / 5; width: auto; max-width: 100%;
+    margin-inline: auto; border-radius: 999px 999px var(--r) var(--r); overflow: hidden;
+    background: color-mix(in srgb, var(--c) 22%, var(--bianco));
+    padding: clamp(16px, 4vw, 48px);
+    transition: background-color 240ms ease;
+  }
+  /* anteprima del charm scelto: in basso a destra, nessun testo nella cornice */
+  .config-charm {
+    position: absolute; right: 6%; bottom: 4%; width: 22%; height: auto; pointer-events: none;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.12));
+  }
+
+  .intro { margin-top: 16px; max-width: 46ch; }
+  .config-form { margin-top: 32px; display: grid; gap: 28px; }
+  .etichetta { font-weight: 600; font-size: 0.9375rem; margin-bottom: 12px; }
+  .etichetta b { font-weight: 400; color: var(--voce); }
+  @media (hover: hover) and (pointer: fine) {
+    .campione[aria-pressed='false']:hover { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 0 0 3px var(--bianco), 0 0 0 5px var(--grigio-2); }
+  }
+
+  .riepilogo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; }
+  .riepilogo p { margin: 0; }
+  .riepilogo-nome { font-weight: 600; }
+  .riepilogo-totale { display: grid; justify-items: end; gap: 2px; }
+  .riepilogo-totale .prezzo { font-size: 1.375rem; font-weight: 600; }
+  .esito { min-height: 1.45em; margin-top: -16px; }
+  .dopo { margin-top: 24px; max-width: 52ch; }
+
+  @media (max-width: 1023px) {
+    .config-palco, .config-pannello { grid-column: auto; }
+    .arco { height: min(62svh, 125vw - 40px); }
+  }
+</style>
+
+<script>
+  import { aggiungi } from '../scripts/carrello';
+  import { CHARM, COLORI, PREZZI, euro, type IdColore } from '../data/vera';
+
+  type ElementoVisore = HTMLElement & { visore?: { impostaColore(nome: IdColore): void } };
+  const form = document.querySelector<HTMLFormElement>('[data-form-config]');
+  const visivo = document.querySelector<ElementoVisore>('[data-vera3d]');
+  const arco = document.querySelector<HTMLElement>('[data-arco]');
+  const anteprima = document.querySelector<HTMLImageElement>('[data-charm-anteprima]');
+
+  if (form) {
+    const pulsanti = [...form.querySelectorAll<HTMLButtonElement>('[data-colore]')];
+    const totale = form.querySelector<HTMLElement>('[data-totale]')!;
+    const riepilogo = form.querySelector<HTMLElement>('[data-riepilogo]')!;
+    const riepilogoCharm = form.querySelector<HTMLElement>('[data-riepilogo-charm]')!;
+    const esito = form.querySelector<HTMLElement>('[data-esito]')!;
+    const linkScheda = document.querySelector<HTMLAnchorElement>('[data-link-scheda]');
+
+    // scelta iniziale dall'indirizzo, se valida
+    const parametri = new URLSearchParams(location.search);
+    const daUrl = parametri.get('colore');
+    let colore: IdColore = COLORI.some((c) => c.id === daUrl) ? (daUrl as IdColore) : 'azzurro';
+    const charmUrl = parametri.get('charm');
+    if (charmUrl && CHARM.some((c) => c.id === charmUrl)) {
+      const r = form.querySelector<HTMLInputElement>(`input[name="charm-config"][value="${charmUrl}"]`);
+      if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+    }
+
+    const charm = () => form.querySelector<HTMLInputElement>('input[name="charm-config"]:checked')?.value || '';
+
+    function applicaColore() {
+      const c = COLORI.find((x) => x.id === colore)!;
+      pulsanti.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.colore === colore)));
+      form!.querySelector('[data-nome-colore]')!.textContent = c.nome;
+      arco?.style.setProperty('--c', c.hex);
+      // il modello cambia dal vivo; finché non è pronto cambia la foto di riserva
+      visivo?.visore?.impostaColore(colore);
+      const foto = visivo?.querySelector<HTMLImageElement>('.vera3d-foto');
+      if (foto) { foto.src = `/img/render/${c.id}-front34.webp`; foto.alt = `VERA ${c.nome}, vista di tre quarti`; }
+      if (linkScheda) { linkScheda.href = `/vera-${c.id}`; linkScheda.textContent = `scheda di VERA ${c.nome}`; }
+      aggiorna();
+    }
+
+    function aggiorna() {
+      const c = COLORI.find((x) => x.id === colore)!;
+      const ch = CHARM.find((x) => x.id === charm());
+      riepilogo.textContent = `VERA ${c.nome}`;
+      riepilogoCharm.textContent = ch ? `con il charm «${ch.frase}»` : 'Senza charm';
+      totale.textContent = euro(PREZZI.dispositivo + (ch ? PREZZI.charm : 0));
+      if (anteprima) {
+        anteprima.hidden = !ch;
+        if (ch) anteprima.src = `/img/charm/${ch.id}.webp`;
+      }
+    }
+
+    form.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-colore]');
+      if (!b) return;
+      colore = b.dataset.colore as IdColore;
+      applicaColore();
+    });
+    form.addEventListener('change', aggiorna);
+    // se il modello nasce dopo questo script, prende subito il colore scelto
+    visivo?.addEventListener('vera3d:creato', () => visivo?.visore?.impostaColore(colore));
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ch = charm();
+      aggiungi({ tipo: 'dispositivo', colore, ...(ch ? { charm: ch } : {}), qta: 1 });
+      esito.textContent = `VERA ${COLORI.find((x) => x.id === colore)!.nome} aggiunta al carrello.`;
+      window.dispatchEvent(new Event('vera:apri-carrello'));
+    });
+
+    applicaColore();
+  }
+</script>

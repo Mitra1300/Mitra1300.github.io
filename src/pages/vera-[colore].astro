@@ -1,0 +1,252 @@
+---
+/**
+ * Scheda prodotto di VERA, una per colore: /vera-azzurro, /vera-fucsia, /vera-giallo, /vera-lime.
+ * A sinistra il modello 3D in una cornice ad arco (segue il cursore su tutta la cornice, anche con il movimento ridotto);
+ * a destra colore, charm facoltativo, quantità e aggiunta al carrello simulato. Sotto, le quattro viste dei render.
+ */
+import Base from '../layouts/Base.astro';
+import Vera3D from '../components/Vera3D.astro';
+import Icona from '../components/Icona.astro';
+import SceltaCharm from '../components/negozio/SceltaCharm.astro';
+import { FRASE_COLORE, VISTE } from '../components/negozio/testi';
+import { COLORI, PREZZI, SPEDIZIONE, RESO_GIORNI, colore, euro, type IdColore } from '../data/vera';
+
+export function getStaticPaths() {
+  return COLORI.map((c) => ({ params: { colore: c.id } }));
+}
+
+const id = Astro.params.colore as IdColore;
+const c = colore(id);
+const frase = FRASE_COLORE[id];
+// l'esploso esiste solo per azzurro e fucsia
+const esploso = id === 'azzurro' || id === 'fucsia';
+const COMPONENTI = [
+  'Schermo tondo con l’interfaccia',
+  'Rotella di selezione per scegliere i contatti',
+  'Pulsante touch per registrare',
+  'Microfono',
+  'Speaker',
+  'Accelerometro MPU6050, per i tremori',
+  'Motore di vibrazione',
+  'Sensori di sudorazione GSR/EDA',
+  'Sensore del battito MAX30102',
+];
+const std = SPEDIZIONE.standard;
+const exp = SPEDIZIONE.express;
+---
+<Base
+  titolo={`VERA ${c.nome}: il dispositivo nel colore ${c.nome.toLowerCase()}`}
+  descrizione={`${frase} Scegli un charm, la quantità e aggiungilo al carrello simulato.`}
+  attiva="negozio"
+>
+  <div class="wrap scheda griglia">
+    <div class="scheda-palco" id="palco-scheda">
+      <div class="arco" style={`--c:${c.hex}`}>
+        <Vera3D colore={id} zona="palco-scheda" />
+      </div>
+    </div>
+
+    <div class="scheda-info">
+      <nav aria-label="Percorso" class="percorso piccolo">
+        <ol><li><a href="/negozio">Negozio</a></li><li aria-current="page">VERA {c.nome}</li></ol>
+      </nav>
+      <h1>VERA {c.nome}</h1>
+      <p class="scheda-prezzo prezzo">{euro(PREZZI.dispositivo)}</p>
+      <p class="scheda-frase">{frase}</p>
+
+      <form class="acquisto" data-form-scheda data-colore={id} novalidate>
+        <div class="blocco">
+          <p class="etichetta" id="et-colore">Colore: <b>{c.nome}</b></p>
+          <ul class="campioni" aria-labelledby="et-colore">
+            {COLORI.map((x) => (
+              <li><a class="campione" href={`/vera-${x.id}`} style={`--c:${x.hex}`} aria-label={`VERA ${x.nome}`} aria-current={x.id === id ? 'true' : undefined}></a></li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="blocco"><SceltaCharm nome="charm-scheda" /></div>
+
+        <div class="blocco fila-quantita">
+          <div>
+            <label class="etichetta" for="qta-scheda">Quantità</label>
+            <div class="passo">
+              <button type="button" class="pulsante-icona" data-passo="-1" aria-label="Togli un pezzo"><Icona nome="meno" /></button>
+              <input id="qta-scheda" name="qta" type="number" inputmode="numeric" min="1" max="9" value="1" />
+              <button type="button" class="pulsante-icona" data-passo="1" aria-label="Aggiungi un pezzo"><Icona nome="piu" /></button>
+            </div>
+          </div>
+          <p class="totale"><span class="voce piccolo">Totale</span><span class="prezzo" data-totale aria-live="polite">{euro(PREZZI.dispositivo)}</span></p>
+        </div>
+
+        <button type="submit" class="pulsante pulsante--blocco">Aggiungi al carrello<span class="freccia"><Icona nome="freccia" /></span></button>
+        <p class="esito piccolo" role="status" data-esito></p>
+      </form>
+
+      <ul class="note piccolo">
+        <li>Spedizione {std.nome.toLowerCase()} in {std.giorni[0]}-{std.giorni[1]} giorni lavorativi, {euro(std.prezzo)}, gratuita da {euro(PREZZI.spedizioneGratisDa)}.</li>
+        <li>Spedizione {exp.nome.toLowerCase()} in {exp.giorni[0]}-{exp.giorni[1]} giorni lavorativi, {euro(exp.prezzo)}.</li>
+        <li>Reso entro {RESO_GIORNI} giorni.</li>
+        <li>Negozio simulato: nessun ordine parte e non ti chiediamo mai i dati della carta.</li>
+      </ul>
+
+      <div class="dettagli">
+        <details open>
+          <summary>Cosa fa</summary>
+          <div class="dettagli-corpo">
+            <p>Lo tieni in mano mentre registri un vocale. Dai polpastrelli legge battito, sudorazione, pressione e tremori e li manda insieme alla tua voce: chi ascolta vede sullo schermo tondo se parole e corpo coincidono.</p>
+            <p>L’interazione è corporea, inequivocabile e priva di filtri: si scelgono i propri contatti facendo scorrere una rotella fisica. Durante la registrazione vocale, il dispositivo legge i parametri tratti direttamente dai polpastrelli, che si devono obbligatoriamente posizionare all’interno di appositi incavi.</p>
+            <p><a class="link" href="/come-funziona">Come funziona, passo per passo</a></p>
+          </div>
+        </details>
+        <details>
+          <summary>Componenti</summary>
+          <div class="dettagli-corpo">
+            <ul class="elenco">{COMPONENTI.map((x) => <li>{x}</li>)}</ul>
+            {esploso && (
+              <img class="esploso" src={`/img/render/${id}-exploded.webp`} alt={`VERA ${c.nome} esploso: il guscio aperto e i componenti interni separati`} width="1100" height="902" loading="lazy" decoding="async" />
+            )}
+          </div>
+        </details>
+        <details>
+          <summary>Misure</summary>
+          <div class="dettagli-corpo">
+            <p><span class="num">86,6 × 132 × 71,6 mm</span>. Guscio traslucido {c.nome.toLowerCase()}.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Spedizione e reso</summary>
+          <div class="dettagli-corpo">
+            <p>Standard in {std.giorni[0]}-{std.giorni[1]} giorni lavorativi ({euro(std.prezzo)}, gratuita da {euro(PREZZI.spedizioneGratisDa)}) o express in {exp.giorni[0]}-{exp.giorni[1]} giorni lavorativi ({euro(exp.prezzo)}). Hai {RESO_GIORNI} giorni per restituirla. <a class="link" href="/aiuto">Tutte le risposte nella pagina di aiuto</a>.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <section class="sezione viste" aria-labelledby="h-viste">
+    <div class="wrap">
+      <div class="viste-testa">
+        <h2 id="h-viste">Quattro viste</h2>
+        <a class="pulsante pulsante--secondario" href={`/configura?colore=${id}`}>Configura con un charm</a>
+      </div>
+      <ul class="fila" tabindex="0" aria-label={`Viste di VERA ${c.nome}`}>
+        {VISTE.map((v) => (
+          <li class="vista" style={`--c:${c.hex}`}>
+            <img src={`/img/render/${id}-${v.id}.webp`} alt={`VERA ${c.nome} vista ${v.nome}`} width="1200" height="1500" loading="lazy" decoding="async" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .scheda { padding-block: clamp(24px, 4vw, 56px) 0; align-items: start; }
+  .scheda-palco { grid-column: span 7; }
+  .scheda-info { grid-column: span 5; min-width: 0; }
+  @media (min-width: 1024px) {
+    .scheda-palco { position: sticky; top: calc(var(--testata) + 16px); }
+  }
+
+  /* cornice ad arco (dal video di riferimento), tinta leggera del colore scelto */
+  .arco {
+    /* altezza definita e larghezza dal rapporto: la cornice resta un arco a ogni larghezza */
+    height: min(calc(100svh - var(--testata) - 48px), 780px, 125vw); aspect-ratio: 4 / 5; width: auto; max-width: 100%;
+    margin-inline: auto;
+    border-radius: 999px 999px var(--r) var(--r); overflow: hidden;
+    background: color-mix(in srgb, var(--c) 22%, var(--bianco));
+    padding: clamp(16px, 4vw, 48px);
+  }
+
+  .percorso ol { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; color: var(--voce); margin-bottom: 16px; }
+  .percorso li + li::before { content: '/'; margin-right: 8px; }
+  .percorso a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (hover: hover) and (pointer: fine) { .percorso a:hover { color: var(--nero); } }
+
+  .scheda-prezzo { font-size: 1.375rem; font-weight: 600; margin: 16px 0 8px; }
+  .scheda-frase { color: var(--voce); max-width: 44ch; }
+
+  .acquisto { margin-top: 32px; display: grid; gap: 28px; }
+  .etichetta { font-weight: 600; font-size: 0.9375rem; margin-bottom: 12px; display: block; }
+  .etichetta b { font-weight: 400; color: var(--voce); }
+  .campioni { list-style: none; }
+  .campioni a.campione { display: block; }
+  @media (hover: hover) and (pointer: fine) {
+    .campioni a.campione:not([aria-current]):hover { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 0 0 3px var(--bianco), 0 0 0 5px var(--grigio-2); }
+  }
+
+  .fila-quantita { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
+  .passo { display: flex; align-items: center; gap: 8px; }
+  .passo input {
+    width: 64px; min-height: 44px; text-align: center; border: 1.5px solid #bdbdbd; border-radius: 10px;
+    font-size: 1rem; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield;
+  }
+  .passo input::-webkit-inner-spin-button, .passo input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .passo input:focus { outline: 2px solid var(--nero); outline-offset: 1px; border-color: var(--nero); }
+  .totale { display: grid; justify-items: end; gap: 2px; margin: 0; }
+  .totale .prezzo { font-size: 1.375rem; font-weight: 600; }
+  .esito { min-height: 1.45em; margin-top: -16px; }
+
+  .note { list-style: none; display: grid; gap: 6px; margin-top: 24px; color: var(--voce); }
+
+  .dettagli { margin-top: 32px; border-top: 1px solid var(--grigio-2); }
+  details { border-bottom: 1px solid var(--grigio-2); }
+  summary {
+    display: flex; align-items: center; justify-content: space-between; min-height: 56px;
+    font-weight: 600; cursor: pointer; list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font-size: 1.375rem; font-weight: 400; }
+  details[open] summary::after { content: '−'; }
+  @media (hover: hover) and (pointer: fine) { summary:hover { color: #333; } }
+  .dettagli-corpo { padding-bottom: 20px; max-width: 60ch; }
+  .elenco { padding-left: 1.2em; display: grid; gap: 4px; }
+  .esploso { margin-top: 20px; border-radius: var(--r); background: var(--grigio-1); width: 100%; }
+
+  .viste-testa { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
+  .fila { list-style: none; }
+  .vista { border-radius: var(--r); background: color-mix(in srgb, var(--c) 14%, var(--bianco)); padding: 24px; }
+  .vista img { width: 100%; aspect-ratio: 4 / 5; object-fit: contain; }
+
+  @media (max-width: 1023px) {
+    .scheda-palco, .scheda-info { grid-column: auto; }
+    .arco { height: min(70svh, 125vw - 40px); }
+  }
+</style>
+
+<script>
+  import { aggiungi } from '../scripts/carrello';
+  import { COLORI, PREZZI, euro, type IdColore } from '../data/vera';
+
+  const form = document.querySelector<HTMLFormElement>('[data-form-scheda]');
+  if (form) {
+    const colore = form.dataset.colore as IdColore;
+    const nome = COLORI.find((x) => x.id === colore)!.nome;
+    const campoQta = form.querySelector<HTMLInputElement>('input[name="qta"]')!;
+    const totale = form.querySelector<HTMLElement>('[data-totale]')!;
+    const esito = form.querySelector<HTMLElement>('[data-esito]')!;
+
+    const qta = () => Math.min(9, Math.max(1, Math.round(Number(campoQta.value)) || 1));
+    const charm = () => form.querySelector<HTMLInputElement>('input[name="charm-scheda"]:checked')?.value || '';
+    const aggiorna = () => { totale.textContent = euro((PREZZI.dispositivo + (charm() ? PREZZI.charm : 0)) * qta()); };
+
+    form.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-passo]');
+      if (!b) return;
+      campoQta.value = String(Math.min(9, Math.max(1, qta() + Number(b.dataset.passo))));
+      aggiorna();
+    });
+    form.addEventListener('change', () => { campoQta.value = String(qta()); aggiorna(); });
+    form.addEventListener('input', aggiorna);
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ch = charm();
+      const n = qta();
+      aggiungi({ tipo: 'dispositivo', colore, ...(ch ? { charm: ch } : {}), qta: n });
+      esito.textContent = `${n === 1 ? 'Aggiunta' : `Aggiunte ${n}`} VERA ${nome} al carrello.`;
+      window.dispatchEvent(new Event('vera:apri-carrello'));
+    });
+    aggiorna();
+  }
+</script>

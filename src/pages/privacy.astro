@@ -1,0 +1,53 @@
+---
+/** Informativa privacy: coerente con il negozio simulato (si salvano solo carrello e dati del checkout, nel browser). */
+import Base from '../layouts/Base.astro';
+import Documento from '../components/servizio/Documento.astro';
+const indice = [
+  { id: 'titolare', titolo: 'Chi tratta i dati' },
+  { id: 'browser', titolo: 'Dati nel tuo browser' },
+  { id: 'modulo', titolo: 'Modulo di contatto' },
+  { id: 'esterni', titolo: 'Servizi esterni' },
+  { id: 'diritti', titolo: 'I tuoi diritti' },
+];
+---
+<Base titolo="Informativa privacy: quali dati usa il sito VERA" descrizione="Il sito di VERA salva solo il carrello e i dati di prova del checkout nel tuo browser. Nessuna statistica, nessuna pubblicità.">
+  <Documento
+    titolo="Informativa privacy"
+    intro="Quali dati usa il sito di VERA, dove restano e come cancellarli. In breve: quasi niente, e tutto resta nel tuo browser."
+    aggiornato="25 novembre 2026"
+    dataIso="2026-11-25"
+    indice={indice}
+  >
+    <section id="titolare" aria-labelledby="h-titolare">
+      <h2 id="h-titolare">Chi tratta i dati</h2>
+      <p>Il sito è un progetto di design speculativo del Gruppo 08, Antidisciplinary Lab 2026/27. Il negozio è una simulazione: nessun ordine viene spedito e nessun pagamento viene chiesto. Questa informativa segue l’art. 13 del Regolamento (UE) 2016/679 (GDPR).</p>
+      <p>Per qualsiasi richiesta scrivi a <a class="link" href="mailto:ciao@vera.example">ciao@vera.example</a>.</p>
+    </section>
+
+    <section id="browser" aria-labelledby="h-browser">
+      <h2 id="h-browser">Dati nel tuo browser</h2>
+      <p>Il sito salva due cose, e solo nel tuo dispositivo:</p>
+      <ul>
+        <li>il contenuto del carrello, nella memoria locale del browser (localStorage), così lo ritrovi quando torni;</li>
+        <li>i dati di prova che scrivi nel checkout, nella memoria della scheda (sessionStorage), che si svuota quando chiudi la scheda.</li>
+      </ul>
+      <p>Questi dati non vengono inviati a nessun server e noi non li vediamo. Puoi cancellarli svuotando il carrello o dalle impostazioni del browser, alla voce dati dei siti. Il dettaglio è nella pagina <a class="link" href="/cookie">Cookie</a>.</p>
+    </section>
+
+    <section id="modulo" aria-labelledby="h-modulo">
+      <h2 id="h-modulo">Modulo di contatto</h2>
+      <p>Il modulo della pagina <a class="link" href="/contatti">Contatti</a> non spedisce nulla e non conserva quello che scrivi. Quando lo confermi apre il tuo programma di posta con il messaggio già compilato: se decidi di inviarlo, l’email passa dal tuo servizio di posta e la usiamo solo per risponderti.</p>
+    </section>
+
+    <section id="esterni" aria-labelledby="h-esterni">
+      <h2 id="h-esterni">Servizi esterni</h2>
+      <p>Il carattere Geist viene caricato da Google Fonts. Per farlo il browser si collega ai server di Google, che ricevono il tuo indirizzo IP.</p>
+      <p>Il sito non usa strumenti di statistica, pubblicità o profilazione.</p>
+    </section>
+
+    <section id="diritti" aria-labelledby="h-diritti">
+      <h2 id="h-diritti">I tuoi diritti</h2>
+      <p>Puoi chiedere accesso, rettifica, cancellazione, limitazione e opposizione scrivendo all’indirizzo sopra. Puoi anche presentare reclamo al Garante per la protezione dei dati personali.</p>
+    </section>
+  </Documento>
+</Base>

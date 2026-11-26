@@ -1,0 +1,121 @@
+---
+/**
+ * Negozio: tutti i prodotti. Dispositivi nei quattro colori (cornici ad arco, dal video di riferimento) e otto charm.
+ * Al posto di un filtro, due ancore semplici portano alle sezioni (funzionano senza JavaScript).
+ */
+import Base from '../layouts/Base.astro';
+import Icona from '../components/Icona.astro';
+import { FRASE_COLORE } from '../components/negozio/testi';
+import { COLORI, CHARM, PREZZI, euro } from '../data/vera';
+---
+<Base
+  titolo="Negozio: VERA in quattro colori e otto charm"
+  descrizione="Il dispositivo che legge il corpo mentre parli, in versione azzurra, fucsia, gialla o lime, più i charm in gomma da agganciare."
+  attiva="negozio"
+>
+  <header class="wrap testa-pagina">
+    <h1>Tutti i prodotti VERA</h1>
+    <p>Il dispositivo in quattro colori traslucidi e otto charm in gomma da agganciare. Il negozio è simulato: nessun ordine parte davvero.</p>
+    <nav class="salti fila-pulsanti" aria-label="Sezioni del negozio">
+      <a class="pulsante-icona" href="#dispositivi">Dispositivi</a>
+      <a class="pulsante-icona" href="#charm">Charm</a>
+      <a class="pulsante-icona" href="/configura">Configura la tua VERA</a>
+    </nav>
+  </header>
+
+  <section class="wrap blocco-negozio" id="dispositivi" aria-labelledby="h-dispositivi">
+    <div class="testa-blocco">
+      <h2 id="h-dispositivi">Dispositivi</h2>
+      <p class="voce prezzo">{euro(PREZZI.dispositivo)}</p>
+    </div>
+    <ul class="dispositivi">
+      {COLORI.map((c, i) => (
+        <li>
+          <a class="carta-dispositivo" href={`/vera-${c.id}`} style={`--c:${c.hex}`}>
+            <span class="arco">
+              <img src={`/img/render/${c.id}-front34.webp`} alt="" width="1200" height="1500" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+            </span>
+            <div class="carta-riga">
+              <h3>VERA {c.nome}</h3>
+              <span class="prezzo">{euro(PREZZI.dispositivo)}</span>
+            </div>
+            <span class="carta-frase piccolo">{FRASE_COLORE[c.id]}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap blocco-negozio" id="charm" aria-labelledby="h-charm">
+    <div class="testa-blocco">
+      <h2 id="h-charm">Charm</h2>
+      <p class="voce prezzo">{euro(PREZZI.charm)}</p>
+    </div>
+    <p class="voce misura sotto-titolo">Charm in gomma con una faccina e una frase, da agganciare alla tua VERA.</p>
+    <ul class="charm">
+      {CHARM.map((ch) => (
+        <li>
+          <a class="carta-charm" href={`/charm#${ch.id}`} style={`--c:var(--${ch.faccina})`}>
+            <span class="foto-charm">
+              <img src={`/img/charm/${ch.id}.webp`} alt="" width="600" height="720" loading="lazy" decoding="async" />
+            </span>
+            <h3>«{ch.frase}»</h3>
+            <span class="prezzo piccolo">{euro(PREZZI.charm)}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap blocco-negozio" aria-labelledby="h-insieme">
+    <div class="insieme riquadro">
+      <h2 id="h-insieme">Il tuo colore con il tuo charm</h2>
+      <p class="voce">Scegli il colore, aggancia un charm e guarda il modello cambiare mentre decidi.</p>
+      <a class="pulsante" href="/configura">Configura la tua VERA<span class="freccia"><Icona nome="freccia" /></span></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .salti { margin-top: 24px; }
+  .blocco-negozio { padding-bottom: clamp(56px, 8vw, 112px); }
+  .testa-blocco { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-top: 1px solid var(--grigio-2); padding-top: 24px; margin-bottom: 32px; }
+  .testa-blocco p { margin: 0; }
+  .sotto-titolo { margin: -16px 0 32px; }
+  ul { list-style: none; }
+
+  /* dispositivi: quattro cornici ad arco */
+  .dispositivi { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px var(--spazio-griglia); }
+  @media (min-width: 560px) { .dispositivi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .dispositivi { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .carta-dispositivo { display: grid; gap: 12px; }
+  .arco {
+    display: block; aspect-ratio: 4 / 5; border-radius: 999px 999px var(--r) var(--r); overflow: hidden;
+    background: color-mix(in srgb, var(--c) 22%, var(--bianco)); padding: 12%;
+    transition: background-color 200ms ease;
+  }
+  .arco img { width: 100%; height: 100%; object-fit: contain; }
+  .carta-riga { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .carta-riga h3 { font-size: clamp(1.25rem, 2vw, 1.5rem); }
+  .carta-frase { color: var(--voce); }
+  @media (hover: hover) and (pointer: fine) { .carta-dispositivo:hover .arco { background: color-mix(in srgb, var(--c) 40%, var(--bianco)); } }
+  .carta-dispositivo:active .arco { background: color-mix(in srgb, var(--c) 52%, var(--bianco)); }
+  .carta-dispositivo:focus-visible { outline-offset: 6px; border-radius: var(--r); }
+
+  /* charm: due per riga sul telefono (riquadri piccoli), quattro da 1024 px */
+  .charm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; }
+  @media (min-width: 1024px) { .charm { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px var(--spazio-griglia); } }
+  .carta-charm { display: grid; gap: 10px; align-content: start; }
+  .foto-charm {
+    display: grid; place-items: center; aspect-ratio: 1; border-radius: var(--r);
+    background: var(--grigio-1); transition: background-color 200ms ease;
+  }
+  .foto-charm img { width: 70%; height: 80%; object-fit: contain; }
+  .carta-charm h3 { font-size: clamp(1.0625rem, 1.6vw, 1.25rem); line-height: 1.1; }
+  @media (hover: hover) and (pointer: fine) { .carta-charm:hover .foto-charm { background: color-mix(in srgb, var(--c) 22%, var(--bianco)); } }
+  .carta-charm:active .foto-charm { background: color-mix(in srgb, var(--c) 34%, var(--bianco)); }
+  .carta-charm:focus-visible { outline-offset: 6px; border-radius: var(--r); }
+
+  .insieme { display: grid; gap: 16px; justify-items: start; }
+  .insieme p { max-width: 50ch; margin: 0; }
+</style>

@@ -1,0 +1,66 @@
+---
+/**
+ * Scelta facoltativa di un charm: gruppo di radio nativi (frecce da tastiera, un solo valore).
+ * Ogni voce mostra la foto del charm; il nome accessibile è la sua frase.
+ * Sotto il gruppo una riga dice cosa è scelto. Chi usa il componente legge `input[name=<nome>]:checked`.
+ * Props: nome del gruppo, testo della legenda, charm iniziale (id o vuoto).
+ */
+import { CHARM, PREZZI, euro } from '../../data/vera';
+interface Props { nome?: string; legenda?: string; iniziale?: string }
+const { nome = 'charm', legenda = 'Charm', iniziale = '' } = Astro.props;
+---
+<fieldset class="scelta-charm" data-scelta-charm>
+  <legend class="sc-legenda">{legenda} <span class="sc-facoltativo">facoltativo, {euro(PREZZI.charm)} in più</span></legend>
+  <div class="sc-griglia">
+    <label class="sc-voce sc-nessuno">
+      <input type="radio" name={nome} value="" checked={!iniziale} data-frase="" />
+      <span>Nessuno</span>
+    </label>
+    {CHARM.map((c) => (
+      <label class="sc-voce">
+        <input type="radio" name={nome} value={c.id} checked={iniziale === c.id} data-frase={c.frase} />
+        <img src={`/img/charm/${c.id}.webp`} alt="" width="600" height="720" loading="lazy" decoding="async" />
+        <span class="sr">Charm «{c.frase}»</span>
+      </label>
+    ))}
+  </div>
+  <p class="sc-scelto piccolo" data-charm-scelto aria-live="polite">Nessun charm scelto</p>
+</fieldset>
+
+<style>
+  .scelta-charm { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .sc-legenda { padding: 0; font-weight: 600; font-size: 0.9375rem; margin-bottom: 12px; }
+  .sc-facoltativo { font-weight: 400; color: var(--voce); }
+  .sc-griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+  .sc-voce {
+    position: relative; display: grid; place-items: center; aspect-ratio: 5 / 6; min-height: 64px;
+    border-radius: 12px; background: var(--grigio-1); cursor: pointer;
+    box-shadow: inset 0 0 0 1.5px transparent;
+    transition: box-shadow 160ms ease, background-color 160ms ease;
+  }
+  /* il radio resta nel flusso della tastiera ma non si vede: lo stato lo mostra il riquadro */
+  .sc-voce input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .sc-voce img { width: 82%; height: 82%; object-fit: contain; pointer-events: none; }
+  .sc-nessuno span { font-size: 0.8125rem; font-weight: 600; color: var(--voce); }
+  @media (hover: hover) and (pointer: fine) { .sc-voce:hover { box-shadow: inset 0 0 0 1.5px var(--grigio-2); background: #ebebeb; } }
+  .sc-voce:active { background: var(--grigio-2); }
+  .sc-voce:has(input:checked) { box-shadow: inset 0 0 0 2px var(--nero); background: var(--bianco); }
+  .sc-voce:has(input:checked) span { color: var(--nero); }
+  .sc-voce:has(input:focus-visible) { outline: 2px solid var(--nero); outline-offset: 3px; }
+  .sc-scelto { margin-top: 10px; color: var(--voce); min-height: 1.45em; }
+</style>
+
+<script>
+  import { PREZZI, euro } from '../../data/vera';
+  // aggiorna la riga che dice quale charm è scelto
+  document.querySelectorAll<HTMLFieldSetElement>('[data-scelta-charm]').forEach((gruppo) => {
+    const riga = gruppo.querySelector<HTMLElement>('[data-charm-scelto]');
+    const aggiorna = () => {
+      const scelto = gruppo.querySelector<HTMLInputElement>('input:checked');
+      const frase = scelto?.dataset.frase;
+      if (riga) riga.textContent = frase ? `Charm «${frase}», ${euro(PREZZI.charm)} in più` : 'Nessun charm scelto';
+    };
+    gruppo.addEventListener('change', aggiorna);
+    aggiorna();
+  });
+</script>

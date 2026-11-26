@@ -1,0 +1,265 @@
+---
+/**
+ * Carrello: righe modificabili, totali e strada verso il checkout.
+ * Il carrello vive nel browser (src/scripts/carrello.ts); questa pagina lo disegna con JavaScript.
+ * Le righe si costruiscono clonando il <template>, così ereditano gli stili della pagina.
+ */
+import Base from '../layouts/Base.astro';
+import Icona from '../components/Icona.astro';
+---
+<Base titolo="Carrello: i prodotti che hai scelto" descrizione="Controlla quantità e totale dei prodotti VERA scelti, poi passa al checkout del negozio simulato." attiva="carrello">
+  <div class="wrap testa-pagina">
+    <h1 tabindex="-1" data-carrello-titolo>Carrello</h1>
+    <p data-carrello-conteggio hidden></p>
+  </div>
+
+  <div class="wrap carrello-pagina">
+    <p class="sr" role="status" data-carrello-annuncio></p>
+
+    <noscript>
+      <p class="riquadro">Il carrello si salva in questo browser e ha bisogno di JavaScript attivo per mostrarsi.</p>
+    </noscript>
+
+    <div class="carrello-stato-vuoto" data-carrello-vuoto hidden>
+      <p>Il carrello è vuoto. Scegli il colore del tuo VERA o un charm da appendere.</p>
+      <a class="pulsante" href="/negozio">Vai al negozio <span class="freccia"><Icona nome="freccia" /></span></a>
+    </div>
+
+    <div class="carrello-impianto" data-carrello-pieno hidden>
+      <section aria-labelledby="carrello-prodotti-titolo">
+        <h2 id="carrello-prodotti-titolo" class="sr">Prodotti nel carrello</h2>
+        <ul class="carrello-elenco" data-carrello-elenco></ul>
+        <p class="carrello-continua"><a class="link" href="/negozio">Continua a scegliere</a></p>
+      </section>
+
+      <aside class="carrello-conti" aria-labelledby="carrello-conti-titolo">
+        <h2 id="carrello-conti-titolo" class="carrello-conti-titolo">Riepilogo</h2>
+        <dl class="carrello-voci-conto">
+          <div><dt>Subtotale</dt><dd class="prezzo" data-carrello-subtotale></dd></div>
+          <div><dt>Spedizione standard</dt><dd class="prezzo" data-carrello-spedizione></dd></div>
+          <div class="carrello-totale"><dt>Totale</dt><dd class="prezzo" data-carrello-totale></dd></div>
+        </dl>
+        <div class="carrello-soglia">
+          <p class="piccolo" data-carrello-soglia-testo></p>
+          <div class="carrello-soglia-barra" aria-hidden="true"><span data-carrello-soglia-barra></span></div>
+        </div>
+        <a class="pulsante pulsante--blocco" href="/checkout">Vai al checkout <span class="freccia"><Icona nome="freccia" /></span></a>
+        <p class="piccolo voce carrello-avviso">Negozio simulato: nessun ordine parte davvero e non ti chiediamo mai i dati della carta.</p>
+      </aside>
+    </div>
+
+    <template data-carrello-modello>
+      <li class="carrello-articolo">
+        <img class="carrello-articolo-img" src="" alt="" width="96" height="118" loading="lazy" decoding="async" />
+        <div class="carrello-articolo-testo">
+          <h3 class="carrello-articolo-nome" data-a-titolo></h3>
+          <p class="piccolo voce" data-a-sotto></p>
+          <p class="piccolo voce prezzo" data-a-unita></p>
+        </div>
+        <div class="carrello-articolo-qta" role="group" data-a-gruppo>
+          <button type="button" class="pulsante-icona" data-azione="meno"><Icona nome="meno" /></button>
+          <input class="carrello-articolo-campo" type="number" inputmode="numeric" min="1" max="9" step="1" data-azione="qta" />
+          <button type="button" class="pulsante-icona" data-azione="piu"><Icona nome="piu" /></button>
+        </div>
+        <p class="prezzo carrello-articolo-totale" data-a-totale></p>
+        <button type="button" class="pulsante-icona carrello-articolo-togli" data-azione="togli">Togli</button>
+      </li>
+    </template>
+  </div>
+</Base>
+
+<script>
+  import { leggi, impostaQuantita, togli, prezzoRiga, subtotale, costoSpedizione, numeroPezzi, type RigaCarrello } from '../scripts/carrello';
+  import { PREZZI, euro } from '../data/vera';
+  import { descriviRiga, MAX_QTA } from '../scripts/acquisto/comune';
+
+  const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
+  const titolo = $<HTMLElement>('[data-carrello-titolo]');
+  const conteggio = $<HTMLElement>('[data-carrello-conteggio]');
+  const annuncio = $<HTMLElement>('[data-carrello-annuncio]');
+  const vuoto = $<HTMLElement>('[data-carrello-vuoto]');
+  const pieno = $<HTMLElement>('[data-carrello-pieno]');
+  const elenco = $<HTMLElement>('[data-carrello-elenco]');
+  const modello = $<HTMLTemplateElement>('[data-carrello-modello]');
+
+  // il testo cambia anche se è uguale al precedente, così il lettore di schermo lo ripete
+  function annuncia(testo: string) {
+    annuncio.textContent = '';
+    requestAnimationFrame(() => (annuncio.textContent = testo));
+  }
+
+  function rigaNodo(r: RigaCarrello, i: number) {
+    const x = descriviRiga(r);
+    const nodo = modello.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    nodo.dataset.indice = String(i);
+    nodo.querySelector('img')!.src = x.img;
+    nodo.querySelector('[data-a-titolo]')!.textContent = x.titolo;
+    nodo.querySelector('[data-a-sotto]')!.textContent = x.sotto;
+    nodo.querySelector('[data-a-unita]')!.textContent = r.qta > 1 ? `${euro(prezzoRiga({ ...r, qta: 1 }))} l’uno` : '';
+    nodo.querySelector('[data-a-totale]')!.textContent = euro(prezzoRiga(r));
+    nodo.querySelector('[data-a-gruppo]')!.setAttribute('aria-label', `Quantità di ${x.titolo}`);
+    const meno = nodo.querySelector<HTMLButtonElement>('[data-azione="meno"]')!;
+    const piu = nodo.querySelector<HTMLButtonElement>('[data-azione="piu"]')!;
+    const campo = nodo.querySelector<HTMLInputElement>('[data-azione="qta"]')!;
+    meno.setAttribute('aria-label', `Togli un pezzo di ${x.titolo}`);
+    piu.setAttribute('aria-label', `Aggiungi un pezzo di ${x.titolo}`);
+    meno.disabled = r.qta <= 1;
+    piu.disabled = r.qta >= MAX_QTA;
+    campo.value = String(r.qta);
+    campo.setAttribute('aria-label', `Quantità di ${x.titolo}`);
+    nodo.querySelector('[data-azione="togli"]')!.setAttribute('aria-label', `Togli ${x.titolo} dal carrello`);
+    return nodo;
+  }
+
+  function disegna() {
+    const righe = leggi();
+    const n = numeroPezzi(righe);
+    vuoto.hidden = righe.length > 0;
+    pieno.hidden = righe.length === 0;
+    conteggio.hidden = righe.length === 0;
+    conteggio.textContent = `${n} ${n === 1 ? 'prodotto' : 'prodotti'}`;
+    if (!righe.length) { elenco.replaceChildren(); return; }
+
+    elenco.replaceChildren(...righe.map(rigaNodo));
+    const s = subtotale(righe);
+    const sped = costoSpedizione('standard', righe);
+    $('[data-carrello-subtotale]').textContent = euro(s);
+    $('[data-carrello-spedizione]').textContent = sped === 0 ? 'Gratuita' : euro(sped);
+    $('[data-carrello-totale]').textContent = euro(s + sped);
+    const manca = PREZZI.spedizioneGratisDa - s;
+    $('[data-carrello-soglia-testo]').textContent = manca > 0
+      ? `Mancano ${euro(manca)} alla spedizione standard gratuita.`
+      : 'La spedizione standard è gratuita.';
+    $<HTMLElement>('[data-carrello-soglia-barra]').style.width = `${Math.min(100, (s / PREZZI.spedizioneGratisDa) * 100)}%`;
+  }
+
+  /** Dopo un ridisegno rimette il focus sul controllo equivalente della stessa riga */
+  function rimettiFocus(indice: number, azione: string) {
+    const riga = elenco.querySelector<HTMLElement>(`[data-indice="${indice}"]`);
+    if (!riga) { titolo.focus(); return; }
+    let el = riga.querySelector<HTMLButtonElement | HTMLInputElement>(`[data-azione="${azione}"]`);
+    if (!el || (el instanceof HTMLButtonElement && el.disabled)) el = riga.querySelector<HTMLInputElement>('[data-azione="qta"]');
+    el?.focus();
+  }
+
+  elenco.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-azione]');
+    const riga = b?.closest<HTMLElement>('[data-indice]');
+    if (!b || !riga) return;
+    const i = Number(riga.dataset.indice);
+    const r = leggi()[i];
+    if (!r) return;
+    const nome = descriviRiga(r).titolo;
+    const azione = b.dataset.azione!;
+    if (azione === 'togli') {
+      togli(i);
+      annuncia(`${nome} tolto dal carrello.`);
+      const righe = leggi();
+      if (!righe.length) titolo.focus();
+      else rimettiFocus(Math.min(i, righe.length - 1), 'togli');
+      return;
+    }
+    const nuova = azione === 'piu' ? r.qta + 1 : r.qta - 1;
+    if (nuova < 1 || nuova > MAX_QTA) return;
+    impostaQuantita(i, nuova);
+    annuncia(`Quantità di ${nome}: ${nuova}.`);
+    rimettiFocus(i, azione);
+  });
+
+  elenco.addEventListener('change', (e) => {
+    const campo = e.target as HTMLInputElement;
+    if (campo.dataset.azione !== 'qta') return;
+    const riga = campo.closest<HTMLElement>('[data-indice]')!;
+    const i = Number(riga.dataset.indice);
+    const r = leggi()[i];
+    if (!r) return;
+    const nome = descriviRiga(r).titolo;
+    const valore = Math.round(Number(campo.value));
+    if (!Number.isFinite(valore) || valore < 1) {
+      campo.value = String(r.qta);
+      annuncia(`La quantità minima è 1. Per togliere ${nome} usa «Togli».`);
+      return;
+    }
+    const qta = Math.min(MAX_QTA, valore);
+    impostaQuantita(i, qta);
+    annuncia(valore > MAX_QTA ? `Puoi ordinare al massimo ${MAX_QTA} pezzi per prodotto: quantità impostata a ${MAX_QTA}.` : `Quantità di ${nome}: ${qta}.`);
+    rimettiFocus(i, 'qta');
+  });
+  // Invio nel campo conferma la quantità senza inviare nulla
+  elenco.addEventListener('keydown', (e) => {
+    const campo = e.target as HTMLInputElement;
+    if (e.key === 'Enter' && campo.dataset.azione === 'qta') { e.preventDefault(); campo.dispatchEvent(new Event('change', { bubbles: true })); }
+  });
+
+  // il carrello può cambiare anche dal cassetto o da un'altra scheda
+  window.addEventListener('vera:carrello', disegna);
+  window.addEventListener('storage', (e) => { if (e.key === 'vera-carrello-v1') disegna(); });
+  disegna();
+</script>
+
+<style>
+  .testa-pagina p { margin-top: 12px; }
+  .testa-pagina h1:focus { outline: none; }
+  .testa-pagina h1:focus-visible { outline: 2px solid var(--nero); }
+
+  .carrello-pagina { padding-bottom: clamp(64px, 9vw, 128px); }
+
+  .carrello-stato-vuoto { display: grid; gap: 20px; justify-items: start; padding: 24px 0 40px; border-top: 1px solid var(--grigio-2); }
+  .carrello-stato-vuoto p { color: var(--voce); max-width: 50ch; }
+
+  .carrello-impianto { display: grid; gap: 40px; }
+  @media (min-width: 860px) {
+    .carrello-impianto { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 48px; align-items: start; }
+  }
+
+  .carrello-elenco { list-style: none; border-top: 1px solid var(--grigio-2); }
+  .carrello-articolo {
+    display: grid; gap: 12px 20px; padding: 20px 0; border-bottom: 1px solid var(--grigio-2);
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'img testo totale'
+      'img qta togli';
+    align-items: center;
+  }
+  .carrello-articolo-img { grid-area: img; width: 96px; height: 118px; object-fit: contain; border-radius: 12px; background: var(--grigio-1); align-self: start; }
+  .carrello-articolo-testo { grid-area: testo; min-width: 0; }
+  .carrello-articolo-nome { font-family: var(--f-testo); font-weight: 600; font-size: 1.0625rem; letter-spacing: 0; line-height: 1.3; overflow-wrap: anywhere; }
+  .carrello-articolo-testo p { margin: 2px 0 0; overflow-wrap: anywhere; }
+  .carrello-articolo-testo p:empty { display: none; }
+  .carrello-articolo-totale { grid-area: totale; margin: 0; font-weight: 600; align-self: start; text-align: right; }
+  .carrello-articolo-qta { grid-area: qta; display: flex; align-items: center; gap: 6px; }
+  .carrello-articolo-togli { grid-area: togli; justify-self: end; }
+  .carrello-articolo-qta .pulsante-icona { padding: 0; width: 44px; }
+  .carrello-articolo-qta .pulsante-icona:disabled { opacity: 0.35; cursor: not-allowed; }
+  .carrello-articolo-campo {
+    width: 56px; min-height: 44px; padding: 0 4px; text-align: center; font-size: 1rem; font-variant-numeric: tabular-nums;
+    border: 1.5px solid #bdbdbd; border-radius: 10px; background: var(--bianco); -moz-appearance: textfield; appearance: textfield;
+  }
+  .carrello-articolo-campo::-webkit-inner-spin-button, .carrello-articolo-campo::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .carrello-articolo-campo:focus { outline: 2px solid var(--nero); outline-offset: 1px; border-color: var(--nero); }
+
+  @media (max-width: 520px) {
+    .carrello-articolo {
+      grid-template-columns: 72px minmax(0, 1fr);
+      grid-template-areas: 'img testo' 'img totale' 'qta togli';
+    }
+    .carrello-articolo-img { width: 72px; height: 88px; }
+    .carrello-articolo-totale { text-align: left; }
+  }
+
+  .carrello-continua { margin-top: 20px; }
+
+  .carrello-conti { border-radius: var(--r); background: var(--grigio-1); padding: clamp(20px, 3vw, 28px); display: grid; gap: 20px; }
+  @media (min-width: 860px) { .carrello-conti { position: sticky; top: calc(var(--testata) + 24px); } }
+  .carrello-conti-titolo { font-size: clamp(1.25rem, 2vw, 1.625rem); }
+  .carrello-voci-conto { margin: 0; display: grid; gap: 8px; }
+  .carrello-voci-conto div { display: flex; justify-content: space-between; gap: 16px; }
+  .carrello-voci-conto dt { color: var(--voce); }
+  .carrello-voci-conto dd { margin: 0; }
+  .carrello-totale { padding-top: 12px; margin-top: 4px; border-top: 1px solid var(--grigio-2); font-weight: 600; font-size: 1.125rem; }
+  .carrello-totale dt { color: var(--nero); }
+  .carrello-soglia { display: grid; gap: 8px; }
+  .carrello-soglia-barra { height: 4px; border-radius: var(--pillola); background: var(--grigio-2); overflow: hidden; }
+  .carrello-soglia-barra span { display: block; height: 100%; width: 0; background: var(--nero); border-radius: inherit; transition: width 200ms var(--curva); }
+  .carrello-avviso { margin: 0; }
+</style>

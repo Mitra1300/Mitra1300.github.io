@@ -1,0 +1,201 @@
+---
+/**
+ * Pagamento simulato: si sceglie il metodo ma non si inserisce nessun dato di pagamento.
+ * La conferma genera un numero d'ordine finto, mostra il riepilogo e svuota carrello e sessionStorage.
+ */
+import Base from '../layouts/Base.astro';
+import Icona from '../components/Icona.astro';
+import Riepilogo from '../components/acquisto/Riepilogo.astro';
+
+const METODI = [
+  { id: 'carta', nome: 'Carta di credito o di debito' },
+  { id: 'paypal', nome: 'PayPal' },
+  { id: 'satispay', nome: 'Satispay' },
+];
+---
+<Base titolo="Pagamento: conferma dell’ordine simulato" descrizione="Scegli come pagheresti e conferma l’ordine simulato di VERA, senza inserire alcun dato di pagamento." noindex>
+  <p class="sr" role="status" data-pagamento-annuncio></p>
+
+  <div class="wrap pagamento-impianto">
+    <div class="pagamento-principale">
+      <!-- passaggio di pagamento -->
+      <section data-pagamento-passo aria-labelledby="pagamento-titolo">
+        <div class="testa-pagina">
+          <h1 id="pagamento-titolo">Pagamento</h1>
+        </div>
+
+        <div class="pagamento-consegna">
+          <h2 class="pagamento-sottotitolo">Consegna</h2>
+          <p data-p-indirizzo></p>
+          <p class="piccolo voce" data-p-spedizione></p>
+          <p class="piccolo"><a class="link" href="/checkout">Modifica i dati di consegna</a></p>
+        </div>
+
+        <form class="pagamento-modulo" data-pagamento-modulo>
+          <fieldset class="pagamento-metodi">
+            <legend class="pagamento-sottotitolo">Come vuoi pagare</legend>
+            {METODI.map((m, i) => (
+              <label class="pagamento-metodo">
+                <input type="radio" name="metodo" value={m.id} checked={i === 0} data-nome={m.nome} />
+                <span>{m.nome}</span>
+              </label>
+            ))}
+          </fieldset>
+
+          <div class="riquadro pagamento-avviso">
+            <h2 class="pagamento-sottotitolo">Pagamento simulato</h2>
+            <p>VERA è un progetto di studio. Qui non inserisci numero di carta, credenziali o codici, e non parte nessun addebito. Confermando vedi come si chiuderebbe un ordine vero.</p>
+          </div>
+
+          <button type="submit" class="pulsante pulsante--blocco" data-pagamento-conferma>
+            <span data-pagamento-etichetta>Conferma l’ordine simulato</span>
+            <span class="freccia"><Icona nome="freccia" /></span>
+          </button>
+        </form>
+      </section>
+
+      <!-- conferma -->
+      <section class="pagamento-esito" data-pagamento-esito hidden aria-labelledby="esito-titolo">
+        <div class="testa-pagina">
+          <h1 id="esito-titolo" tabindex="-1">Ordine simulato confermato</h1>
+          <p>Numero d’ordine <strong class="num" data-e-numero></strong></p>
+        </div>
+        <dl class="pagamento-dettagli">
+          <div><dt>Prodotti</dt><dd><ul class="pagamento-prodotti" data-e-prodotti></ul></dd></div>
+          <div><dt>Consegna a</dt><dd data-e-indirizzo></dd></div>
+          <div><dt>Consegna stimata</dt><dd data-e-consegna></dd></div>
+          <div><dt>Pagamento</dt><dd data-e-metodo></dd></div>
+          <div><dt>Totale</dt><dd class="prezzo" data-e-totale></dd></div>
+        </dl>
+        <div class="riquadro pagamento-avviso">
+          <p data-e-nota></p>
+        </div>
+        <div class="fila-pulsanti">
+          <a class="pulsante" href="/negozio">Torna al negozio <span class="freccia"><Icona nome="freccia" /></span></a>
+          <a class="pulsante pulsante--secondario" href="/come-funziona">Scopri come funziona VERA</a>
+        </div>
+      </section>
+    </div>
+
+    <!-- dopo il contenuto principale, così l'h1 viene prima nell'ordine dei titoli -->
+    <Riepilogo />
+  </div>
+</Base>
+
+<script>
+  import { leggi, svuota, subtotale, costoSpedizione } from '../scripts/carrello';
+  import { SPEDIZIONE, euro } from '../data/vera';
+  import { cancellaCheckout, consegnaStimata, descriviRiga, disegnaRiepilogo, leggiCheckout } from '../scripts/acquisto/comune';
+
+  const righe = leggi();
+  const dati = leggiCheckout();
+  // senza prodotti si torna al negozio, senza indirizzo al checkout
+  if (!righe.length) location.replace('/negozio');
+  else if (!dati) location.replace('/checkout');
+
+  const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
+  const riepilogo = $<HTMLElement>('[data-riepilogo]');
+  const annuncio = $<HTMLElement>('[data-pagamento-annuncio]');
+  const modulo = $<HTMLFormElement>('[data-pagamento-modulo]');
+  const pulsante = $<HTMLButtonElement>('[data-pagamento-conferma]');
+  const etichetta = $<HTMLElement>('[data-pagamento-etichetta]');
+
+  if (righe.length && dati) {
+    const indirizzo = `${dati.nome} ${dati.cognome}, ${dati.via}, ${dati.cap} ${dati.citta} (${dati.provincia})`;
+    const metodoSped = SPEDIZIONE[dati.spedizione];
+    disegnaRiepilogo(riepilogo, righe, dati.spedizione);
+    $('[data-p-indirizzo]').textContent = indirizzo;
+    $('[data-p-spedizione]').textContent = `Spedizione ${metodoSped.nome.toLowerCase()}, consegna stimata ${consegnaStimata(dati.spedizione)}. Conferma a ${dati.email}.`;
+
+    /** Numero finto, es. VR-2611-4K7Q: data di oggi più quattro caratteri casuali */
+    function numeroOrdine() {
+      const alfabeto = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const casuali = Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => alfabeto[b % alfabeto.length]).join('');
+      const oggi = new Date();
+      return `VR-${String(oggi.getDate()).padStart(2, '0')}${String(oggi.getMonth() + 1).padStart(2, '0')}-${casuali}`;
+    }
+
+    let inCorso = false;
+    modulo.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (inCorso) return;
+      inCorso = true;
+      const metodoPag = modulo.querySelector<HTMLInputElement>('input[name="metodo"]:checked')!;
+      pulsante.setAttribute('aria-busy', 'true');
+      pulsante.setAttribute('aria-disabled', 'true');
+      etichetta.textContent = 'Conferma in corso…';
+      annuncio.textContent = 'Conferma dell’ordine simulato in corso.';
+
+      // breve attesa, come un pagamento vero: non è un'animazione, resta anche con il movimento ridotto
+      window.setTimeout(() => {
+        const numero = numeroOrdine();
+        const s = subtotale(righe);
+        const sped = costoSpedizione(dati.spedizione, righe);
+
+        $('[data-e-numero]').textContent = numero;
+        $('[data-e-prodotti]').replaceChildren(...righe.map((r) => {
+          const li = document.createElement('li');
+          li.textContent = `${descriviRiga(r).titolo} × ${r.qta}`;
+          return li;
+        }));
+        $('[data-e-indirizzo]').textContent = indirizzo;
+        $('[data-e-consegna]').textContent = `Spedizione ${metodoSped.nome.toLowerCase()}, ${consegnaStimata(dati.spedizione)}`;
+        $('[data-e-metodo]').textContent = `${metodoPag.dataset.nome} (simulato, nessun addebito)`;
+        $('[data-e-totale]').textContent = euro(s + sped);
+        $('[data-e-nota]').textContent = `Nessun pacco parte davvero e non ti è stato addebitato nulla. In un negozio vero la conferma arriverebbe a ${dati.email}. Carrello e dati di prova sono stati cancellati da questo browser.`;
+
+        // il riepilogo a lato resta con la copia delle righe, senza il link al carrello ormai vuoto
+        riepilogo.querySelector<HTMLElement>('[data-riepilogo-modifica]')?.setAttribute('hidden', '');
+
+        svuota();
+        cancellaCheckout();
+
+        $<HTMLElement>('[data-pagamento-passo]').hidden = true;
+        $<HTMLElement>('[data-pagamento-esito]').hidden = false;
+        document.title = 'Ordine simulato confermato: VERA';
+        annuncio.textContent = `Ordine simulato confermato. Numero d’ordine ${numero}.`;
+        $<HTMLElement>('#esito-titolo').focus();
+        window.scrollTo({ top: 0 });
+      }, 1200);
+    });
+  }
+</script>
+
+<style>
+  .pagamento-impianto { display: grid; gap: 40px; padding-bottom: clamp(64px, 9vw, 128px); }
+  @media (min-width: 860px) {
+    .pagamento-impianto { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 48px; align-items: start; }
+    .pagamento-impianto > :global(.riepilogo-ordine) { grid-column: 2; grid-row: 1; margin-top: clamp(40px, 6vw, 88px); }
+    .pagamento-principale { grid-column: 1; grid-row: 1; }
+  }
+  .pagamento-principale { min-width: 0; }
+
+  .pagamento-sottotitolo { font-size: clamp(1.25rem, 2vw, 1.625rem); margin-bottom: 12px; padding: 0; }
+  .pagamento-consegna { padding-bottom: 28px; margin-bottom: 28px; border-bottom: 1px solid var(--grigio-2); }
+  .pagamento-consegna p { margin: 0 0 6px; overflow-wrap: anywhere; }
+
+  .pagamento-modulo { display: grid; gap: 28px; }
+  .pagamento-metodi { border: 0; margin: 0; padding: 0; display: grid; gap: 12px; min-width: 0; }
+  .pagamento-metodo {
+    display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 12px 16px; cursor: pointer;
+    border: 1.5px solid #bdbdbd; border-radius: 12px; background: var(--bianco); font-weight: 600;
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+  .pagamento-metodo:has(input:checked) { border-color: var(--nero); background: var(--grigio-1); }
+  @media (hover: hover) and (pointer: fine) { .pagamento-metodo:hover { border-color: var(--nero); } }
+  .pagamento-metodo input { width: 22px; height: 22px; margin: 0; accent-color: var(--nero); flex: none; }
+
+  .pagamento-avviso h2 { margin-bottom: 8px; }
+  .pagamento-modulo [aria-busy='true'] { cursor: progress; }
+
+  .pagamento-esito h1:focus { outline: none; }
+  .pagamento-esito h1:focus-visible { outline: 2px solid var(--nero); }
+  .pagamento-esito .testa-pagina p { color: var(--nero); font-size: 1.125rem; }
+  .pagamento-dettagli { margin: 0 0 28px; border-top: 1px solid var(--grigio-2); }
+  .pagamento-dettagli > div { display: grid; gap: 4px 24px; padding: 16px 0; border-bottom: 1px solid var(--grigio-2); }
+  @media (min-width: 560px) { .pagamento-dettagli > div { grid-template-columns: 180px minmax(0, 1fr); } }
+  .pagamento-dettagli dt { color: var(--voce); }
+  .pagamento-dettagli dd { margin: 0; overflow-wrap: anywhere; }
+  .pagamento-prodotti { list-style: none; display: grid; gap: 4px; }
+  .pagamento-esito .riquadro { margin-bottom: 28px; }
+</style>

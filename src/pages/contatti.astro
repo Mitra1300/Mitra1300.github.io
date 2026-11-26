@@ -1,0 +1,176 @@
+---
+/**
+ * Contatti: modulo con validazione accessibile. Non invia a nessun server:
+ * alla conferma apre un mailto verso ciao@vera.example con oggetto e testo già compilati.
+ */
+import Base from '../layouts/Base.astro';
+import Icona from '../components/Icona.astro';
+const EMAIL = 'ciao@vera.example';
+const ARGOMENTI = ['Il progetto', 'Un ordine di prova', 'La campagna', 'Altro'];
+---
+<Base titolo="Contatti: scrivi al gruppo di VERA" descrizione="Domande sul progetto VERA, su un ordine di prova o sulla campagna: compila il modulo e prepara l’email in un clic.">
+  <header class="wrap testa-pagina">
+    <h1>Contatti</h1>
+    <p>Domande sul progetto, su un ordine di prova o sulla campagna: scrivici qui.</p>
+  </header>
+
+  <div class="wrap contatti">
+    <form class="contatti-modulo" id="modulo-contatti" novalidate aria-labelledby="h-modulo" data-email={EMAIL}>
+      <h2 id="h-modulo" class="sr">Modulo di contatto</h2>
+
+      <div class="campo" data-campo="nome">
+        <label for="c-nome">Nome</label>
+        <input id="c-nome" name="nome" type="text" autocomplete="name" required aria-describedby="c-nome-errore" />
+        <p class="errore" id="c-nome-errore">Scrivi il tuo nome.</p>
+      </div>
+
+      <div class="campo" data-campo="email">
+        <label for="c-email">Email</label>
+        <input id="c-email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required aria-describedby="c-email-aiuto c-email-errore" />
+        <p class="aiuto" id="c-email-aiuto">La usiamo solo per risponderti.</p>
+        <p class="errore" id="c-email-errore">Scrivi un’email completa, come nome@dominio.it.</p>
+      </div>
+
+      <div class="campo" data-campo="argomento">
+        <label for="c-argomento">Argomento</label>
+        <select id="c-argomento" name="argomento" required aria-describedby="c-argomento-errore">
+          <option value="">Scegli un argomento</option>
+          {ARGOMENTI.map((a) => <option value={a}>{a}</option>)}
+        </select>
+        <p class="errore" id="c-argomento-errore">Scegli un argomento.</p>
+      </div>
+
+      <div class="campo" data-campo="messaggio">
+        <label for="c-messaggio">Messaggio</label>
+        <textarea id="c-messaggio" name="messaggio" required minlength="10" rows="6" aria-describedby="c-messaggio-aiuto c-messaggio-errore"></textarea>
+        <p class="aiuto" id="c-messaggio-aiuto">Almeno 10 caratteri.</p>
+        <p class="errore" id="c-messaggio-errore">Scrivi almeno 10 caratteri.</p>
+      </div>
+
+      <div class="campo" data-campo="consenso">
+        <label class="scelta" for="c-consenso">
+          <input id="c-consenso" name="consenso" type="checkbox" required aria-describedby="c-consenso-errore" />
+          <span>Ho letto l’<a class="link" href="/privacy">informativa privacy</a>.</span>
+        </label>
+        <p class="errore" id="c-consenso-errore">Per continuare serve la conferma.</p>
+      </div>
+
+      <p class="contatti-nota piccolo" id="c-nota">Il modulo non spedisce nulla da solo: quando lo confermi apre il tuo programma di posta con il messaggio già scritto per {EMAIL}. Lo invii tu.</p>
+
+      <div class="fila-pulsanti">
+        <button class="pulsante" type="submit" data-invia aria-describedby="c-nota">
+          <span data-etichetta>Prepara l’email</span><span class="freccia"><Icona nome="freccia" /></span>
+        </button>
+      </div>
+
+      <p class="contatti-esito" role="status" data-esito></p>
+    </form>
+
+    <aside class="contatti-info" aria-label="Altri riferimenti">
+      <div>
+        <h2>Email</h2>
+        <p><a class="link" href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+      </div>
+      <div>
+        <h2>Luogo</h2>
+        <p>Politecnico di Milano, Bovisa.</p>
+      </div>
+      <div>
+        <h2>Prima di scrivere</h2>
+        <p>Spedizioni, resi e domande frequenti sono nella pagina <a class="link" href="/aiuto">Aiuto</a>.</p>
+      </div>
+    </aside>
+  </div>
+</Base>
+
+<style>
+  .contatti {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px;
+    padding-bottom: clamp(32px, 5vw, 64px);
+  }
+  @media (min-width: 860px) {
+    .contatti { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 24px clamp(24px, 6vw, 96px); }
+  }
+  .contatti-modulo { display: grid; gap: 24px; max-width: 640px; }
+  .contatti-modulo .scelta { font-weight: 400; min-height: 44px; align-items: center; cursor: pointer; }
+  .contatti-modulo .scelta input { margin: 0; }
+  .contatti-nota { color: var(--voce); max-width: 60ch; }
+  .contatti-esito:empty { display: none; }
+  .contatti-esito { padding: 16px 20px; border-radius: var(--r); background: var(--grigio-1); max-width: 60ch; }
+  .contatti-esito.is-errore { color: var(--errore); font-weight: 600; background: transparent; padding: 0; }
+  .pulsante[aria-disabled='true'] { opacity: 0.6; cursor: progress; }
+
+  .contatti-info { display: grid; gap: 28px; align-content: start; }
+  .contatti-info > div { border-top: 1px solid var(--grigio-2); padding-top: 16px; }
+  .contatti-info h2 { font-family: var(--f-testo); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0; color: var(--voce); margin-bottom: 6px; }
+  .contatti-info p { overflow-wrap: anywhere; }
+</style>
+
+<script>
+  // Validazione accessibile: errori sotto il campo, focus sul primo errore, esito in role="status".
+  const modulo = document.getElementById('modulo-contatti') as HTMLFormElement | null;
+  if (modulo) {
+    const email = modulo.dataset.email ?? '';
+    const esito = modulo.querySelector<HTMLElement>('[data-esito]')!;
+    const invia = modulo.querySelector<HTMLButtonElement>('[data-invia]')!;
+    const etichetta = invia.querySelector<HTMLElement>('[data-etichetta]')!;
+    const testoPulsante = etichetta.textContent ?? '';
+    let tentato = false;
+
+    const valore = (nome: string) => {
+      const el = modulo.elements.namedItem(nome) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+      return el instanceof HTMLInputElement && el.type === 'checkbox' ? (el.checked ? 'si' : '') : el.value.trim();
+    };
+    const regole: Record<string, (v: string) => boolean> = {
+      nome: (v) => v.length > 0,
+      email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v),
+      argomento: (v) => v.length > 0,
+      messaggio: (v) => v.length >= 10,
+      consenso: (v) => v === 'si',
+    };
+
+    // segna un campo come valido o non valido e restituisce l'esito
+    const controlla = (nome: string) => {
+      const ok = regole[nome](valore(nome));
+      const campo = modulo.querySelector<HTMLElement>(`[data-campo="${nome}"]`)!;
+      const controllo = campo.querySelector('input, select, textarea')!;
+      campo.classList.toggle('non-valido', !ok);
+      if (ok) controllo.removeAttribute('aria-invalid'); else controllo.setAttribute('aria-invalid', 'true');
+      return ok;
+    };
+
+    // dopo il primo tentativo gli errori si aggiornano mentre si scrive
+    modulo.addEventListener('input', (e) => {
+      const nome = (e.target as HTMLInputElement).name;
+      if (tentato && nome in regole) controlla(nome);
+    });
+    modulo.addEventListener('change', (e) => {
+      const nome = (e.target as HTMLInputElement).name;
+      if (tentato && nome in regole) controlla(nome);
+    });
+
+    modulo.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (invia.getAttribute('aria-disabled') === 'true') return;
+      tentato = true;
+      const errati = Object.keys(regole).filter((n) => !controlla(n));
+      if (errati.length) {
+        esito.classList.add('is-errore');
+        esito.textContent = errati.length === 1 ? 'C’è un campo da correggere.' : `Ci sono ${errati.length} campi da correggere.`;
+        (modulo.elements.namedItem(errati[0]) as HTMLElement).focus();
+        return;
+      }
+
+      // stato di invio sul pulsante, poi apertura del programma di posta
+      invia.setAttribute('aria-disabled', 'true');
+      etichetta.textContent = 'Apro l’email…';
+      const oggetto = `[VERA] ${valore('argomento')}, da ${valore('nome')}`;
+      const corpo = `${valore('messaggio')}\n\n${valore('nome')}\n${valore('email')}`;
+      const indirizzo = `mailto:${email}?subject=${encodeURIComponent(oggetto)}&body=${encodeURIComponent(corpo)}`;
+      esito.classList.remove('is-errore');
+      esito.textContent = `Messaggio pronto. Se il programma di posta non si è aperto, copia il testo e scrivi a ${email}.`;
+      window.location.href = indirizzo;
+      window.setTimeout(() => { invia.removeAttribute('aria-disabled'); etichetta.textContent = testoPulsante; }, 1500);
+    });
+  }
+</script>

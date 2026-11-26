@@ -1,0 +1,232 @@
+---
+/**
+ * Checkout del negozio simulato: contatti, indirizzo, metodo di spedizione.
+ * I dati restano in sessionStorage (comune.ts) e servono solo a /pagamento; nessun dato parte dal browser.
+ * Validazione propria (novalidate): errore sotto il campo, focus sul primo errore.
+ */
+import Base from '../layouts/Base.astro';
+import Icona from '../components/Icona.astro';
+import Riepilogo from '../components/acquisto/Riepilogo.astro';
+import { PREZZI, SPEDIZIONE, euro } from '../data/vera';
+
+const PROVINCE = 'AG AL AN AO AP AQ AR AT AV BA BG BI BL BN BO BR BS BT BZ CA CB CE CH CL CN CO CR CS CT CZ EN FC FE FG FI FM FR GE GO GR IM IS KR LC LE LI LO LT LU MB MC ME MI MN MO MS MT NA NO NU OR PA PC PD PE PG PI PN PO PR PT PU PV PZ RA RC RE RG RI RM RN RO SA SI SO SP SR SS SU SV TA TE TN TO TP TR TS TV UD VA VB VC VE VI VR VT VV'.split(' ');
+const metodi = Object.values(SPEDIZIONE);
+---
+<Base titolo="Checkout: contatti e spedizione" descrizione="Inserisci email, indirizzo e tipo di spedizione per l’ordine simulato di VERA." noindex>
+  <div class="wrap testa-pagina">
+    <h1>Checkout</h1>
+    <p>Negozio simulato: puoi usare dati di prova. Restano solo in questa scheda del browser e nessun ordine parte davvero.</p>
+  </div>
+
+  <div class="wrap checkout-impianto">
+    <Riepilogo />
+
+    <form class="checkout-modulo" novalidate data-checkout-modulo>
+      <p class="sr" role="status" data-checkout-annuncio></p>
+
+      <fieldset class="checkout-passo">
+        <legend class="checkout-legenda"><span class="checkout-numero" aria-hidden="true">1</span> Contatti</legend>
+        <div class="campo" data-campo="email">
+          <label for="ck-email">Email</label>
+          <input id="ck-email" name="email" type="email" inputmode="email" autocomplete="email" spellcheck="false" autocapitalize="off" required aria-describedby="ck-email-aiuto ck-email-errore" />
+          <p class="aiuto" id="ck-email-aiuto">Qui arriverebbe la conferma dell’ordine.</p>
+          <p class="errore" id="ck-email-errore"></p>
+        </div>
+      </fieldset>
+
+      <fieldset class="checkout-passo">
+        <legend class="checkout-legenda"><span class="checkout-numero" aria-hidden="true">2</span> Indirizzo di spedizione</legend>
+        <div class="checkout-coppia">
+          <div class="campo" data-campo="nome">
+            <label for="ck-nome">Nome</label>
+            <input id="ck-nome" name="nome" type="text" autocomplete="given-name" required aria-describedby="ck-nome-errore" />
+            <p class="errore" id="ck-nome-errore"></p>
+          </div>
+          <div class="campo" data-campo="cognome">
+            <label for="ck-cognome">Cognome</label>
+            <input id="ck-cognome" name="cognome" type="text" autocomplete="family-name" required aria-describedby="ck-cognome-errore" />
+            <p class="errore" id="ck-cognome-errore"></p>
+          </div>
+        </div>
+        <div class="campo" data-campo="via">
+          <label for="ck-via">Via e numero civico</label>
+          <input id="ck-via" name="via" type="text" autocomplete="address-line1" required aria-describedby="ck-via-aiuto ck-via-errore" />
+          <p class="aiuto" id="ck-via-aiuto">Per esempio Via Roma 12.</p>
+          <p class="errore" id="ck-via-errore"></p>
+        </div>
+        <div class="checkout-terna">
+          <div class="campo" data-campo="cap">
+            <label for="ck-cap">CAP</label>
+            <input id="ck-cap" name="cap" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" required aria-describedby="ck-cap-errore" />
+            <p class="errore" id="ck-cap-errore"></p>
+          </div>
+          <div class="campo" data-campo="citta">
+            <label for="ck-citta">Città</label>
+            <input id="ck-citta" name="citta" type="text" autocomplete="address-level2" required aria-describedby="ck-citta-errore" />
+            <p class="errore" id="ck-citta-errore"></p>
+          </div>
+          <div class="campo" data-campo="provincia">
+            <label for="ck-provincia">Provincia</label>
+            <select id="ck-provincia" name="provincia" autocomplete="address-level1" required aria-describedby="ck-provincia-errore">
+              <option value="">Scegli</option>
+              {PROVINCE.map((p) => <option value={p}>{p}</option>)}
+            </select>
+            <p class="errore" id="ck-provincia-errore"></p>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="checkout-passo">
+        <legend class="checkout-legenda"><span class="checkout-numero" aria-hidden="true">3</span> Spedizione</legend>
+        <div class="checkout-metodi">
+          {metodi.map((m, i) => (
+            <label class="checkout-metodo">
+              <input type="radio" name="spedizione" value={m.id} checked={i === 0} />
+              <span class="checkout-metodo-testo">
+                <span class="checkout-metodo-nome">{m.nome}<span class="prezzo" data-prezzo-metodo={m.id}>{euro(m.prezzo)}</span></span>
+                <span class="piccolo voce">{m.giorni[0]}-{m.giorni[1]} giorni lavorativi{m.id === 'standard' && `, gratuita da ${euro(PREZZI.spedizioneGratisDa)}`}</span>
+                <span class="piccolo" data-data-metodo={m.id}></span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <button type="submit" class="pulsante pulsante--blocco checkout-invia">Vai al pagamento <span class="freccia"><Icona nome="freccia" /></span></button>
+      <p class="piccolo voce">Nel passaggio successivo scegli come pagare: non ti chiederemo alcun dato della carta.</p>
+    </form>
+  </div>
+</Base>
+
+<script>
+  import { leggi, costoSpedizione } from '../scripts/carrello';
+  import { euro } from '../data/vera';
+  import { consegnaStimata, disegnaRiepilogo, leggiCheckout, salvaCheckout, type DatiCheckout, type MetodoSpedizione } from '../scripts/acquisto/comune';
+
+  const righe = leggi();
+  // carrello vuoto: non c'è nulla da comprare
+  if (!righe.length) location.replace('/negozio');
+
+  const modulo = document.querySelector<HTMLFormElement>('[data-checkout-modulo]')!;
+  const riepilogo = document.querySelector<HTMLElement>('[data-riepilogo]')!;
+  const annuncio = document.querySelector<HTMLElement>('[data-checkout-annuncio]')!;
+
+  type Campo = Exclude<keyof DatiCheckout, 'spedizione'>;
+  const CAMPI: Campo[] = ['email', 'nome', 'cognome', 'via', 'cap', 'citta', 'provincia'];
+  const controllo = (n: Campo) => modulo.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement;
+
+  /** Restituisce il messaggio d'errore, o stringa vuota se il valore va bene */
+  function errore(n: Campo, v: string): string {
+    v = v.trim();
+    switch (n) {
+      case 'email':
+        if (!v) return 'Scrivi la tua email.';
+        return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Controlla l’email: deve essere come nome@dominio.it.';
+      case 'nome': return v ? '' : 'Scrivi il nome di chi riceve il pacco.';
+      case 'cognome': return v ? '' : 'Scrivi il cognome di chi riceve il pacco.';
+      case 'via':
+        if (!v) return 'Scrivi via e numero civico.';
+        return /\d/.test(v) ? '' : 'Manca il numero civico: aggiungilo dopo il nome della via.';
+      case 'cap':
+        if (!v) return 'Scrivi il CAP.';
+        return /^\d{5}$/.test(v) ? '' : 'Il CAP ha 5 cifre, per esempio 20121.';
+      case 'citta': return v ? '' : 'Scrivi la città.';
+      case 'provincia': return v ? '' : 'Scegli la provincia dall’elenco.';
+    }
+  }
+
+  function mostra(n: Campo): boolean {
+    const el = controllo(n);
+    const msg = errore(n, el.value);
+    const box = el.closest('.campo')!;
+    box.classList.toggle('non-valido', !!msg);
+    el.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    box.querySelector('.errore')!.textContent = msg;
+    return !msg;
+  }
+
+  const metodo = () => ((modulo.elements.namedItem('spedizione') as RadioNodeList).value || 'standard') as MetodoSpedizione;
+
+  function aggiornaSpedizione() {
+    disegnaRiepilogo(riepilogo, righe, metodo());
+    const standard = costoSpedizione('standard', righe);
+    const prezzoStd = modulo.querySelector('[data-prezzo-metodo="standard"]');
+    if (prezzoStd) prezzoStd.textContent = standard === 0 ? 'Gratuita' : euro(standard);
+    modulo.querySelectorAll<HTMLElement>('[data-data-metodo]').forEach((el) => {
+      el.textContent = `Consegna stimata ${consegnaStimata(el.dataset.dataMetodo as MetodoSpedizione)}.`;
+    });
+  }
+
+  // dati già inseriti in questa sessione (ritorno da /pagamento)
+  const salvati = leggiCheckout();
+  if (salvati) {
+    CAMPI.forEach((n) => (controllo(n).value = salvati[n]));
+    const radio = modulo.querySelector<HTMLInputElement>(`input[name="spedizione"][value="${salvati.spedizione}"]`);
+    if (radio) radio.checked = true;
+  }
+  aggiornaSpedizione();
+  modulo.addEventListener('change', (e) => { if ((e.target as HTMLInputElement).name === 'spedizione') aggiornaSpedizione(); });
+
+  // l'errore si corregge mentre si scrive; un campo nuovo si controlla solo quando lo si lascia
+  CAMPI.forEach((n) => {
+    const el = controllo(n);
+    el.addEventListener('input', () => { if (el.closest('.campo')!.classList.contains('non-valido')) mostra(n); });
+    el.addEventListener('blur', () => { if (el.value.trim()) mostra(n); });
+    if (n === 'provincia') el.addEventListener('change', () => mostra(n));
+  });
+  // il CAP accetta solo cifre
+  controllo('cap').addEventListener('input', (e) => { const c = e.target as HTMLInputElement; c.value = c.value.replace(/\D/g, '').slice(0, 5); });
+
+  modulo.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const sbagliati = CAMPI.filter((n) => !mostra(n));
+    if (sbagliati.length) {
+      annuncio.textContent = sbagliati.length === 1 ? 'C’è un campo da correggere.' : `Ci sono ${sbagliati.length} campi da correggere.`;
+      controllo(sbagliati[0]).focus();
+      return;
+    }
+    const dati = Object.fromEntries(CAMPI.map((n) => [n, controllo(n).value.trim()])) as Omit<DatiCheckout, 'spedizione'>;
+    salvaCheckout({ ...dati, provincia: dati.provincia.toUpperCase(), spedizione: metodo() });
+    location.href = '/pagamento';
+  });
+</script>
+
+<style>
+  .checkout-impianto { display: grid; gap: 40px; padding-bottom: clamp(64px, 9vw, 128px); }
+  @media (min-width: 860px) {
+    .checkout-impianto { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 48px; align-items: start; }
+    .checkout-impianto > :global(.riepilogo-ordine) { grid-column: 2; grid-row: 1; }
+    .checkout-modulo { grid-column: 1; grid-row: 1; }
+  }
+
+  .checkout-modulo { display: grid; gap: 32px; min-width: 0; }
+  .checkout-passo { border: 0; margin: 0; padding: 0 0 32px; border-bottom: 1px solid var(--grigio-2); display: grid; gap: 20px; min-width: 0; }
+  .checkout-legenda {
+    padding: 0; margin-bottom: 20px; display: flex; align-items: center; gap: 12px;
+    font: 700 clamp(1.25rem, 2vw, 1.625rem)/1.1 var(--f-titoli); letter-spacing: -0.02em;
+  }
+  .checkout-numero {
+    display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+    background: var(--nero); color: var(--bianco); font: 600 0.9375rem/1 var(--f-testo); font-variant-numeric: tabular-nums;
+  }
+  .checkout-coppia { display: grid; gap: 20px; }
+  .checkout-terna { display: grid; gap: 20px; }
+  @media (min-width: 560px) {
+    .checkout-coppia { grid-template-columns: 1fr 1fr; }
+    .checkout-terna { grid-template-columns: 120px minmax(0, 1fr) 120px; }
+  }
+
+  .checkout-metodi { display: grid; gap: 12px; }
+  .checkout-metodo {
+    display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; cursor: pointer;
+    padding: 16px; border: 1.5px solid #bdbdbd; border-radius: 12px; background: var(--bianco);
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+  .checkout-metodo:has(input:checked) { border-color: var(--nero); background: var(--grigio-1); }
+  @media (hover: hover) and (pointer: fine) { .checkout-metodo:hover { border-color: var(--nero); } }
+  .checkout-metodo input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--nero); }
+  .checkout-metodo-testo { display: grid; gap: 2px; min-width: 0; }
+  .checkout-metodo-nome { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; }
+  .checkout-invia { margin-top: 8px; }
+  .checkout-modulo > p { margin: -16px 0 0; }
+</style>

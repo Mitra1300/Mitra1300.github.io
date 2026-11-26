@@ -1,0 +1,219 @@
+---
+/**
+ * Come funziona: come si tiene VERA, i sensori, lo schermo tondo, i componenti (esploso) e le specifiche.
+ * Testo d'apertura copiato dal paragrafo ufficiale sull'interazione (VERA_libreria/06_testi/testi.md).
+ * Momento costruito della pagina: lo schermo tondo che scorre le schermate «in ascolto».
+ */
+import Base from '../layouts/Base.astro';
+import Icona from '../components/Icona.astro';
+import { PREZZI, euro } from '../data/vera';
+
+const passaggi = [
+  { titolo: 'Scegli il contatto', testo: 'Fai scorrere la rotella fisica finché sullo schermo compare la persona a cui vuoi parlare.' },
+  { titolo: 'Appoggia le dita negli incavi', testo: 'I polpastrelli vanno dentro gli incavi: è lì che VERA legge il corpo, e senza le dita al loro posto non registra.' },
+  { titolo: 'Tieni premuto e parla', testo: 'Finché tieni premuto il pulsante touch, il microfono registra la voce e lo schermo dice «in ascolto».' },
+  { titolo: 'Voce e corpo partono insieme', testo: 'Quando lasci il pulsante, il vocale parte con la lettura del corpo. Chi lo riceve vede sullo schermo se parole e corpo coincidono.' },
+];
+
+const sensori = [
+  { nome: 'Battito', dove: 'Sensore ottico MAX30102 sotto un polpastrello.' },
+  { nome: 'Sudorazione', dove: 'Due contatti GSR/EDA misurano la conduttanza della pelle delle dita.' },
+  { nome: 'Pressione', dove: 'Quanto stringi il dispositivo mentre parli.' },
+  { nome: 'Tremori', dove: 'Accelerometro MPU6050 all’interno: sente i piccoli movimenti della mano.' },
+];
+
+const componenti = [
+  ['Schermo tondo', 'mostra il contatto scelto, la registrazione in corso e il messaggio ricevuto'],
+  ['Rotella di selezione', 'scorre tra i contatti'],
+  ['Pulsante touch', 'si tiene premuto per registrare'],
+  ['Microfono', 'registra la voce'],
+  ['Speaker', 'fa ascoltare i vocali ricevuti'],
+  ['Motore di vibrazione', 'avvisa quando arriva un messaggio'],
+  ['Sensori GSR/EDA', 'sudorazione'],
+  ['Sensore MAX30102', 'battito'],
+  ['Accelerometro MPU6050', 'tremori'],
+];
+
+const fotogrammi = Array.from({ length: 8 }, (_, i) => `/img/interfaccia/ui-ascolto-${i}.png`);
+---
+<Base titolo="Come funziona VERA: sensori, schermo e componenti" descrizione="Si sceglie il contatto con la rotella, si appoggiano i polpastrelli negli incavi e si registra: VERA invia la voce insieme a battito, sudore, pressione e tremori." attiva="come-funziona">
+  <!-- apertura: titolo, paragrafo ufficiale, render -->
+  <section class="wrap griglia cf-apertura" aria-labelledby="cf-h1">
+    <div class="cf-apertura-testo testa-pagina">
+      <h1 id="cf-h1">Come funziona VERA</h1>
+      <p class="misura">L’interazione è corporea, inequivocabile e priva di filtri: si scelgono i propri contatti facendo scorrere una rotella fisica. Durante la registrazione vocale, il dispositivo legge i parametri tratti direttamente dai polpastrelli, che si devono obbligatoriamente posizionare all’interno di appositi incavi.</p>
+    </div>
+    <img class="cf-apertura-foto" src="/img/render/azzurro-side.webp" alt="VERA azzurro vista di lato: il guscio traslucido curvo che si tiene nel palmo" width="1200" height="1500" decoding="async" />
+  </section>
+
+  <!-- i quattro passaggi -->
+  <section class="sezione" aria-labelledby="cf-h-passaggi">
+    <div class="wrap">
+      <h2 id="cf-h-passaggi">I passaggi di un vocale</h2>
+      <ol class="cf-passaggi">
+        {passaggi.map((p, i) => (
+          <li>
+            <span class="cf-numero num" aria-hidden="true">{i + 1}</span>
+            <h3>{p.titolo}</h3>
+            <p class="voce">{p.testo}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- sensori -->
+  <section class="sezione fascia" style="--c: var(--azzurro)" aria-labelledby="cf-h-sensori">
+    <div class="wrap griglia">
+      <div class="cf-sensori-testa">
+        <h2 id="cf-h-sensori">Quattro sensori sotto le dita</h2>
+        <p>Mentre parli, VERA legge quattro parametri del corpo e li manda insieme alla voce.</p>
+      </div>
+      <dl class="cf-sensori">
+        {sensori.map((s) => (
+          <div>
+            <dt>{s.nome}</dt>
+            <dd>{s.dove}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- schermo tondo: momento costruito -->
+  <section class="sezione" aria-labelledby="cf-h-schermo">
+    <div class="wrap griglia cf-schermo">
+      <div class="cf-schermo-palco">
+        <div class="cf-schermo-cerchio">
+          <img data-cf-fotogramma src={fotogrammi[3]} alt="Lo schermo tondo di VERA, nero, con l’icona dei quadrati concentrici e la scritta «in ascolto…»" width="512" height="512" loading="lazy" decoding="async" />
+        </div>
+      </div>
+      <div class="cf-schermo-testo">
+        <h2 id="cf-h-schermo">Lo schermo tondo</h2>
+        <p class="voce misura">Sul fronte, nel foro del guscio. Mentre tieni premuto il pulsante touch, mostra «in ascolto…» e i quadrati che pulsano con la registrazione. Chi riceve il vocale legge sullo stesso schermo se parole e corpo coincidono, e lo ascolta dallo speaker.</p>
+        <button type="button" class="pulsante pulsante--secondario cf-schermo-comando" data-cf-comando>Avvia l’animazione</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- esploso e componenti -->
+  <section class="sezione" aria-labelledby="cf-h-dentro">
+    <div class="wrap griglia">
+      <img class="cf-esploso" src="/img/render/fucsia-exploded.webp" alt="VERA fucsia aperta: la metà con lo schermo e il pulsante separata dalla metà posteriore, con la scheda elettronica al centro" width="1100" height="902" loading="lazy" decoding="async" />
+      <div class="cf-dentro">
+        <h2 id="cf-h-dentro">I componenti</h2>
+        <dl class="cf-componenti">
+          {componenti.map(([nome, cosa]) => (
+            <div><dt>{nome}</dt><dd>{cosa}</dd></div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- specifiche -->
+  <section class="sezione cf-specifiche-sezione" aria-labelledby="cf-h-specifiche">
+    <div class="wrap griglia">
+      <h2 id="cf-h-specifiche" class="cf-specifiche-titolo">Specifiche</h2>
+      <dl class="cf-specifiche">
+        <div><dt>Misure</dt><dd class="num">86,6 × 132 × 71,6 mm</dd></div>
+        <div><dt>Guscio</dt><dd>Traslucido, in quattro colori: azzurro, fucsia, giallo, lime</dd></div>
+        <div><dt>Sensori</dt><dd>Battito (MAX30102), sudorazione (GSR/EDA), pressione, tremori (accelerometro MPU6050)</dd></div>
+        <div><dt>Comandi</dt><dd>Rotella di selezione dei contatti, pulsante touch per registrare</dd></div>
+        <div><dt>Voce</dt><dd>Microfono e speaker</dd></div>
+        <div><dt>Schermo</dt><dd>Tondo, sul fronte</dd></div>
+        <div><dt>Avvisi</dt><dd>Motore di vibrazione</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- chiusura -->
+  <section class="sezione" aria-labelledby="cf-h-colore">
+    <div class="wrap cf-chiusura">
+      <h2 id="cf-h-colore">Il tuo colore</h2>
+      <p class="voce">Azzurro, fucsia, giallo o lime: stesso dispositivo, {euro(PREZZI.dispositivo)}.</p>
+      <a class="pulsante" href="/negozio">Vai al negozio<span class="freccia"><Icona nome="freccia" /></span></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cf-apertura { align-items: center; }
+  .cf-apertura-testo { grid-column: span 7; }
+  .cf-apertura-testo p { color: var(--nero); font-size: 1.125rem; }
+  .cf-apertura-foto { grid-column: span 5; width: 100%; max-height: 70svh; object-fit: contain; }
+
+  .cf-passaggi { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 40px; }
+  .cf-passaggi li { display: grid; gap: 12px; align-content: start; border-top: 1.5px solid var(--nero); padding-top: 20px; }
+  .cf-numero { font-family: var(--f-titoli); font-size: 3rem; line-height: 1; }
+
+  .cf-sensori-testa { grid-column: span 5; display: grid; gap: 16px; align-content: start; }
+  .cf-sensori { grid-column: 7 / span 6; display: grid; gap: 0; margin: 0; }
+  .cf-sensori div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 16px; padding: 18px 0; border-top: 1.5px solid var(--nero); }
+  .cf-sensori dt { font-family: var(--f-titoli); font-size: 1.375rem; letter-spacing: -0.02em; }
+  .cf-sensori dd { margin: 0; }
+
+  .cf-schermo { align-items: center; }
+  .cf-schermo-palco { grid-column: span 6; display: grid; place-items: center; }
+  .cf-schermo-cerchio { width: min(100%, 380px); aspect-ratio: 1; border-radius: 50%; padding: 18px; background: var(--azzurro); }
+  .cf-schermo-cerchio img { width: 100%; height: 100%; border-radius: 50%; }
+  .cf-schermo-testo { grid-column: span 6; display: grid; gap: 20px; align-content: start; justify-items: start; }
+
+  .cf-esploso { grid-column: span 7; width: 100%; }
+  .cf-dentro { grid-column: span 5; display: grid; gap: 24px; align-content: center; }
+  .cf-componenti { margin: 0; display: grid; }
+  .cf-componenti div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; padding: 12px 0; border-top: 1px solid var(--grigio-2); }
+  .cf-componenti dt { font-weight: 600; }
+  .cf-componenti dd { margin: 0; color: var(--voce); }
+
+  .cf-specifiche-sezione { background: var(--grigio-1); }
+  .cf-specifiche-titolo { grid-column: span 4; }
+  .cf-specifiche { grid-column: 5 / span 8; margin: 0; display: grid; }
+  .cf-specifiche div { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 16px; padding: 14px 0; border-top: 1px solid var(--grigio-2); }
+  .cf-specifiche dt { font-weight: 600; }
+  .cf-specifiche dd { margin: 0; }
+
+  .cf-chiusura { display: grid; gap: 16px; justify-items: start; }
+
+  @media (max-width: 1023px) {
+    .cf-passaggi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 1023px) {
+    .cf-apertura-testo, .cf-apertura-foto, .cf-sensori-testa, .cf-sensori, .cf-schermo-palco, .cf-schermo-testo,
+    .cf-esploso, .cf-dentro, .cf-specifiche-titolo, .cf-specifiche { grid-column: auto; }
+    .cf-apertura-foto { max-height: 52svh; }
+  }
+  @media (max-width: 860px) {
+    .cf-passaggi { grid-template-columns: minmax(0, 1fr); }
+    .cf-sensori div, .cf-componenti div, .cf-specifiche div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  }
+</style>
+
+<script>
+  /*
+   * Lo schermo tondo scorre le otto schermate «in ascolto».
+   * È un movimento automatico: con il movimento ridotto parte fermo, e lo avvia solo chi preme il pulsante.
+   * Si ferma anche quando lo schermo esce dalla vista.
+   */
+  const img = document.querySelector<HTMLImageElement>('[data-cf-fotogramma]');
+  const comando = document.querySelector<HTMLButtonElement>('[data-cf-comando]');
+  if (img && comando) {
+    const fotogrammi = Array.from({ length: 8 }, (_, i) => `/img/interfaccia/ui-ascolto-${i}.png`);
+    fotogrammi.forEach((src) => { const p = new Image(); p.src = src; }); // precarico
+    let indice = 3;
+    let timer: number | undefined;
+    let voluto = !matchMedia('(prefers-reduced-motion: reduce)').matches; // l'utente vuole l'animazione?
+    let visibile = false;
+
+    const passo = () => { indice = (indice + 1) % fotogrammi.length; img.src = fotogrammi[indice]; };
+    const aggiorna = () => {
+      const attiva = voluto && visibile;
+      if (attiva && timer === undefined) timer = window.setInterval(passo, 160);
+      if (!attiva && timer !== undefined) { clearInterval(timer); timer = undefined; }
+      comando.textContent = voluto ? 'Ferma l’animazione' : 'Avvia l’animazione';
+    };
+    comando.addEventListener('click', () => { voluto = !voluto; aggiorna(); });
+    new IntersectionObserver(([v]) => { visibile = v.isIntersecting; aggiorna(); }).observe(img);
+    aggiorna();
+  }
+</script>

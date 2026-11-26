@@ -1,0 +1,216 @@
+---
+/**
+ * Campagna: lancio nei luoghi di attesa, campagna «Spoiler» (fila scorrevole nativa), seconda campagna «ironia del quotidiano».
+ * Frasi copiate da VERA_libreria/06_testi/testi.md e da src/data/vera.ts.
+ * I dati dei manifesti di lancio non hanno fonte: si presentano come provocazione della campagna (LEZIONI.md).
+ * Momento costruito della pagina: le frasi dette spezzate dal pensiero vero.
+ */
+import Base from '../layouts/Base.astro';
+import Icona from '../components/Icona.astro';
+import { CAMPAGNA_LANCIO, SPOILER } from '../data/vera';
+
+const foto = [
+  { file: 'campagna-fermata', w: 1600, h: 1113, alt: 'Pensilina dell’autobus ripresa con un grandangolo: nel manifesto lime una ragazza annusa una VERA lime con aria sospettosa, accanto la scritta fucsia «Non ho niente, davvero.» e sotto «Nel 70% delle discussioni di coppia, questa frase precede l’inizio del vero litigio entro meno di 10 minuti.»' },
+  { file: 'campagna-metro', w: 1600, h: 1067, alt: 'Manifesto orizzontale in una stazione della metro sopra quattro sedie blu: una ragazza piange con VERA all’orecchio, accanto su fondo fucsia la scritta gialla «Tutto bene, grazie!» e sotto «L’82% delle persone risponde di stare bene anche quando è stressato, pur di evitare spiegazioni.»' },
+  { file: 'campagna-notte', w: 1600, h: 1073, alt: 'Fermata dell’autobus di sera: nel manifesto azzurro un ragazzo morde una fetta di torta tenendo una VERA gialla, accanto la scritta gialla «Lunedì inizio sul serio!» e sotto «L’80% dei buoni propositi viene abbandonato entro la seconda settimana.»' },
+  { file: 'campagna-pensilina', w: 1600, h: 900, alt: 'Un uomo aspetta seduto su una panchina sotto una pensilina; il manifesto lime con la scritta fucsia dice «Non ho niente, davvero.» e sotto «Nel 70% delle discussioni di coppia, questa frase precede l’inizio del vero litigio entro meno di 10 minuti.»' },
+];
+
+// descrizione dei manifesti Spoiler, nell'ordine di SPOILER
+const descrizioniPoster: Record<string, { w: number; h: number; scena: string }> = {
+  'poster-193': { w: 1659, h: 865, scena: 'Manifesto orizzontale: un gruppo di amici ripreso dall’alto guarda in camera, ognuno con VERA in mano' },
+  'poster-651': { w: 1028, h: 1600, scena: 'Manifesto con scritte gialle: un ragazzo con gli occhiali da sole tiene una VERA fucsia all’orecchio' },
+  'poster-649': { w: 1056, h: 1600, scena: 'Manifesto con scritte fucsia: una donna con i capelli a punta e gli occhiali arancioni, ripresa dall’alto, porge una VERA lime con sguardo diffidente' },
+  'poster-650': { w: 1029, h: 1600, scena: 'Manifesto con scritte azzurre: un ragazzo con i baffi e gli occhiali arancioni tiene una VERA azzurro all’orecchio' },
+  'poster-192': { w: 1047, h: 1600, scena: 'Manifesto con scritte lime: tre ragazzi ripresi dall’alto con le loro VERA azzurro, fucsia e lime, la ragazza al centro guarda di lato con un mezzo sorriso' },
+};
+
+const ironia = [
+  { prima: 'Ciao, questa giornata', dopo: 'mi ha distrutto, non esco.', pensiero: 'Ti direi che sono distrutto ma la verità è che sono pigro, il posto è lontano e ho già avviato la modalità risparmio energetico.', c: 'var(--lime)' },
+  { prima: 'Fai pure con calma, non ho', dopo: 'nessuna fretta.', pensiero: 'In realtà sono davanti alla porta da venti minuti e sto già perdendo la pazienza, però non voglio metterti pressione.', c: 'var(--azzurro)' },
+  { prima: 'Scegli pure tu dove andare a', dopo: 'cena, per me è uguale.', pensiero: 'In realtà ho già deciso io dove mangiare stasera, e boccerò tutte le tue proposte finché non indovinerai il posto che ho già scelto io nella mia testa.', c: 'var(--fucsia)' },
+];
+const iperboli = ['Tranquilla, tutto sotto controllo.', 'Ma sì, sono nel chill, davvero.', 'Basta, mollo tutto e apro un chiringuito.'];
+---
+<Base titolo="Campagna VERA: luoghi di attesa, Spoiler e ironia del quotidiano" descrizione="I manifesti di VERA nelle fermate e nella metro, la campagna Spoiler e le frasi di tutti i giorni accanto a ciò che si pensa davvero." attiva="campagna">
+  <!-- apertura -->
+  <section class="wrap testa-pagina" aria-labelledby="cp-h1">
+    <h1 id="cp-h1">La campagna di VERA</h1>
+    <p>Le piccole bugie di tutti i giorni, raccontate con leggerezza: nei luoghi dove si aspetta, con uno spoiler, e accanto a ciò che si pensa davvero.</p>
+  </section>
+
+  <!-- 1. lancio nei luoghi di attesa -->
+  <section class="sezione cp-lancio" aria-labelledby="cp-h-attesa">
+    <div class="wrap">
+      <div class="cp-testa-sezione">
+        <h2 id="cp-h-attesa">Nei luoghi di attesa</h2>
+        <p class="voce misura">Metro, fermate di bus e tram, billboard, centri commerciali, stazioni: «dove la gente attende e ha tempo di guardare». Ogni manifesto mette tra le virgolette di VERA una frase detta, e sotto un dato.</p>
+      </div>
+      <div class="cp-foto">
+        {foto.map((f, i) => (
+          <img class={`cp-foto-${i + 1}`} src={`/img/campagna/${f.file}-1600.webp`} srcset={`/img/campagna/${f.file}-900.webp 900w, /img/campagna/${f.file}-1600.webp 1600w`} sizes={i === 0 ? '(min-width: 861px) 66vw, 100vw' : '(min-width: 861px) 33vw, 100vw'} alt={f.alt} width={f.w} height={f.h} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+        ))}
+      </div>
+
+      <div class="cp-frasi-blocco">
+        <h3>Le frasi dei manifesti</h3>
+        <p class="voce misura cp-avviso">I numeri sotto le frasi sono una provocazione della campagna, non statistiche: non hanno una fonte.</p>
+        <ul class="cp-frasi">
+          {CAMPAGNA_LANCIO.map((m) => (
+            <li>
+              <p class="cp-frase">«{m.frase}»</p>
+              <p class="cp-dato">Sul manifesto: {m.dato}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Spoiler -->
+  <section class="sezione su-scuro cp-spoiler" aria-labelledby="cp-h-spoiler">
+    <div class="wrap">
+      <div class="cp-spoiler-testa">
+        <div>
+          <h2 id="cp-h-spoiler">Spoiler</h2>
+          <p class="cp-spoiler-intro misura">La prima campagna. Cinque frasi che abbiamo detto tutti, ognuna con il suo spoiler.</p>
+        </div>
+        <div class="cp-frecce">
+          <button type="button" class="cp-freccia" data-cp-scorri="-1" aria-controls="cp-fila-spoiler" aria-label="Manifesto precedente"><Icona nome="freccia-sx" /></button>
+          <button type="button" class="cp-freccia" data-cp-scorri="1" aria-controls="cp-fila-spoiler" aria-label="Manifesto successivo"><Icona nome="freccia-dx" /></button>
+        </div>
+      </div>
+    </div>
+    <ul class="fila cp-fila-spoiler" id="cp-fila-spoiler" tabindex="0" aria-label="Manifesti della campagna Spoiler, scorrono in orizzontale">
+      {SPOILER.map((s) => {
+        const d = descrizioniPoster[s.poster];
+        return (
+          <li>
+            <img src={`/img/manifesti/${s.poster}.webp`} alt={`${d.scena}. Frase: «${s.frase}». Spoiler: ${s.spoiler}`} width={d.w} height={d.h} loading="lazy" decoding="async" />
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+
+  <!-- 3. ironia del quotidiano: momento costruito -->
+  <section class="sezione" aria-labelledby="cp-h-ironia">
+    <div class="wrap">
+      <div class="cp-testa-sezione">
+        <h2 id="cp-h-ironia">Ciò che si dice e ciò che si pensa</h2>
+        <p class="voce misura">La seconda campagna spezza una frase detta e ci mette in mezzo il pensiero vero.</p>
+      </div>
+      <ul class="cp-ironia">
+        {ironia.map((x) => (
+          <li style={`--c: ${x.c}`}>
+            <p class="cp-ironia-frase">
+              <span class="cp-detto">«{x.prima}…</span>
+              <span class="cp-pensato">{x.pensiero}</span>
+              <span class="cp-detto">…{x.dopo}»</span>
+            </p>
+          </li>
+        ))}
+      </ul>
+
+      <div class="cp-chiringuito fascia" style="--c: var(--giallo)">
+        <ul class="cp-iperboli">
+          {iperboli.map((f) => <li>«{f}»</li>)}
+        </ul>
+        <p class="cp-conferma">Vera conferma: il chiringuito può aspettare.</p>
+        <p class="cp-riga">Vera confronta le parole che usi con quello che senti.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- chiusura -->
+  <section class="sezione cp-chiusura-sezione" aria-labelledby="cp-h-colore">
+    <div class="wrap cp-chiusura">
+      <h2 id="cp-h-colore">Il tuo colore</h2>
+      <p class="voce">E tu, ancora non ce l’hai? Scegli il tuo colore. Entra nel club.</p>
+      <a class="pulsante" href="/negozio">Vai al negozio<span class="freccia"><Icona nome="freccia" /></span></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cp-testa-sezione { display: grid; gap: 16px; margin-bottom: 40px; }
+
+  /* foto del lancio: una grande e tre piccole */
+  .cp-foto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .cp-foto img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--r); }
+  .cp-foto-1 { grid-column: span 2; grid-row: span 2; }
+  .cp-foto-4 { grid-column: span 3; aspect-ratio: 16 / 7; }
+
+  .cp-frasi-blocco { margin-top: clamp(48px, 6vw, 80px); display: grid; gap: 12px; }
+  .cp-avviso { margin-bottom: 16px; }
+  .cp-frasi { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+  .cp-frasi li { padding: 24px 0; border-top: 1.5px solid var(--nero); display: grid; gap: 10px; align-content: start; }
+  .cp-frase { font-family: var(--f-titoli); font-size: clamp(1.5rem, 2.8vw, 2.25rem); letter-spacing: -0.03em; line-height: 1.05; margin: 0; }
+  .cp-dato { color: var(--voce); font-size: 0.9375rem; max-width: 52ch; margin: 0; }
+
+  /* Spoiler: la fila scorre in modo nativo; le frecce aiutano chi usa il mouse */
+  .cp-spoiler-testa { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 32px; }
+  .cp-spoiler-intro { margin-top: 16px; color: #d9d9d9; }
+  .cp-frecce { display: flex; gap: 12px; }
+  .cp-freccia {
+    width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+    border: 1.5px solid var(--bianco); background: transparent; color: var(--bianco);
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+  .cp-freccia :global(svg) { width: 20px; height: 20px; }
+  @media (hover: hover) and (pointer: fine) { .cp-freccia:hover { background: var(--bianco); color: var(--nero); } }
+  .cp-freccia:active { background: #d9d9d9; color: var(--nero); }
+  .cp-freccia:disabled { opacity: 0.35; cursor: default; }
+  .cp-fila-spoiler {
+    list-style: none; margin: 0;
+    grid-auto-columns: max-content;
+    padding-inline: max(var(--margine), calc((100% - var(--larghezza)) / 2));
+    scroll-padding-inline: max(var(--margine), calc((100% - var(--larghezza)) / 2));
+    scrollbar-color: rgba(255, 255, 255, 0.4) transparent;
+  }
+  .cp-fila-spoiler:focus-visible { outline-color: var(--bianco); outline-offset: -4px; }
+  .cp-fila-spoiler img { height: clamp(360px, 62svh, 600px); width: auto; max-width: none; border-radius: var(--r); background: var(--bianco); }
+
+  /* ironia del quotidiano */
+  .cp-ironia { list-style: none; display: grid; gap: 16px; }
+  .cp-ironia li { background: var(--c); color: var(--nero); border-radius: var(--r); padding: clamp(28px, 5vw, 64px); }
+  .cp-ironia-frase { display: grid; gap: 16px; margin: 0; max-width: 34ch; }
+  .cp-detto { font-family: var(--f-titoli); font-size: clamp(1.75rem, 4vw, 3.25rem); letter-spacing: -0.03em; line-height: 1.02; }
+  .cp-pensato { font-weight: 300; font-size: clamp(1.0625rem, 1.6vw, 1.375rem); line-height: 1.4; max-width: 52ch; }
+
+  .cp-chiringuito { border-radius: var(--r); padding: clamp(28px, 5vw, 64px); margin-top: 16px; display: grid; gap: 20px; }
+  .cp-iperboli { list-style: none; display: grid; gap: 6px; font-family: var(--f-titoli); font-size: clamp(1.25rem, 2.4vw, 2rem); letter-spacing: -0.02em; line-height: 1.1; }
+  .cp-conferma { font-family: var(--f-titoli); font-size: clamp(2rem, 5vw, 4rem); letter-spacing: -0.035em; line-height: 1; margin: 0; max-width: 18ch; }
+  .cp-riga { margin: 0; font-weight: 500; }
+
+  .cp-chiusura-sezione { padding-top: 0; }
+  .cp-chiusura { display: grid; gap: 16px; justify-items: start; }
+
+  @media (max-width: 860px) {
+    .cp-foto { grid-template-columns: minmax(0, 1fr); }
+    .cp-foto-1, .cp-foto-4 { grid-column: auto; grid-row: auto; }
+    .cp-foto-4 { aspect-ratio: auto; }
+    .cp-frasi { grid-template-columns: minmax(0, 1fr); }
+    .cp-fila-spoiler img { height: clamp(320px, 56svh, 480px); }
+  }
+</style>
+
+<script>
+  /* frecce della fila Spoiler: scorrono di circa una schermata; lo scorrimento resta nativo */
+  const fila = document.getElementById('cp-fila-spoiler');
+  const frecce = document.querySelectorAll<HTMLButtonElement>('[data-cp-scorri]');
+  if (fila) {
+    const ridotto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    frecce.forEach((b) => b.addEventListener('click', () => {
+      const verso = Number(b.dataset.cpScorri);
+      fila.scrollBy({ left: verso * fila.clientWidth * 0.8, behavior: ridotto() ? 'auto' : 'smooth' });
+    }));
+    const stato = () => {
+      const fine = fila.scrollWidth - fila.clientWidth - 2;
+      frecce.forEach((b) => { b.disabled = Number(b.dataset.cpScorri) < 0 ? fila.scrollLeft <= 2 : fila.scrollLeft >= fine; });
+    };
+    fila.addEventListener('scroll', stato, { passive: true });
+    addEventListener('resize', stato);
+    stato();
+  }
+</script>
