@@ -308,6 +308,30 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 .domanda > summary:focus-visible { outline-offset: 4px; }
 .domanda-risposta { padding: 0 48px 24px 0; color: var(--voce); max-width: 65ch; }
 .domanda-risposta strong { color: var(--nero); }
+/* apertura morbida: l'altezza passa da 0 ad auto (::details-content e interpolate-size, Chrome 131+);
+   altrove la risposta compare di colpo come prima. È guidata dal clic, quindi resta anche col movimento ridotto */
+:root { interpolate-size: allow-keywords; }
+.domanda::details-content {
+  block-size: 0; overflow: clip;
+  transition: block-size 320ms var(--curva), content-visibility 320ms allow-discrete;
+}
+.domanda[open]::details-content { block-size: auto; }
+
+/* ---------- passaggio tra le pagine (View Transitions tra documenti, senza JavaScript; Chrome ed Edge 126+) ----------
+   La testata resta ferma; il resto della pagina vecchia svanisce in fretta e la nuova sale di poco e si mette a fuoco.
+   Col movimento ridotto resta una dissolvenza semplice. Altrove la pagina cambia come sempre. */
+@view-transition { navigation: auto; }
+.testata { view-transition-name: testata; }
+::view-transition-group(testata) { animation: none; }
+::view-transition-old(root) { animation: vt-esce 160ms ease-in both; }
+::view-transition-new(root) { animation: vt-entra 360ms var(--curva) 60ms both; }
+@keyframes vt-esce { to { opacity: 0; } }
+@keyframes vt-entra { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root) { animation: vt-esce 180ms ease both; }
+  ::view-transition-new(root) { animation: vt-dissolve 220ms ease both; }
+  @keyframes vt-dissolve { from { opacity: 0; } }
+}
 
 /* ---------- vetro (prova, Rifinitura): «ciò che sta sopra il colore è traslucido» (DESIGN.md, regola del vetro) ----------
    Solo dove dietro scorre qualcosa: testata ferma in alto, barra del configuratore. Fermo, non si muove da solo.

@@ -69,7 +69,33 @@ const { titolo, descrizione, attiva, noindex = false } = Astro.props;
           const b = document.querySelector<HTMLElement>('[data-apri-menu]'); if (b && b.offsetParent !== null) b.focus();
         });
       });
-      window.addEventListener('vera:apri-carrello', () => { disegna(); cassetto?.showModal(); });
+      window.addEventListener('vera:apri-carrello', () => {
+        disegna(); cassetto?.showModal();
+        // VERA vibra: il prodotto appena aggiunto, nel cassetto, dà un breve «bzz» quando il cassetto ha finito di entrare
+        if (aggiunta !== null) {
+          const i = aggiunta; aggiunta = null;
+          setTimeout(() => vibra(document.querySelectorAll('[data-righe-carrello] .riga-carrello img')[i]), ridotto.matches ? 0 : 420);
+        }
+      });
+
+      // ---- vibrazione: il ritorno di un'aggiunta al carrello, come il dispositivo che vibra ----
+      // Breve scossa orizzontale (mai scale). Col movimento ridotto niente scossa: il contatore lampeggia di fucsia, la miniatura resta ferma.
+      const ridotto = matchMedia('(prefers-reduced-motion: reduce)');
+      function vibra(el: Element | undefined, lampo = false) {
+        if (!el || !(el as HTMLElement).animate) return;
+        if (ridotto.matches) {
+          if (lampo) el.animate([{ backgroundColor: '#f82dbb', color: '#000000' }, {}], { duration: 700, easing: 'ease-out' });
+          return;
+        }
+        el.animate([
+          { transform: 'translateX(0)' }, { transform: 'translateX(-2px) rotate(-1.5deg)' }, { transform: 'translateX(2px) rotate(1.5deg)' },
+          { transform: 'translateX(-2px) rotate(-1deg)' }, { transform: 'translateX(2px) rotate(1deg)' }, { transform: 'translateX(-1px)' }, { transform: 'translateX(0)' },
+        ], { duration: 380, easing: 'linear' });
+      }
+      let pezziPrima: number | null = null;
+      let righePrima: string[] = [];
+      let righePrimaQta: number[] = [];
+      let aggiunta: number | null = null; // indice della riga appena aggiunta o aumentata
 
       // ---- carrello: contatore e righe del cassetto ----
       const nomeRiga = (r: ReturnType<typeof leggi>[number]) => {
@@ -85,6 +111,14 @@ const { titolo, descrizione, attiva, noindex = false } = Astro.props;
         const righe = leggi();
         const n = numeroPezzi(righe);
         document.querySelectorAll('[data-contatore]').forEach((el) => (el.textContent = String(n)));
+        // se i pezzi sono aumentati (non al primo disegno della pagina): il contatore dà un colpo e si ricorda quale riga è cambiata
+        const chiavi = righe.map((r) => `${r.tipo}|${r.tipo === 'dispositivo' ? r.colore : ''}|${r.charm ?? ''}`);
+        if (pezziPrima !== null && n > pezziPrima) {
+          const i = righe.findIndex((r, k) => { const p = righePrima.indexOf(chiavi[k]); return p === -1 || r.qta > Number(righePrimaQta[p]); });
+          aggiunta = i === -1 ? righe.length - 1 : i;
+          document.querySelectorAll('[data-contatore]').forEach((el) => vibra(el, true));
+        }
+        pezziPrima = n; righePrima = chiavi; righePrimaQta = righe.map((r) => r.qta);
         document.querySelectorAll('[data-etichetta-carrello]').forEach((el) => el.setAttribute('aria-label', n ? `Carrello, ${n} ${n === 1 ? 'prodotto' : 'prodotti'}` : 'Carrello, vuoto'));
         const box = document.querySelector('[data-righe-carrello]'); const piede = document.querySelector<HTMLElement>('[data-piede-carrello]');
         if (!box || !piede) return;
