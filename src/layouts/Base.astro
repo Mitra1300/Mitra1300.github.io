@@ -30,7 +30,6 @@ const { titolo, descrizione, attiva, noindex = false } = Astro.props;
     <meta property="og:title" content={titolo} />
     <meta property="og:description" content={descrizione} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/CashMarket-BoldRounded.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&display=swap" rel="stylesheet" />
@@ -63,7 +62,12 @@ const { titolo, descrizione, attiva, noindex = false } = Astro.props;
       });
       document.querySelectorAll('dialog').forEach((d) => {
         d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); // clic sullo sfondo
-        d.addEventListener('close', () => { if (d.id === 'menu-mobile') document.querySelectorAll('[data-apri-menu]').forEach((b) => b.setAttribute('aria-expanded', 'false')); });
+        d.addEventListener('close', () => {
+          if (d.id !== 'menu-mobile') return;
+          document.querySelectorAll<HTMLElement>('[data-apri-menu]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+          // il focus torna al pulsante che ha aperto il menu (se è visibile)
+          const b = document.querySelector<HTMLElement>('[data-apri-menu]'); if (b && b.offsetParent !== null) b.focus();
+        });
       });
       window.addEventListener('vera:apri-carrello', () => { disegna(); cassetto?.showModal(); });
 
@@ -81,7 +85,7 @@ const { titolo, descrizione, attiva, noindex = false } = Astro.props;
         const righe = leggi();
         const n = numeroPezzi(righe);
         document.querySelectorAll('[data-contatore]').forEach((el) => (el.textContent = String(n)));
-        document.querySelectorAll('[data-contatore-sr]').forEach((el) => (el.textContent = n ? `${n} ${n === 1 ? 'prodotto' : 'prodotti'} nel carrello` : 'Carrello vuoto'));
+        document.querySelectorAll('[data-etichetta-carrello]').forEach((el) => el.setAttribute('aria-label', n ? `Carrello, ${n} ${n === 1 ? 'prodotto' : 'prodotti'}` : 'Carrello, vuoto'));
         const box = document.querySelector('[data-righe-carrello]'); const piede = document.querySelector<HTMLElement>('[data-piede-carrello]');
         if (!box || !piede) return;
         if (!righe.length) {

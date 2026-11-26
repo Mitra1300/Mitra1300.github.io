@@ -13,9 +13,11 @@ const charmScelti = ['charm-1', 'charm-2', 'charm-3'].map((id) => CHARM.find((c)
 <Base titolo="VERA: il dispositivo che manda il corpo insieme alla voce" descrizione="Tieni VERA in mano mentre registri un vocale: legge battito, sudore, pressione e tremori e li invia con la tua voce. Quattro colori traslucidi.">
   <!-- 1. Hero: parola gigante (decorativa) + VERA in 3D + riga con titolo e azione -->
   <section class="hero" id="hero" aria-labelledby="h1">
+    <!-- Fase 1: il pay-off sta sopra e sotto il modello, mai dietro (area riservata). La composizione del video arriva nella Fase 3. -->
     <div class="wrap hero-palco">
-      <p class="hero-parole" aria-hidden="true"><span>non per dire,</span><span>ma per davvero</span></p>
+      <p class="hero-parole" aria-hidden="true">non per dire,</p>
       <div class="hero-modello"><Vera3D colore="azzurro" zona="hero" /></div>
+      <p class="hero-parole" aria-hidden="true">ma per davvero</p>
     </div>
     <div class="wrap hero-piede">
       <p class="hero-micro">Quattro sensori sotto le dita.<br /><strong>Una voce sola.</strong></p>
@@ -69,9 +71,9 @@ const charmScelti = ['charm-1', 'charm-2', 'charm-3'].map((id) => CHARM.find((c)
 
 <style>
   .hero { min-height: calc(100svh - var(--testata)); display: grid; grid-template-rows: minmax(0, 1fr) auto; padding-bottom: 32px; }
-  .hero-palco { position: relative; display: grid; place-items: center; min-height: 420px; }
-  .hero-parole { position: absolute; inset: 0; margin: 0; display: grid; align-content: center; justify-items: center; font-family: var(--f-titoli); font-weight: 700; font-size: clamp(2.5rem, 9vw, 8rem); line-height: 0.92; letter-spacing: -0.03em; text-align: center; pointer-events: none; }
-  .hero-modello { position: relative; width: min(100%, 520px); height: min(62svh, 620px); }
+  .hero-palco { display: grid; justify-items: center; align-content: center; gap: 8px; }
+  .hero-parole { margin: 0; font-family: var(--f-titoli); font-weight: 700; font-size: clamp(2rem, 6vw, 5.5rem); line-height: 0.95; letter-spacing: -0.03em; text-align: center; }
+  .hero-modello { position: relative; width: min(100%, 440px); height: min(46svh, 480px); }
   .hero-piede { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: end; }
   .hero-micro { color: var(--voce); }
   .hero-micro strong { color: var(--nero); }

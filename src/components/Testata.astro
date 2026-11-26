@@ -28,11 +28,11 @@ const VOCI_MENU = [...VOCI, { href: '/configura', etichetta: 'Configura la tua V
     </nav>
     <a class="testata-logo" href="/" aria-label="VERA, pagina iniziale"><Logo /></a>
     <div class="testata-azioni">
-      <a class="pulsante-icona" href="/carrello" data-apri-carrello>
+      <!-- il nome accessibile («Carrello, vuoto» / «Carrello, 2 prodotti») lo aggiorna lo script del layout -->
+      <a class="pulsante-icona" href="/carrello" data-apri-carrello data-etichetta-carrello aria-label="Carrello, vuoto">
         <Icona nome="borsa" />
-        <span class="testata-etichetta">Carrello</span>
+        <span class="testata-etichetta" aria-hidden="true">Carrello</span>
         <span class="contatore" data-contatore aria-hidden="true">0</span>
-        <span class="sr" data-contatore-sr>Carrello vuoto</span>
       </a>
     </div>
   </div>
