@@ -195,7 +195,7 @@ Bianco e nero come struttura, quattro colori saturi del dispositivo come materia
 
 ### La home, dall'alto in basso
 1. **Hero** (altezza `100svh` meno l'altezza vera della testata, `--testata-reale`). Una griglia a tre colonne `1fr | 34% | 1fr`: le parole del pay-off stanno nelle colonne laterali, allineate verso il centro («non per | dire,» / «ma per | davvero»), e la colonna centrale del 34% è riservata a VERA 3D (altezza `min(56svh, 560px)`). Sotto, una riga a `5fr | 7fr`: a sinistra il micro-titolo in grigio voce (riga ufficiale della campagna), a destra h1 piccolo, prezzo e pillola «Scegli il tuo colore». **Al telefono** (sotto 760 px) le righe restano intere e si impilano: «non per dire,» sopra il modello, il modello (altezza `min(44svh, 380px)`), «ma per davvero» sotto.
-2. **Fascia colore**. Sfondo `--c` a tutta larghezza, schede colore centrate in alto, tre cornici ad arco affiancate (ognuna un terzo, spazio 20 px) con le tre viste del render, e un piede con nome e prezzo a sinistra e la pillola «Vedi VERA [colore]» a destra. Sotto 860 px gli archi diventano una fila che scorre (74% ciascuno) con le frecce.
+2. **Fascia colore**. Sfondo `--c` a tutta larghezza, schede colore centrate in alto, tre teche a capsula affiancate (raggio 999 px, curve sopra e sotto come il guscio, nessun riempimento: filo di luce sul bordo alto, bordo bianco al 50% e un riflesso che svanisce entro metà altezza; il render è centrato all’84% d’altezza) (ognuna un terzo, spazio 20 px) con le tre viste del render, e un piede con nome e prezzo a sinistra e la pillola «Vedi VERA [colore]» a destra. Sotto 860 px gli archi diventano una fila che scorre (74% ciascuno) con le frecce.
 3. **Collage**. Testo a sinistra (6 colonne: «what if» che si scurisce, paragrafo dell'interazione, pulsante secondario), foto della campagna a destra (6 colonne, raggio 16 px). Lo chiude il logo a tutta larghezza in fucsia, con due charm traslucidi appesi dall'alto nelle zone libere tra le lettere, mai sopra un testo.
 4. **Collezione dei charm**. Testata a `7fr | 5fr` (h2 e frase con il prezzo), poi tre charm scontornati direttamente sul bianco, grandi (proporzione 5:6), ognuno con la sua frase in CashMarket, e la pillola «Configura la tua VERA». Al telefono una colonna.
 
@@ -260,10 +260,11 @@ Il titolo visivo della fascia sono le schede stesse.
 ### Vetro (Rifinitura)
 Il «liquid glass» di VERA: la regola del vetro applicata alle superfici sotto cui scorre la pagina.
 - **Dove:** testata, barra del totale del configuratore, cassetto del carrello, menu del telefono, frecce della fila sopra la fascia colorata. Mai sui riquadri appoggiati sul bianco (riepiloghi, checkout), dove il vetro non si vede e conta la leggibilità.
-- **Materia** (classe `.vetro`): velo bianco al 70% con un riflesso di luce nella metà alta (bianco al 42% che sfuma al 55%), sfocatura di 14 px e saturazione 1,9 di ciò che sta dietro, filo di luce sul bordo alto, filo più tenue sul basso, bordo bianco al 45%. Nessuna ombra.
+- **Materia** (classe `.vetro`): velo bianco al 60% con un riflesso di luce su tutta l’altezza (bianco dal 34% in alto al 6% in basso, mai tagliato a metà), sfocatura di 18 px e saturazione 2,1 di ciò che sta dietro, filo di luce sul bordo alto, filo più tenue sul basso, bordo bianco al 45%. Nessuna ombra.
 - **Rifrazione** (classe `.vetro--liquido`, solo testata e barra): filtro SVG `#vetro-liquido` in `Testata.astro`, due mappe di spostamento che piegano ciò che passa sotto i bordi verso l'interno, come una lente. Solo su Chromium; altrove resta il vetro con il riflesso. Mai sui pannelli alti, dove la lente deformerebbe metà del contenuto.
-- **Testo secondario sul vetro** (`--vetro-testo`, #444: grigio voce mescolato al nero): regge 4,5:1 anche quando sotto passa una sezione nera.
-- **Trasparenza ridotta** (`prefers-reduced-transparency`, su Windows «Effetti di trasparenza» spenti): il vetro si attenua (velo al 78%, saturazione 1,7), non si spegne.
+- **Testo secondario sul vetro** (`--vetro-testo`, #2F2F2F: grigio voce al 55% col nero): regge 4,5:1 anche quando sotto passa una sezione nera.
+- **Mai un `view-transition-name` sull’elemento col vetro**: ne rompe lo sfondo sfocato (il vetro della testata restava su una fascia sola). Il passaggio tra pagine usa la barra interna e `<main>`.
+- **Trasparenza ridotta** (`prefers-reduced-transparency`, su Windows «Effetti di trasparenza» spenti): il vetro si attenua (velo al 70%, saturazione 1,9), non si spegne.
 
 ### Acquisto e servizio (Fase 5c)
 Precisione prima dell'effetto: la stessa testa con parola gigante, ma bassa, e componenti condivisi.

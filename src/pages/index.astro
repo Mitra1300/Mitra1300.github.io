@@ -185,8 +185,14 @@ const charmVeri = CHARM.slice(0, 3); // i tre fotografati nella presentazione
   .archi { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 2 * 20px) / 3); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px; }
   .archi::-webkit-scrollbar { display: none; }
   .archi:focus-visible { outline: 3px solid var(--nero); outline-offset: 4px; border-radius: 24px; }
-  .arco { scroll-snap-align: start; aspect-ratio: 4 / 5; border-radius: 999px 999px 28px 28px; background: rgba(255, 255, 255, 0.32); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55); display: grid; place-items: center; overflow: hidden; }
-  .arco img { width: 100%; height: 96%; object-fit: contain; align-self: end; transition: opacity 240ms ease, filter 240ms ease; }
+  /* teca a capsula (Rifinitura): curva sopra e sotto come il guscio di VERA, senza riempimento bianco che slavava il colore.
+     Solo un filo di luce sul bordo alto, un bordo bianco traslucido e un riflesso che svanisce entro metà altezza: vetro, non velo */
+  .arco {
+    scroll-snap-align: start; aspect-ratio: 4 / 5; border-radius: 999px; display: grid; place-items: center; overflow: hidden;
+    background: linear-gradient(to bottom, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0) 45%);
+    box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.85), inset 0 0 0 1px rgb(255 255 255 / 0.5);
+  }
+  .arco img { width: 100%; height: 84%; object-fit: contain; align-self: center; transition: opacity 240ms ease, filter 240ms ease; }
   .arco img.cambia { opacity: 0; filter: blur(2px); }
   /* il cambio colore nasce da un clic: col movimento ridotto resta la dissolvenza, senza sfocatura */
   @media (prefers-reduced-motion: reduce) { .arco img.cambia { filter: none; } }

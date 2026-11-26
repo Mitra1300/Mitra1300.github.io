@@ -318,32 +318,35 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 .domanda[open]::details-content { block-size: auto; }
 
 /* ---------- passaggio tra le pagine (View Transitions tra documenti, senza JavaScript; Chrome ed Edge 126+) ----------
-   La testata resta ferma; il resto della pagina vecchia svanisce in fretta e la nuova sale di poco e si mette a fuoco.
-   Col movimento ridotto resta una dissolvenza semplice. Altrove la pagina cambia come sempre. */
+   La barra della testata resta ferma; il contenuto vecchio svanisce in fretta e il nuovo sale di poco e si mette a fuoco.
+   Col movimento ridotto resta una dissolvenza semplice. Altrove la pagina cambia come sempre.
+   Il nome va sulla barra interna e su <main>, MAI sulla .testata: un view-transition-name sull’elemento col vetro
+   ne rompe lo sfondo (backdrop-filter), e il vetro restava solo su una fascia. */
 @view-transition { navigation: auto; }
-.testata { view-transition-name: testata; }
-::view-transition-group(testata) { animation: none; }
-::view-transition-old(root) { animation: vt-esce 160ms ease-in both; }
-::view-transition-new(root) { animation: vt-entra 360ms var(--curva) 60ms both; }
+.testata-barra { view-transition-name: testata-barra; }
+#contenuto { view-transition-name: pagina; }
+::view-transition-group(testata-barra), ::view-transition-group(pagina) { animation: none; }
+::view-transition-old(pagina) { animation: vt-esce 160ms ease-in both; }
+::view-transition-new(pagina) { animation: vt-entra 360ms var(--curva) 60ms both; }
 @keyframes vt-esce { to { opacity: 0; } }
 @keyframes vt-entra { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } }
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root) { animation: vt-esce 180ms ease both; }
-  ::view-transition-new(root) { animation: vt-dissolve 220ms ease both; }
+  ::view-transition-old(pagina) { animation: vt-esce 180ms ease both; }
+  ::view-transition-new(pagina) { animation: vt-dissolve 220ms ease both; }
   @keyframes vt-dissolve { from { opacity: 0; } }
 }
 
 /* ---------- vetro (prova, Rifinitura): «ciò che sta sopra il colore è traslucido» (DESIGN.md, regola del vetro) ----------
    Solo dove dietro scorre qualcosa: testata ferma in alto, barra del configuratore. Fermo, non si muove da solo.
-   Velo bianco al 70% con un riflesso di luce nella metà alta (gradiente bianco che sfuma), filo di luce sul bordo alto,
+   Velo bianco al 60% con un riflesso di luce su tutta l’altezza (più forte in alto, mai tagliato a metà), filo di luce sul bordo alto,
    filo più tenue sul bordo basso e bordo bianco traslucido; nessuna ombra (il sistema è piatto).
-   Contrasto: sopra una sezione nera sfocata il velo diventa grigio (circa #B3B3B3); il testo grigio voce scenderebbe a 3,8:1,
-   per questo il testo secondario sul vetro usa --vetro-testo (#444, voce mescolato al nero), che regge 4,6:1. */
+   Contrasto: sopra una sezione nera sfocata il velo diventa grigio (circa #999); il testo grigio voce scenderebbe sotto 3:1,
+   per questo il testo secondario sul vetro usa --vetro-testo (#2F2F2F, voce al 55% col nero), che regge 4,6:1. */
 :root {
-  --vetro-velo: rgb(255 255 255 / 0.7);
-  --vetro-luce: linear-gradient(to bottom, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0) 55%);
-  --vetro-sfoca: blur(14px) saturate(1.9);
-  --vetro-testo: color-mix(in srgb, var(--voce) 80%, var(--nero));
+  --vetro-velo: rgb(255 255 255 / 0.6);
+  --vetro-luce: linear-gradient(to bottom, rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.06));
+  --vetro-sfoca: blur(18px) saturate(2.1);
+  --vetro-testo: color-mix(in srgb, var(--voce) 55%, var(--nero));
 }
 .vetro {
   background: var(--vetro-luce), var(--vetro-velo);
@@ -355,7 +358,7 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 /* chi chiede meno trasparenza al sistema (su Windows: «Effetti di trasparenza» spenti) ha un vetro un po' più coprente:
    come per il movimento ridotto, non si spegne tutto (lezione globale), si attenua; la rifrazione resta */
 @media (prefers-reduced-transparency: reduce) {
-  :root { --vetro-velo: rgb(255 255 255 / 0.78); --vetro-sfoca: blur(16px) saturate(1.7); }
+  :root { --vetro-velo: rgb(255 255 255 / 0.7); --vetro-sfoca: blur(18px) saturate(1.9); }
 }
 
 /* ---------- movimento ridotto: spegne solo ciò che si muove da solo ---------- */
