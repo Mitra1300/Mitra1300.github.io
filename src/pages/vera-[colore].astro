@@ -126,10 +126,14 @@ const exp = SPEDIZIONE.express;
   <section class="sezione viste" aria-labelledby="h-viste">
     <div class="wrap">
       <div class="viste-testa">
-        <h2 id="h-viste">Quattro viste</h2>
+        <h2 id="h-viste">Le viste</h2>
         <a class="pulsante pulsante--secondario" href={`/configura?colore=${id}`}>Configura con un charm</a>
       </div>
       <ul class="fila" tabindex="0" aria-label={`Viste di VERA ${c.nome}`}>
+        <!-- in studio: fondo generato con AI e corretto al colore del brand, dispositivo = render vero (VERA_libreria/02_prodotto/fondi-generati/PROVENIENZA.md) -->
+        <li class="vista vista--studio">
+          <img src={`/img/scheda/${id}-pedana.webp`} alt={`VERA ${c.nome} su una pedana, su fondo ${c.nome.toLowerCase()}`} width="928" height="1152" loading="lazy" decoding="async" />
+        </li>
         {VISTE.map((v) => (
           <li class="vista" style={`--c:${c.hex}`}>
             <img src={`/img/render/${id}-${v.id}.webp`} alt={`VERA ${c.nome} vista ${v.nome}`} width="1200" height="1500" loading="lazy" decoding="async" />
@@ -207,6 +211,9 @@ const exp = SPEDIZIONE.express;
   .fila { list-style: none; }
   .vista { border-radius: var(--r); background: color-mix(in srgb, var(--c) 14%, var(--bianco)); padding: 24px; }
   .vista img { width: 100%; aspect-ratio: 4 / 5; object-fit: contain; }
+  /* la foto in studio riempie la sua cornice: il fondo colore è già nell'immagine */
+  .vista--studio { padding: 0; overflow: hidden; }
+  .vista--studio img { height: 100%; object-fit: cover; }
 
   @media (max-width: 1023px) {
     .scheda-palco, .scheda-info { grid-column: auto; }
