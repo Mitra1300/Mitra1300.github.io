@@ -101,11 +101,11 @@ const idCharm = CHARM.map((c) => c.id);
   .config-griglia { align-items: start; }
   .config-palco { grid-column: span 7; }
   .config-pannello { grid-column: span 5; min-width: 0; display: grid; gap: 28px; align-content: start; }
-  @media (min-width: 1024px) { .config-palco { position: sticky; top: calc(var(--testata) + 16px); } }
+  @media (min-width: 1024px) { .config-palco { position: sticky; top: calc(var(--testata-reale, var(--testata)) + 16px); } }
 
   /* arco traslucido sopra il colore, come le cornici della home; lascia spazio alla barra in basso */
   .config-arco {
-    height: min(calc(100svh - var(--testata) - 150px), 760px, 125vw); width: auto; max-width: 100%;
+    height: min(calc(100svh - var(--testata-reale, var(--testata)) - 150px), 760px, 125vw); width: auto; max-width: 100%;
     margin-inline: auto; padding: clamp(16px, 4vw, 48px);
     background: rgba(255, 255, 255, 0.32); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55);
   }

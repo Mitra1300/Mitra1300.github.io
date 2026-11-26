@@ -1,84 +1,101 @@
 ---
 /**
- * Contatti: modulo con validazione accessibile. Non invia a nessun server:
+ * Contatti (Fase 5c, pagina «da usare»): modulo con validazione accessibile. Non invia a nessun server:
  * alla conferma apre un mailto verso ciao@vera.example con oggetto e testo già compilati.
+ * Ritmo: testa bassa su lime → modulo in due blocchi (chi scrive, cosa scrive) con la nota vicino al pulsante,
+ * accanto gli altri riferimenti in un elenco a filetti, fermo a lato su schermi larghi.
+ * Lo script in fondo dipende da: id «modulo-contatti», data-email, data-campo, name dei campi, data-invia,
+ * data-etichetta, data-esito. Non cambiarli.
  */
 import Base from '../layouts/Base.astro';
+import TestaPagina from '../components/TestaPagina.astro';
 import Icona from '../components/Icona.astro';
 const EMAIL = 'ciao@vera.example';
 const ARGOMENTI = ['Il progetto', 'Un ordine di prova', 'La campagna', 'Altro'];
 ---
-<Base titolo="Contatti: scrivi al gruppo di VERA" descrizione="Domande sul progetto VERA, su un ordine di prova o sulla campagna: compila il modulo e prepara l’email in un clic.">
-  <header class="wrap testa-pagina">
-    <h1>Contatti</h1>
+<Base titolo="Contatti: scrivi al gruppo di VERA" descrizione="Domande sul progetto VERA, su un ordine di prova o sulla campagna: compila il modulo e prepara l’email in un clic." attiva="contatti">
+  <TestaPagina parola="contatti" titolo="Scrivi al gruppo di VERA" colore="var(--lime)" bassa>
     <p>Domande sul progetto, su un ordine di prova o sulla campagna: scrivici qui.</p>
-  </header>
+  </TestaPagina>
 
   <div class="wrap contatti">
     <form class="contatti-modulo" id="modulo-contatti" novalidate aria-labelledby="h-modulo" data-email={EMAIL}>
       <h2 id="h-modulo" class="sr">Modulo di contatto</h2>
 
-      <div class="campo" data-campo="nome">
-        <label for="c-nome">Nome</label>
-        <input id="c-nome" name="nome" type="text" autocomplete="name" required aria-describedby="c-nome-errore" />
-        <p class="errore" id="c-nome-errore">Scrivi il tuo nome.</p>
+      <fieldset class="blocco-modulo">
+        <legend>Chi scrive</legend>
+        <div class="coppia-campi">
+          <div class="campo" data-campo="nome">
+            <label for="c-nome">Nome</label>
+            <input id="c-nome" name="nome" type="text" autocomplete="name" required aria-describedby="c-nome-errore" />
+            <p class="errore" id="c-nome-errore">Scrivi il tuo nome.</p>
+          </div>
+
+          <div class="campo" data-campo="email">
+            <label for="c-email">Email</label>
+            <input id="c-email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required aria-describedby="c-email-aiuto c-email-errore" />
+            <p class="aiuto" id="c-email-aiuto">La usiamo solo per risponderti.</p>
+            <p class="errore" id="c-email-errore">Scrivi un’email completa, come nome@dominio.it.</p>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="blocco-modulo">
+        <legend>Il messaggio</legend>
+        <div class="campo" data-campo="argomento">
+          <label for="c-argomento">Argomento</label>
+          <select id="c-argomento" name="argomento" required aria-describedby="c-argomento-errore">
+            <option value="">Scegli un argomento</option>
+            {ARGOMENTI.map((a) => <option value={a}>{a}</option>)}
+          </select>
+          <p class="errore" id="c-argomento-errore">Scegli un argomento.</p>
+        </div>
+
+        <div class="campo" data-campo="messaggio">
+          <label for="c-messaggio">Messaggio</label>
+          <textarea id="c-messaggio" name="messaggio" required minlength="10" rows="6" aria-describedby="c-messaggio-aiuto c-messaggio-errore"></textarea>
+          <p class="aiuto" id="c-messaggio-aiuto">Almeno 10 caratteri.</p>
+          <p class="errore" id="c-messaggio-errore">Scrivi almeno 10 caratteri.</p>
+        </div>
+
+        <div class="campo" data-campo="consenso">
+          <label class="scelta" for="c-consenso">
+            <input id="c-consenso" name="consenso" type="checkbox" required aria-describedby="c-consenso-errore" />
+            <span>Ho letto l’<a class="link" href="/privacy">informativa privacy</a>.</span>
+          </label>
+          <p class="errore" id="c-consenso-errore">Per continuare serve la conferma.</p>
+        </div>
+      </fieldset>
+
+      <!-- l'azione: nota sempre visibile accanto al pulsante, poi l'esito -->
+      <div class="contatti-azione">
+        <p class="nota-simulata contatti-nota" id="c-nota">Il modulo non spedisce nulla da solo: quando lo confermi apre il tuo programma di posta con il messaggio già scritto per {EMAIL}. Lo invii tu.</p>
+
+        <div class="fila-pulsanti">
+          <button class="pulsante" type="submit" data-invia aria-describedby="c-nota">
+            <span data-etichetta>Prepara l’email</span><span class="freccia"><Icona nome="freccia" /></span>
+          </button>
+        </div>
+
+        <p class="contatti-esito" role="status" data-esito></p>
       </div>
-
-      <div class="campo" data-campo="email">
-        <label for="c-email">Email</label>
-        <input id="c-email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required aria-describedby="c-email-aiuto c-email-errore" />
-        <p class="aiuto" id="c-email-aiuto">La usiamo solo per risponderti.</p>
-        <p class="errore" id="c-email-errore">Scrivi un’email completa, come nome@dominio.it.</p>
-      </div>
-
-      <div class="campo" data-campo="argomento">
-        <label for="c-argomento">Argomento</label>
-        <select id="c-argomento" name="argomento" required aria-describedby="c-argomento-errore">
-          <option value="">Scegli un argomento</option>
-          {ARGOMENTI.map((a) => <option value={a}>{a}</option>)}
-        </select>
-        <p class="errore" id="c-argomento-errore">Scegli un argomento.</p>
-      </div>
-
-      <div class="campo" data-campo="messaggio">
-        <label for="c-messaggio">Messaggio</label>
-        <textarea id="c-messaggio" name="messaggio" required minlength="10" rows="6" aria-describedby="c-messaggio-aiuto c-messaggio-errore"></textarea>
-        <p class="aiuto" id="c-messaggio-aiuto">Almeno 10 caratteri.</p>
-        <p class="errore" id="c-messaggio-errore">Scrivi almeno 10 caratteri.</p>
-      </div>
-
-      <div class="campo" data-campo="consenso">
-        <label class="scelta" for="c-consenso">
-          <input id="c-consenso" name="consenso" type="checkbox" required aria-describedby="c-consenso-errore" />
-          <span>Ho letto l’<a class="link" href="/privacy">informativa privacy</a>.</span>
-        </label>
-        <p class="errore" id="c-consenso-errore">Per continuare serve la conferma.</p>
-      </div>
-
-      <p class="contatti-nota piccolo" id="c-nota">Il modulo non spedisce nulla da solo: quando lo confermi apre il tuo programma di posta con il messaggio già scritto per {EMAIL}. Lo invii tu.</p>
-
-      <div class="fila-pulsanti">
-        <button class="pulsante" type="submit" data-invia aria-describedby="c-nota">
-          <span data-etichetta>Prepara l’email</span><span class="freccia"><Icona nome="freccia" /></span>
-        </button>
-      </div>
-
-      <p class="contatti-esito" role="status" data-esito></p>
     </form>
 
     <aside class="contatti-info" aria-label="Altri riferimenti">
-      <div>
-        <h2>Email</h2>
-        <p><a class="link" href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
-      </div>
-      <div>
-        <h2>Luogo</h2>
-        <p>Politecnico di Milano, Bovisa.</p>
-      </div>
-      <div>
-        <h2>Prima di scrivere</h2>
-        <p>Spedizioni, resi e domande frequenti sono nella pagina <a class="link" href="/aiuto">Aiuto</a>.</p>
-      </div>
+      <dl>
+        <div>
+          <dt>Email</dt>
+          <dd><a class="link" href={`mailto:${EMAIL}`}>{EMAIL}</a></dd>
+        </div>
+        <div>
+          <dt>Luogo</dt>
+          <dd>Politecnico di Milano, Bovisa.</dd>
+        </div>
+        <div>
+          <dt>Prima di scrivere</dt>
+          <dd>Spedizioni, resi e domande frequenti sono nella pagina <a class="link" href="/aiuto">Aiuto</a>.</dd>
+        </div>
+      </dl>
     </aside>
   </div>
 </Base>
@@ -86,24 +103,33 @@ const ARGOMENTI = ['Il progetto', 'Un ordine di prova', 'La campagna', 'Altro'];
 <style>
   .contatti {
     display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px;
-    padding-bottom: clamp(32px, 5vw, 64px);
+    padding-block: clamp(32px, 5vw, 64px) clamp(56px, 8vw, 112px);
   }
   @media (min-width: 860px) {
-    .contatti { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 24px clamp(24px, 6vw, 96px); }
+    .contatti { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 24px clamp(32px, 6vw, 96px); align-items: start; }
+    /* gli altri riferimenti restano a portata mentre si compila */
+    .contatti-info { position: sticky; top: calc(var(--testata-reale, var(--testata)) + 24px); }
   }
-  .contatti-modulo { display: grid; gap: 24px; max-width: 640px; }
+
+  /* modulo: i blocchi (fieldset) sono impaginati in global.css; qui solo la larghezza e l'azione */
+  .contatti-modulo { display: grid; max-width: 680px; }
   .contatti-modulo .scelta { font-weight: 400; min-height: 44px; align-items: center; cursor: pointer; }
   .contatti-modulo .scelta input { margin: 0; }
-  .contatti-nota { color: var(--voce); max-width: 60ch; }
-  .contatti-esito:empty { display: none; }
-  .contatti-esito { padding: 16px 20px; border-radius: var(--r); background: var(--grigio-1); max-width: 60ch; }
-  .contatti-esito.is-errore { color: var(--errore); font-weight: 600; background: transparent; padding: 0; }
-  .pulsante[aria-disabled='true'] { opacity: 0.6; cursor: progress; }
+  .contatti-azione { display: grid; gap: 20px; justify-items: start; padding-top: clamp(24px, 3vw, 32px); border-top: 1.5px solid var(--nero); }
+  .contatti-nota { max-width: 60ch; }
 
-  .contatti-info { display: grid; gap: 28px; align-content: start; }
-  .contatti-info > div { border-top: 1px solid var(--grigio-2); padding-top: 16px; }
-  .contatti-info h2 { font-family: var(--f-testo); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0; color: var(--voce); margin-bottom: 6px; }
-  .contatti-info p { overflow-wrap: anywhere; }
+  /* esito: conferma in un riquadro grigio, errore come testo nel colore errore */
+  .contatti-esito:empty { display: none; }
+  .contatti-esito { margin: 0; padding: 16px 20px; border-radius: var(--r); background: var(--grigio-1); max-width: 60ch; }
+  .contatti-esito.is-errore { color: var(--errore); font-weight: 600; background: transparent; padding: 0; }
+  /* durante l'apertura della posta: attesa, non disattivato */
+  .contatti-modulo .pulsante[aria-disabled='true'] { opacity: 0.6; cursor: progress; }
+
+  /* altri riferimenti: elenco a filetti, voce in CashMarket e testo sotto */
+  .contatti-info dl { margin: 0; border-top: 1.5px solid var(--nero); }
+  .contatti-info dl > div { display: grid; gap: 6px; padding-block: 18px; border-bottom: 1px solid var(--grigio-2); }
+  .contatti-info dt { font: 700 clamp(1.25rem, 2vw, 1.5rem)/1.1 var(--f-titoli); letter-spacing: -0.02em; }
+  .contatti-info dd { margin: 0; overflow-wrap: anywhere; }
 </style>
 
 <script>

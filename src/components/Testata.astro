@@ -84,3 +84,15 @@ const VOCI_MENU = [...VOCI, { href: '/configura', etichetta: 'Configura la tua V
   .menu-mobile nav a { font-family: var(--f-titoli); font-weight: 700; font-size: clamp(1.75rem, 8vw, 2.5rem); letter-spacing: -0.03em; min-height: 60px; display: flex; align-items: center; border-bottom: 1px solid var(--grigio-2); }
   .menu-mobile nav a[aria-current='page'] { color: var(--voce); }
 </style>
+
+<script>
+  // l'altezza vera della testata cambia con la larghezza (navigazione impilata a sinistra):
+  // la si misura e la si espone come --testata-reale, usata da tutti gli elementi fermi (sticky) e dallo scroll alle ancore.
+  // Variabile separata da --testata, che è il minimo della barra: così la misura non si alimenta da sola.
+  const testata = document.querySelector<HTMLElement>('.testata');
+  if (testata) {
+    const misura = () => document.documentElement.style.setProperty('--testata-reale', `${testata.offsetHeight}px`);
+    new ResizeObserver(misura).observe(testata);
+    misura();
+  }
+</script>

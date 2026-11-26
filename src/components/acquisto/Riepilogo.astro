@@ -2,13 +2,14 @@
 /**
  * Riepilogo dell'ordine per checkout e pagamento. Il contenuto lo riempie disegnaRiepilogo()
  * di src/scripts/acquisto/comune.ts. Su desktop resta a lato, fermo mentre si scorre.
+ * Il riquadro e i conti usano le classi comuni .conto di global.css, come il carrello.
  * Props: modifica = mostra il link per tornare al carrello.
  */
 interface Props { modifica?: boolean }
 const { modifica = true } = Astro.props;
 ---
-<aside class="riepilogo-ordine" aria-labelledby="riepilogo-titolo" data-riepilogo>
-  <h2 id="riepilogo-titolo" class="riepilogo-titolo">Il tuo ordine</h2>
+<aside class="conto riepilogo-ordine" aria-labelledby="riepilogo-titolo" data-riepilogo>
+  <h2 id="riepilogo-titolo" class="conto-titolo">Il tuo ordine</h2>
   <ul class="riepilogo-righe" data-riepilogo-righe></ul>
   <template data-riepilogo-modello>
     <li class="riepilogo-riga">
@@ -20,32 +21,23 @@ const { modifica = true } = Astro.props;
       <span class="prezzo" data-r-prezzo></span>
     </li>
   </template>
-  <dl class="riepilogo-conti">
+  <dl class="conto-voci">
     <div><dt>Subtotale</dt><dd class="prezzo" data-riepilogo-subtotale></dd></div>
     <div><dt data-riepilogo-metodo>Spedizione standard</dt><dd class="prezzo" data-riepilogo-spedizione></dd></div>
-    <div class="riepilogo-totale"><dt>Totale</dt><dd class="prezzo" data-riepilogo-totale></dd></div>
+    <div class="conto-totale"><dt>Totale</dt><dd class="prezzo" data-riepilogo-totale></dd></div>
   </dl>
-  {modifica && <p class="piccolo riepilogo-modifica" data-riepilogo-modifica><a class="link" href="/carrello">Modifica il carrello</a></p>}
+  {modifica && <p class="piccolo" data-riepilogo-modifica><a class="link" href="/carrello">Modifica il carrello</a></p>}
 </aside>
 
 <style>
-  .riepilogo-ordine { border-radius: var(--r); background: var(--grigio-1); padding: clamp(20px, 3vw, 28px); }
-  @media (min-width: 860px) { .riepilogo-ordine { position: sticky; top: calc(var(--testata) + 24px); } }
-  .riepilogo-titolo { font-size: clamp(1.25rem, 2vw, 1.625rem); margin-bottom: 8px; }
   .riepilogo-righe { list-style: none; }
   .riepilogo-riga {
     display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center;
     padding: 12px 0; border-bottom: 1px solid var(--grigio-2);
   }
+  .riepilogo-riga:first-child { padding-top: 0; }
   .riepilogo-riga img { width: 56px; height: 68px; object-fit: contain; border-radius: 10px; background: var(--bianco); }
   .riepilogo-nome { min-width: 0; }
   .riepilogo-nome-titolo { display: block; font-weight: 600; font-size: 0.9375rem; overflow-wrap: anywhere; }
   .riepilogo-nome-sotto { display: block; color: var(--voce); font-size: 0.8125rem; overflow-wrap: anywhere; }
-  .riepilogo-conti { margin: 16px 0 0; display: grid; gap: 8px; }
-  .riepilogo-conti div { display: flex; justify-content: space-between; gap: 16px; }
-  .riepilogo-conti dt { color: var(--voce); }
-  .riepilogo-conti dd { margin: 0; }
-  .riepilogo-totale { padding-top: 12px; margin-top: 4px; border-top: 1px solid var(--grigio-2); font-weight: 600; font-size: 1.125rem; }
-  .riepilogo-totale dt { color: var(--nero); }
-  .riepilogo-modifica { margin-top: 16px; }
 </style>

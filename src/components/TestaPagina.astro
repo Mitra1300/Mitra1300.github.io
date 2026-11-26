@@ -14,8 +14,10 @@ interface Props {
   micro?: string;
   /** colore del brand dietro la parola (var(--fucsia) ecc.); senza, la parola è nera su bianco */
   colore?: string;
+  /** testa bassa per le pagine di acquisto e servizio: la parola resta gigante in larghezza ma non supera ~22% dell'altezza, così il contenuto arriva subito */
+  bassa?: boolean;
 }
-const { parola, titolo, micro, colore } = Astro.props;
+const { parola, titolo, micro, colore, bassa = false } = Astro.props;
 let w = 0;
 const parti = parola.split(' ').flatMap((p, k) => {
   const pw = w++;
@@ -24,10 +26,12 @@ const parti = parola.split(' ').flatMap((p, k) => {
 });
 // la dimensione si ricava dal numero di caratteri: la parola riempie la larghezza senza mai andare a capo
 const n = Math.max(parola.length, 4);
+// con line-height 0,86 le gambe di g, p, q, y, j escono dal riquadro: si riserva il loro spazio, così non toccano la riga sotto
+const discende = /[gjpqy]/.test(parola);
 ---
-<header class:list={['testa-gigante', { 'testa-gigante--colore': colore }]} style={colore ? `--c:${colore}` : undefined}>
+<header class:list={['testa-gigante', { 'testa-gigante--colore': colore, 'testa-gigante--bassa': bassa }]} style={colore ? `--c:${colore}` : undefined}>
   <div class="wrap testa-gigante-palco" style={`--n:${n}`}>
-    <p class="testa-gigante-parola" aria-hidden="true">
+    <p class:list={['testa-gigante-parola', { 'testa-gigante-parola--discende': discende }]} aria-hidden="true">
       {parti.map((x) => x.spazio ? <span>{x.l}</span> : <span class="testa-lettera" style={`--w:${x.w};--l:${x.i}`}>{x.l}</span>)}
     </p>
   </div>
@@ -50,7 +54,8 @@ const n = Math.max(parola.length, 4);
     const ora = p.getBoundingClientRect().width;
     if (!ora || !disponibile) return;
     const base = parseFloat(getComputedStyle(p).fontSize);
-    p.style.fontSize = `${Math.min(base * (disponibile / ora) * 0.98, 520, innerHeight * 0.42)}px`; // le parole corte non devono occupare tutto lo schermo
+    const tetto = p.closest('.testa-gigante--bassa') ? 0.22 : 0.42; // le parole corte non devono occupare tutto lo schermo
+    p.style.fontSize = `${Math.min(base * (disponibile / ora) * 0.98, 520, innerHeight * tetto)}px`;
   });
   document.fonts.ready.then(adatta);
   let attesa = 0;

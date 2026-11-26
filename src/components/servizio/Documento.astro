@@ -1,29 +1,33 @@
 ---
 /**
- * Impaginato comune delle pagine legali (privacy, termini, cookie).
+ * Impaginato comune delle pagine legali (privacy, termini, cookie), Fase 5c: pagine «da leggere», sobrie, nere su bianco.
+ * Testa: TestaPagina bassa senza colore (parola gigante, h1 piccolo, intro e data di aggiornamento).
+ * Corpo: indice a sinistra, fermo mentre si legge (da 860 px); colonna di lettura di 65ch con titoletti in CashMarket.
+ * Al telefono l'indice è una sola fila di pillole che scorre in orizzontale, così il testo arriva subito.
  * Props:
+ *  - parola: parola gigante della testa (corta, decorativa)
  *  - titolo: testo dell'h1
  *  - intro: frase sotto il titolo
  *  - aggiornato: data di aggiornamento in parole (es. «25 novembre 2026»)
  *  - dataIso: la stessa data in formato AAAA-MM-GG, per <time>
- *  - indice: elenco delle sezioni [{ id, titolo }] per la navigazione laterale
- * Il contenuto (sezioni con h2 e paragrafi) arriva dallo slot.
+ *  - indice: elenco delle sezioni [{ id, titolo }] per la navigazione
+ * Il contenuto (sezioni con id, h2 e paragrafi) arriva dallo slot: gli id servono ai link interni (es. /privacy#esterni).
  */
+import TestaPagina from '../TestaPagina.astro';
 interface Voce { id: string; titolo: string }
-interface Props { titolo: string; intro: string; aggiornato: string; dataIso: string; indice: Voce[] }
-const { titolo, intro, aggiornato, dataIso, indice } = Astro.props;
+interface Props { parola: string; titolo: string; intro: string; aggiornato: string; dataIso: string; indice: Voce[] }
+const { parola, titolo, intro, aggiornato, dataIso, indice } = Astro.props;
 ---
-<header class="wrap testa-pagina">
-  <h1>{titolo}</h1>
+<TestaPagina parola={parola} titolo={titolo} bassa>
   <p>{intro}</p>
-  <p class="documento-data piccolo">Aggiornata il <time datetime={dataIso}>{aggiornato}</time>.</p>
-</header>
+  <p class="documento-data">Aggiornata il <time datetime={dataIso}>{aggiornato}</time>.</p>
+</TestaPagina>
 
 <div class="wrap documento">
-  <nav class="documento-indice" aria-label="In questa pagina">
-    <p class="documento-indice-titolo">In questa pagina</p>
+  <nav class="documento-indice" aria-labelledby="documento-indice-titolo">
+    <p class="documento-indice-titolo" id="documento-indice-titolo">In questa pagina</p>
     <ol>
-      {indice.map((v) => <li><a href={`#${v.id}`}>{v.titolo}</a></li>)}
+      {indice.map((v) => <li><a href={`#${v.id}`} data-voce-indice={v.id}>{v.titolo}</a></li>)}
     </ol>
   </nav>
   <div class="documento-testo misura">
@@ -32,35 +36,82 @@ const { titolo, intro, aggiornato, dataIso, indice } = Astro.props;
 </div>
 
 <style>
-  .documento-data { margin-top: 8px; }
+  .documento-data { font-size: 0.875rem; }
+
   .documento {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
-    padding-bottom: clamp(32px, 5vw, 64px);
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px;
+    padding-block: clamp(24px, 4vw, 56px) clamp(56px, 8vw, 112px);
   }
-  @media (min-width: 860px) {
-    .documento { grid-template-columns: minmax(180px, 3fr) minmax(0, 9fr); gap: 24px; }
-    .documento-indice { position: sticky; top: calc(var(--testata) + 24px); align-self: start; }
-  }
-  .documento-indice { border-top: 1px solid var(--grigio-2); padding-top: 16px; }
-  .documento-indice-titolo { font-size: 0.8125rem; font-weight: 600; color: var(--voce); margin-bottom: 4px; }
+
+  /* ---------- indice ---------- */
+  .documento-indice-titolo { margin: 0 0 8px; font-size: 0.875rem; font-weight: 600; }
   .documento-indice ol { list-style: none; }
   .documento-indice a {
-    display: flex; align-items: center; min-height: 44px;
-    font-size: 0.9375rem; font-weight: 500;
-    transition: color 160ms ease;
+    display: flex; align-items: center; gap: 10px; min-height: 44px;
+    font-size: 0.9375rem; font-weight: 500; color: var(--voce);
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
   }
-  @media (hover: hover) and (pointer: fine) { .documento-indice a:hover { color: var(--voce); } }
+  /* voce della sezione che si sta leggendo: nera, in 600, con il pallino fucsia della testata */
+  .documento-indice a::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--fucsia); flex: none; opacity: 0; transition: opacity 160ms ease; }
+  .documento-indice a[aria-current='true'] { color: var(--nero); font-weight: 600; }
+  .documento-indice a[aria-current='true']::before { opacity: 1; }
+  @media (hover: hover) and (pointer: fine) { .documento-indice a:hover { color: var(--nero); } }
 
-  /* titoli e testo del contenuto passato nello slot */
-  .documento-testo :global(section) { padding-block: 0 40px; }
-  .documento-testo :global(section + section) { border-top: 1px solid var(--grigio-2); padding-top: 32px; }
-  .documento-testo :global(h2) { font-size: clamp(1.5rem, 2.6vw, 2rem); margin-bottom: 16px; }
+  /* telefono e tablet: una fila di pillole che scorre in modo nativo, alta una riga */
+  @media (max-width: 859px) {
+    .documento-indice ol {
+      display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity;
+      margin-inline: calc(-1 * var(--margine)); padding: 2px var(--margine) 10px; scroll-padding-inline: var(--margine); scrollbar-width: thin;
+    }
+    .documento-indice li { flex: none; scroll-snap-align: start; }
+    .documento-indice a { padding: 0 16px; border: 1.5px solid var(--grigio-2); border-radius: var(--pillola); white-space: nowrap; color: var(--nero); }
+    .documento-indice a::before { display: none; }
+    .documento-indice a[aria-current='true'] { border-color: var(--nero); }
+    .documento-indice a:active { background: var(--grigio-1); }
+  }
+
+  /* schermi larghi: indice fermo a sinistra mentre il testo scorre */
+  @media (min-width: 860px) {
+    .documento { grid-template-columns: minmax(180px, 3fr) minmax(0, 9fr); gap: var(--spazio-griglia); }
+    .documento-indice { position: sticky; top: calc(var(--testata-reale, var(--testata)) + 24px); align-self: start; border-top: 1.5px solid var(--nero); padding-top: 14px; }
+    .documento-indice li + li { border-top: 1px solid var(--grigio-2); }
+  }
+
+  /* ---------- colonna di lettura (contenuto dello slot) ---------- */
+  .documento-testo { font-size: 1.0625rem; line-height: 1.6; }
+  .documento-testo :global(section) { padding-block: 0 clamp(32px, 4vw, 48px); }
+  .documento-testo :global(section + section) { border-top: 1px solid var(--grigio-2); padding-top: clamp(28px, 3.5vw, 40px); }
+  .documento-testo :global(section:first-child) { border-top: 1.5px solid var(--nero); padding-top: 14px; }
+  .documento-testo :global(h2) { font-size: clamp(1.5rem, 2.6vw, 2rem); letter-spacing: -0.02em; margin-bottom: 16px; }
   .documento-testo :global(ul) { padding-left: 1.25em; margin: 0 0 1em; }
   .documento-testo :global(li) { margin-bottom: 0.5em; }
+  .documento-testo :global(li::marker) { color: var(--nero); }
   .documento-testo :global(code) {
     font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 0.875em;
     background: var(--grigio-1); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere;
   }
+  @media (max-width: 859px) {
+    .documento-testo :global(section:first-child) { border-top: 0; padding-top: 0; }
+  }
 </style>
+
+<script>
+  // Segna nell'indice la sezione che si sta leggendo (aria-current). Senza JavaScript l'indice funziona lo stesso.
+  const voci = new Map<string, HTMLAnchorElement>();
+  document.querySelectorAll<HTMLAnchorElement>('[data-voce-indice]').forEach((a) => voci.set(a.dataset.voceIndice!, a));
+  const sezioni = [...voci.keys()].map((id) => document.getElementById(id)).filter((s): s is HTMLElement => !!s);
+  if (sezioni.length && 'IntersectionObserver' in window) {
+    const visibili = new Set<string>();
+    const segna = () => {
+      // la prima sezione visibile, nell'ordine della pagina
+      const attiva = sezioni.find((s) => visibili.has(s.id))?.id;
+      if (!attiva) return;
+      voci.forEach((a, id) => { if (id === attiva) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    };
+    const osserva = new IntersectionObserver((voce) => {
+      voce.forEach((v) => { if (v.isIntersecting) visibili.add(v.target.id); else visibili.delete(v.target.id); });
+      segna();
+    }, { rootMargin: '-20% 0px -55% 0px' });
+    sezioni.forEach((s) => osserva.observe(s));
+  }
+</script>

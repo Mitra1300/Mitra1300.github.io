@@ -1,0 +1,26 @@
+---
+/**
+ * I tre passaggi dell'acquisto: carrello, dati e spedizione, pagamento.
+ * I passaggi già fatti sono link per tornare indietro; quello attuale ha aria-current="step"; i successivi sono testo.
+ * Stili in global.css (.passi).
+ */
+interface Props { attivo: 'carrello' | 'dati' | 'pagamento' }
+const { attivo } = Astro.props;
+const voci = [
+  { id: 'carrello', nome: 'Carrello', href: '/carrello' },
+  { id: 'dati', nome: 'Dati e spedizione', href: '/checkout' },
+  { id: 'pagamento', nome: 'Pagamento', href: '/pagamento' },
+] as const;
+const i = voci.findIndex((v) => v.id === attivo);
+---
+<nav aria-label="Passaggi dell'acquisto">
+  <ol class="passi">
+    {voci.map((v, k) => (
+      <li>
+        {k < i ? <a href={v.href}>{v.nome}</a>
+          : k === i ? <span aria-current="step">{v.nome}</span>
+          : <span>{v.nome}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>

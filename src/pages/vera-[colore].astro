@@ -182,12 +182,12 @@ const exp = SPEDIZIONE.express;
   .scheda-palco { grid-column: span 7; }
   .scheda-info { grid-column: span 5; min-width: 0; }
   @media (min-width: 1024px) {
-    .scheda-palco { position: sticky; top: calc(var(--testata) + 16px); }
+    .scheda-palco { position: sticky; top: calc(var(--testata-reale, var(--testata)) + 16px); }
   }
 
   /* la cornice ad arco comune (.cornice-arco) con un'altezza definita: resta un arco a ogni larghezza */
   .palco-arco {
-    height: min(calc(100svh - var(--testata) - 48px), 780px, 125vw); width: auto; max-width: 100%;
+    height: min(calc(100svh - var(--testata-reale, var(--testata)) - 48px), 780px, 125vw); width: auto; max-width: 100%;
     margin-inline: auto; padding: clamp(16px, 4vw, 48px);
   }
 

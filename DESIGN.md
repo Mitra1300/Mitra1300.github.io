@@ -277,7 +277,7 @@ Foto vere, scontornate, in versione opaca (collezione, su bianco) e traslucida (
 - Un solo momento costruito per pagina: in home è lo scurimento del «what if», accanto alla firma permanente del 3D che segue il cursore.
 
 ### Provenienza delle immagini
-Tutte le immagini vengono dalla libreria `../VERA_libreria/` (indice in `../VERA_libreria/README.md`): render scontornati del dispositivo nei quattro colori e nelle tre viste da `02_prodotto/render-scontornati/`, modello 3D da `02_prodotto/modello-3d/ricostruito/vera.glb`, foto della campagna da `05_campagna/`, logo da `01_brand/logo/`. Le foto dei charm (`03_charm/foto-vere/`, nel sito `public/img/charm-vere/`) sono ritagliate dalle slide 41-45 della presentazione Figma. Nessuna immagine è generata con AI.
+Tutte le immagini vengono dalla libreria `../VERA_libreria/` (indice in `../VERA_libreria/README.md`): render scontornati del dispositivo nei quattro colori e nelle tre viste da `02_prodotto/render-scontornati/`, modello 3D da `02_prodotto/modello-3d/ricostruito/vera.glb`, foto della campagna da `05_campagna/`, logo da `01_brand/logo/`. Le foto dei charm (`03_charm/foto-vere/`, nel sito `public/img/charm-vere/`) sono ritagliate dalle slide 41-45 della presentazione Figma. L'unica parte generata con AI è il fondo delle foto in studio delle schede (`public/img/scheda/<colore>-pedana.webp`): fondo generato senza il dispositivo, corretto al colore del brand, con sopra il render vero. Origine in `../VERA_libreria/02_prodotto/fondi-generati/PROVENIENZA.md`.
 
 ## Do's and Don'ts
 
@@ -300,5 +300,5 @@ Tutte le immagini vengono dalla libreria `../VERA_libreria/` (indice in `../VERA
 - **Don't** lasciare che il modello 3D o un charm copra un testo, a nessuna larghezza.
 - **Don't** usare fucsia, lime, giallo o azzurro come colore di pulsanti o link sul bianco.
 - **Don't** usare CashMarket con spaziatura più stretta di -0,04 em né in un peso diverso dal grassetto.
-- **Don't** disegnare in SVG il dispositivo o le persone, né usare immagini generate con AI senza riferimento reale e approvazione.
+- **Don't** disegnare in SVG il dispositivo o le persone, né generare con AI il dispositivo o persone: si generano solo fondi e ambienti, approvati e annotati.
 - **Don't** usare nomi di classe generici con due significati; le classi di stato sulla radice sono prefissate (`is-`, `has-`, `motion-`).

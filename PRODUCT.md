@@ -38,7 +38,8 @@ VERA è un dispositivo speculativo che rieduca all'allineamento tra intenzione f
 - Pagine richieste: home, negozio, 4 schede prodotto (azzurro, fucsia, giallo, lime), charm, configuratore, come funziona, chi siamo, campagna, carrello, checkout, pagamento, aiuto, contatti, privacy, termini, cookie, 404.
 - Componenti del dispositivo: schermo tondo e interfaccia, rotella/tasto di selezione, pulsante touch per registrare, microfono, speaker, accelerometro MPU6050, motore di vibrazione, sensori di sudorazione GSR/EDA, sensore battito MAX30102.
 - Il modello 3D vero deve seguire il cursore e restare interattivo anche con il movimento ridotto.
-- **Da decidere:** strada per generare immagini nuove (Nano Banana via Figma o Weave); fonti dei dati percentuali della campagna di lancio.
+- **Immagini generate:** solo fondi e ambienti senza il dispositivo, con Figma `generate_image` (decisione del 26/11/2026).
+- **Da decidere:** fonti dei dati percentuali della campagna di lancio.
 
 ## Brand Commitments
 

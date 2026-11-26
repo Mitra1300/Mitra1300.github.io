@@ -2,8 +2,13 @@
 /**
  * Pagamento simulato: si sceglie il metodo ma non si inserisce nessun dato di pagamento.
  * La conferma genera un numero d'ordine finto, mostra il riepilogo e svuota carrello e sessionStorage.
+ * Fase 5c: testa bassa, passaggi dell'acquisto, metodi .scelta-scheda (global.css).
+ * L'unico h1 è quello di TestaPagina; il titolo della conferma è un h2 focalizzabile (tabindex -1, id esito-titolo).
+ * A ordine confermato i passaggi spariscono con il solo CSS (:has), perché carrello e dati sono già stati cancellati.
  */
 import Base from '../layouts/Base.astro';
+import TestaPagina from '../components/TestaPagina.astro';
+import Passi from '../components/acquisto/Passi.astro';
 import Icona from '../components/Icona.astro';
 import Riepilogo from '../components/acquisto/Riepilogo.astro';
 
@@ -14,71 +19,74 @@ const METODI = [
 ];
 ---
 <Base titolo="Pagamento: conferma dell’ordine simulato" descrizione="Scegli come pagheresti e conferma l’ordine simulato di VERA, senza inserire alcun dato di pagamento." noindex>
+  <TestaPagina parola="pagamento" titolo="Pagamento" bassa />
   <p class="sr" role="status" data-pagamento-annuncio></p>
 
-  <div class="wrap pagamento-impianto">
-    <div class="pagamento-principale">
-      <!-- passaggio di pagamento -->
-      <section data-pagamento-passo aria-labelledby="pagamento-titolo">
-        <div class="testa-pagina">
-          <h1 id="pagamento-titolo">Pagamento</h1>
+  <div class="wrap pagamento-pagina">
+    <Passi attivo="pagamento" />
+
+    <div class="pagamento-impianto">
+      <div class="pagamento-principale">
+        <!-- passaggio di pagamento -->
+        <div class="pagamento-passo" data-pagamento-passo>
+          <section class="pagamento-consegna" aria-labelledby="pagamento-consegna-titolo">
+            <h2 id="pagamento-consegna-titolo" class="pagamento-sottotitolo">Consegna</h2>
+            <p data-p-indirizzo></p>
+            <p class="piccolo voce" data-p-spedizione></p>
+            <p class="piccolo"><a class="link" href="/checkout">Modifica i dati di consegna</a></p>
+          </section>
+
+          <form class="pagamento-modulo" data-pagamento-modulo>
+            <fieldset class="blocco-modulo">
+              <legend>Come vuoi pagare</legend>
+              <div class="pagamento-metodi">
+                {METODI.map((m, i) => (
+                  <label class="scelta-scheda pagamento-metodo">
+                    <input type="radio" name="metodo" value={m.id} checked={i === 0} data-nome={m.nome} />
+                    <span>{m.nome}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <div class="riquadro pagamento-avviso">
+              <h2 class="pagamento-avviso-titolo">Pagamento simulato</h2>
+              <p>VERA è un progetto di studio. Qui non inserisci numero di carta, credenziali o codici, e non parte nessun addebito. Confermando vedi come si chiuderebbe un ordine vero.</p>
+            </div>
+
+            <button type="submit" class="pulsante pulsante--blocco" data-pagamento-conferma>
+              <span data-pagamento-etichetta>Conferma l’ordine simulato</span>
+              <span class="freccia"><Icona nome="freccia" /></span>
+            </button>
+          </form>
         </div>
 
-        <div class="pagamento-consegna">
-          <h2 class="pagamento-sottotitolo">Consegna</h2>
-          <p data-p-indirizzo></p>
-          <p class="piccolo voce" data-p-spedizione></p>
-          <p class="piccolo"><a class="link" href="/checkout">Modifica i dati di consegna</a></p>
-        </div>
-
-        <form class="pagamento-modulo" data-pagamento-modulo>
-          <fieldset class="pagamento-metodi">
-            <legend class="pagamento-sottotitolo">Come vuoi pagare</legend>
-            {METODI.map((m, i) => (
-              <label class="pagamento-metodo">
-                <input type="radio" name="metodo" value={m.id} checked={i === 0} data-nome={m.nome} />
-                <span>{m.nome}</span>
-              </label>
-            ))}
-          </fieldset>
-
-          <div class="riquadro pagamento-avviso">
-            <h2 class="pagamento-sottotitolo">Pagamento simulato</h2>
-            <p>VERA è un progetto di studio. Qui non inserisci numero di carta, credenziali o codici, e non parte nessun addebito. Confermando vedi come si chiuderebbe un ordine vero.</p>
+        <!-- conferma -->
+        <section class="pagamento-esito" data-pagamento-esito hidden aria-labelledby="esito-titolo">
+          <div class="pagamento-esito-testa">
+            <h2 id="esito-titolo" tabindex="-1">Ordine simulato confermato</h2>
+            <p>Numero d’ordine <strong class="num" data-e-numero></strong></p>
           </div>
+          <dl class="pagamento-dettagli">
+            <div><dt>Prodotti</dt><dd><ul class="pagamento-prodotti" data-e-prodotti></ul></dd></div>
+            <div><dt>Consegna a</dt><dd data-e-indirizzo></dd></div>
+            <div><dt>Consegna stimata</dt><dd data-e-consegna></dd></div>
+            <div><dt>Pagamento</dt><dd data-e-metodo></dd></div>
+            <div class="pagamento-dettagli-totale"><dt>Totale</dt><dd class="prezzo" data-e-totale></dd></div>
+          </dl>
+          <div class="riquadro pagamento-avviso">
+            <p data-e-nota></p>
+          </div>
+          <div class="fila-pulsanti">
+            <a class="pulsante" href="/negozio">Torna al negozio <span class="freccia"><Icona nome="freccia" /></span></a>
+            <a class="pulsante pulsante--secondario" href="/come-funziona">Scopri come funziona VERA</a>
+          </div>
+        </section>
+      </div>
 
-          <button type="submit" class="pulsante pulsante--blocco" data-pagamento-conferma>
-            <span data-pagamento-etichetta>Conferma l’ordine simulato</span>
-            <span class="freccia"><Icona nome="freccia" /></span>
-          </button>
-        </form>
-      </section>
-
-      <!-- conferma -->
-      <section class="pagamento-esito" data-pagamento-esito hidden aria-labelledby="esito-titolo">
-        <div class="testa-pagina">
-          <h1 id="esito-titolo" tabindex="-1">Ordine simulato confermato</h1>
-          <p>Numero d’ordine <strong class="num" data-e-numero></strong></p>
-        </div>
-        <dl class="pagamento-dettagli">
-          <div><dt>Prodotti</dt><dd><ul class="pagamento-prodotti" data-e-prodotti></ul></dd></div>
-          <div><dt>Consegna a</dt><dd data-e-indirizzo></dd></div>
-          <div><dt>Consegna stimata</dt><dd data-e-consegna></dd></div>
-          <div><dt>Pagamento</dt><dd data-e-metodo></dd></div>
-          <div><dt>Totale</dt><dd class="prezzo" data-e-totale></dd></div>
-        </dl>
-        <div class="riquadro pagamento-avviso">
-          <p data-e-nota></p>
-        </div>
-        <div class="fila-pulsanti">
-          <a class="pulsante" href="/negozio">Torna al negozio <span class="freccia"><Icona nome="freccia" /></span></a>
-          <a class="pulsante pulsante--secondario" href="/come-funziona">Scopri come funziona VERA</a>
-        </div>
-      </section>
+      <!-- dopo il contenuto principale: al telefono il riepilogo sta sotto, prima del piè di pagina -->
+      <Riepilogo />
     </div>
-
-    <!-- dopo il contenuto principale, così l'h1 viene prima nell'ordine dei titoli -->
-    <Riepilogo />
   </div>
 </Base>
 
@@ -162,40 +170,52 @@ const METODI = [
 </script>
 
 <style>
-  .pagamento-impianto { display: grid; gap: 40px; padding-bottom: clamp(64px, 9vw, 128px); }
+  .pagamento-pagina { padding-bottom: clamp(64px, 9vw, 128px); }
+  /* a ordine confermato i passaggi non servono più (carrello e dati sono cancellati) */
+  .pagamento-pagina:has([data-pagamento-esito]:not([hidden])) > :global(nav) { display: none; }
+
+  .pagamento-impianto { display: grid; gap: 40px; }
   @media (min-width: 860px) {
     .pagamento-impianto { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 48px; align-items: start; }
-    .pagamento-impianto > :global(.riepilogo-ordine) { grid-column: 2; grid-row: 1; margin-top: clamp(40px, 6vw, 88px); }
+    .pagamento-impianto > :global(.riepilogo-ordine) { grid-column: 2; grid-row: 1; }
     .pagamento-principale { grid-column: 1; grid-row: 1; }
   }
   .pagamento-principale { min-width: 0; }
 
-  .pagamento-sottotitolo { font-size: clamp(1.25rem, 2vw, 1.625rem); margin-bottom: 12px; padding: 0; }
-  .pagamento-consegna { padding-bottom: 28px; margin-bottom: 28px; border-bottom: 1px solid var(--grigio-2); }
-  .pagamento-consegna p { margin: 0 0 6px; overflow-wrap: anywhere; }
+  /* consegna: stesso titolo delle legende dei blocchi (.blocco-modulo), filetto nero in testa come nel checkout */
+  .pagamento-consegna { display: grid; gap: 6px; padding: clamp(20px, 3vw, 28px) 0 clamp(28px, 4vw, 40px); border-top: 1.5px solid var(--nero); }
+  .pagamento-sottotitolo { margin-bottom: 10px; font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.05; letter-spacing: -0.02em; }
+  .pagamento-consegna p { margin: 0; overflow-wrap: anywhere; }
+  .pagamento-consegna p:last-child { margin-top: 6px; }
 
-  .pagamento-modulo { display: grid; gap: 28px; }
-  .pagamento-metodi { border: 0; margin: 0; padding: 0; display: grid; gap: 12px; min-width: 0; }
-  .pagamento-metodo {
-    display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 12px 16px; cursor: pointer;
-    border: 1.5px solid #bdbdbd; border-radius: 12px; background: var(--bianco); font-weight: 600;
-    transition: border-color 160ms ease, background-color 160ms ease;
+  .pagamento-modulo { display: grid; gap: 24px; padding-top: clamp(28px, 4vw, 40px); border-top: 1px solid var(--grigio-2); }
+  .pagamento-modulo .blocco-modulo { padding-bottom: 0; }
+  .pagamento-metodi { display: grid; gap: 12px; }
+  .pagamento-metodo { align-items: center; min-height: 56px; font-weight: 600; }
+  .pagamento-metodo input { margin: 0; }
+
+  /* l'avviso del pagamento simulato: il pallino fucsia è lo stesso di .nota-simulata */
+  .pagamento-avviso-titolo {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+    font-size: clamp(1.25rem, 2vw, 1.625rem); letter-spacing: -0.02em;
   }
-  .pagamento-metodo:has(input:checked) { border-color: var(--nero); background: var(--grigio-1); }
-  @media (hover: hover) and (pointer: fine) { .pagamento-metodo:hover { border-color: var(--nero); } }
-  .pagamento-metodo input { width: 22px; height: 22px; margin: 0; accent-color: var(--nero); flex: none; }
-
-  .pagamento-avviso h2 { margin-bottom: 8px; }
+  .pagamento-avviso-titolo::before { content: ''; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--fucsia); }
+  .pagamento-avviso p { max-width: 60ch; }
   .pagamento-modulo [aria-busy='true'] { cursor: progress; }
 
-  .pagamento-esito h1:focus { outline: none; }
-  .pagamento-esito h1:focus-visible { outline: 2px solid var(--nero); }
-  .pagamento-esito .testa-pagina p { color: var(--nero); font-size: 1.125rem; }
-  .pagamento-dettagli { margin: 0 0 28px; border-top: 1px solid var(--grigio-2); }
+  /* conferma */
+  .pagamento-esito-testa { display: grid; gap: 12px; padding-bottom: clamp(24px, 3vw, 32px); }
+  .pagamento-esito-testa h2 { font-size: clamp(2rem, 4vw, 3.5rem); letter-spacing: -0.03em; }
+  .pagamento-esito-testa h2:focus { outline: none; }
+  .pagamento-esito-testa h2:focus-visible { outline: 2px solid var(--nero); outline-offset: 4px; }
+  .pagamento-esito-testa p { margin: 0; font-size: 1.125rem; }
+  .pagamento-dettagli { margin: 0 0 28px; border-top: 1.5px solid var(--nero); }
   .pagamento-dettagli > div { display: grid; gap: 4px 24px; padding: 16px 0; border-bottom: 1px solid var(--grigio-2); }
-  @media (min-width: 560px) { .pagamento-dettagli > div { grid-template-columns: 180px minmax(0, 1fr); } }
+  @media (min-width: 560px) { .pagamento-dettagli > div { grid-template-columns: 180px minmax(0, 1fr); align-items: baseline; } }
   .pagamento-dettagli dt { color: var(--voce); }
   .pagamento-dettagli dd { margin: 0; overflow-wrap: anywhere; }
+  .pagamento-dettagli-totale dt { color: var(--nero); font-weight: 600; }
+  .pagamento-dettagli-totale dd { font: 700 clamp(1.75rem, 3vw, 2.25rem)/1 var(--f-titoli); letter-spacing: -0.02em; }
   .pagamento-prodotti { list-style: none; display: grid; gap: 4px; }
   .pagamento-esito .riquadro { margin-bottom: 28px; }
 </style>

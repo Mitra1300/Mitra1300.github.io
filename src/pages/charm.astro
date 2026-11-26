@@ -104,7 +104,7 @@ const DIM_CHARM: Record<string, [number, number]> = { 'charm-1': [625, 900], 'ch
   .charm-prezzo { margin: 0; font-weight: 600; font-size: 1.125rem; }
   .charm-azioni .pulsante { white-space: normal; text-align: left; }
   /* il charm raggiunto da un link del negozio si riconosce dall'anello nero attorno all'immagine */
-  .voce-charm { scroll-margin-top: calc(var(--testata) + 24px); }
+  .voce-charm { scroll-margin-top: calc(var(--testata-reale, var(--testata)) + 24px); }
   .voce-charm:target .charm-foto img,
   .voce-charm:target .charm-frase-grande { outline: 3px solid var(--nero); outline-offset: 8px; border-radius: var(--r); }
 </style>

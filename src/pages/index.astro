@@ -132,7 +132,7 @@ const charmVeri = CHARM.slice(0, 3); // i tre fotografati nella presentazione
 
 <style>
   /* ---------- 1. hero ---------- */
-  .hero { min-height: calc(100svh - var(--testata)); display: grid; grid-template-rows: minmax(0, 1fr) auto; row-gap: clamp(24px, 4vh, 48px); padding-bottom: 32px; }
+  .hero { min-height: calc(100svh - var(--testata-reale, var(--testata))); display: grid; grid-template-rows: minmax(0, 1fr) auto; row-gap: clamp(24px, 4vh, 48px); padding-bottom: 32px; }
   /* colonna centrale riservata a VERA: le parole stanno nelle colonne laterali e non possono finirci sotto */
   .hero-palco {
     --centro: 34%;
