@@ -257,6 +257,14 @@ Il titolo visivo della fascia sono le schede stesse.
 - **Blocco modulo** (`.blocco-modulo`, su `<fieldset>`): legenda in CashMarket `clamp(1.5rem, 2.4vw, 2rem)`, campi sotto con 16 px di spazio; i blocchi successivi sono separati da un filetto grigio. Due campi affiancati con `.coppia-campi` (vanno a capo sotto 220 px ciascuno).
 - **Scelta a scheda** (`.scelta-scheda`, label con radio): tutta la scheda è cliccabile, raggio 16 px, bordo grigio filetto; selezionata = bordo nero e fondo grigio chiaro; il focus da tastiera è un anello sulla scheda, non sul pallino. Per metodo di spedizione e di pagamento.
 
+### Vetro (Rifinitura)
+Il «liquid glass» di VERA: la regola del vetro applicata alle superfici sotto cui scorre la pagina.
+- **Dove:** testata, barra del totale del configuratore, cassetto del carrello, menu del telefono, frecce della fila sopra la fascia colorata. Mai sui riquadri appoggiati sul bianco (riepiloghi, checkout), dove il vetro non si vede e conta la leggibilità.
+- **Materia** (classe `.vetro`): velo bianco al 70% con un riflesso di luce nella metà alta (bianco al 42% che sfuma al 55%), sfocatura di 14 px e saturazione 1,9 di ciò che sta dietro, filo di luce sul bordo alto, filo più tenue sul basso, bordo bianco al 45%. Nessuna ombra.
+- **Rifrazione** (classe `.vetro--liquido`, solo testata e barra): filtro SVG `#vetro-liquido` in `Testata.astro`, due mappe di spostamento che piegano ciò che passa sotto i bordi verso l'interno, come una lente. Solo su Chromium; altrove resta il vetro con il riflesso. Mai sui pannelli alti, dove la lente deformerebbe metà del contenuto.
+- **Testo secondario sul vetro** (`--vetro-testo`, #444: grigio voce mescolato al nero): regge 4,5:1 anche quando sotto passa una sezione nera.
+- **Trasparenza ridotta** (`prefers-reduced-transparency`, su Windows «Effetti di trasparenza» spenti): il vetro si attenua (velo al 78%, saturazione 1,7), non si spegne.
+
 ### Acquisto e servizio (Fase 5c)
 Precisione prima dell'effetto: la stessa testa con parola gigante, ma bassa, e componenti condivisi.
 - **Testa bassa** (`<TestaPagina bassa>`): la parola gigante resta larga quanto il contenitore ma non supera il 22% dell'altezza dello schermo (`min(…, 22svh)` nel CSS, rifinito da JavaScript): il contenuto arriva subito. Su carrello, checkout, pagamento, aiuto (giallo), contatti (lime), privacy, termini, cookie.

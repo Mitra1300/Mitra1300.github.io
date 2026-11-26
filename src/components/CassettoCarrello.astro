@@ -2,7 +2,7 @@
 /** Cassetto del carrello: si apre da destra quando si aggiunge un prodotto o si preme «Carrello». Il contenuto lo disegna lo script del layout. */
 import Icona from './Icona.astro';
 ---
-<dialog class="cassetto" id="cassetto-carrello" aria-labelledby="cassetto-titolo">
+<dialog class="cassetto vetro" id="cassetto-carrello" aria-labelledby="cassetto-titolo">
   <div class="cassetto-dentro">
     <header class="cassetto-testa">
       <h2 id="cassetto-titolo">Carrello</h2>
@@ -21,13 +21,13 @@ import Icona from './Icona.astro';
 <style>
   .cassetto {
     margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(440px, 100vw); max-width: 100vw;
-    border: 0; padding: 0; background: var(--bianco); color: var(--nero);
+    border: 0; padding: 0; color: var(--nero); /* fondo: vetro (classe .vetro), la pagina si intravede sfocata */
     transform: translateX(100%);
     transition: transform 240ms var(--curva), overlay 240ms allow-discrete, display 240ms allow-discrete;
   }
   .cassetto[open] { transform: none; transition: transform 420ms var(--curva-cassetto), overlay 420ms allow-discrete, display 420ms allow-discrete; }
   @starting-style { .cassetto[open] { transform: translateX(100%); } }
-  .cassetto::backdrop { background: rgba(0, 0, 0, 0.4); opacity: 0; transition: opacity 200ms ease, overlay 200ms allow-discrete, display 200ms allow-discrete; }
+  .cassetto::backdrop { background: rgba(0, 0, 0, 0.25); opacity: 0; transition: opacity 200ms ease, overlay 200ms allow-discrete, display 200ms allow-discrete; }
   .cassetto[open]::backdrop { opacity: 1; }
   @starting-style { .cassetto[open]::backdrop { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) {
@@ -40,10 +40,12 @@ import Icona from './Icona.astro';
   .cassetto-testa h2 { font-size: 1.5rem; }
   .cassetto-righe { overflow: auto; padding: 8px 20px; }
   .cassetto-piede { padding: 16px 20px 20px; border-top: 1px solid var(--grigio-2); display: grid; gap: 10px; }
+  /* testo secondario sul vetro: il grigio più scuro che regge il contrasto */
+  .cassetto :global(.voce), :global(.carrello-vuoto) { color: var(--vetro-testo); }
   .cassetto-totale { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.125rem; }
   :global(.riga-carrello) { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--grigio-2); }
   :global(.riga-carrello img) { width: 72px; height: 88px; object-fit: contain; border-radius: 10px; background: var(--grigio-1); }
   :global(.riga-carrello b) { display: block; font-weight: 600; }
-  :global(.riga-carrello small) { display: block; color: var(--voce); font-size: 0.8125rem; }
-  :global(.carrello-vuoto) { padding: 32px 0; display: grid; gap: 12px; justify-items: start; color: var(--voce); }
+  :global(.riga-carrello small) { display: block; color: var(--vetro-testo); font-size: 0.8125rem; }
+  :global(.carrello-vuoto) { padding: 32px 0; display: grid; gap: 12px; justify-items: start; }
 </style>

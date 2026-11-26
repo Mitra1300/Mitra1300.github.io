@@ -14,8 +14,18 @@ export const VOCI = [
   { href: '/campagna', etichetta: 'Campagna', id: 'campagna' },
 ];
 const VOCI_MENU = [...VOCI, { href: '/configura', etichetta: 'Configura la tua VERA', id: 'configura' }, { href: '/aiuto', etichetta: 'Aiuto', id: 'aiuto' }, { href: '/contatti', etichetta: 'Contatti', id: 'contatti' }];
+// Mappe di spostamento del vetro liquido, stirate sul box. Grigio 128 = nessuno spostamento.
+// Verticale (canale verde): verso il bordo basso scende a 0 e verso l'alto sale, così ciò che passa sotto i bordi
+// viene preso più verso l'interno, come al bordo di una lente. Orizzontale (canale rosso): lo stesso sui lati.
+const mappa = (x2: number, y2: number, stops: [number, string][]) => 'data:image/svg+xml,' + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" y1="0" x2="${x2}" y2="${y2}">` +
+  stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('') +
+  '</linearGradient></defs><rect width="100" height="100" fill="url(#g)"/></svg>'
+);
+const mappaAltoBasso = mappa(0, 1, [[0, 'rgb(128,190,128)'], [0.2, 'rgb(128,128,128)'], [0.5, 'rgb(128,128,128)'], [1, 'rgb(128,0,128)']]);
+const mappaLati = mappa(1, 0, [[0, 'rgb(230,128,128)'], [0.07, 'rgb(128,128,128)'], [0.93, 'rgb(128,128,128)'], [1, 'rgb(26,128,128)']]);
 ---
-<header class="testata">
+<header class="testata vetro vetro--liquido">
   <div class="wrap testata-barra">
     <a class="salta" href="#contenuto">Vai al contenuto</a>
     <button class="pulsante-icona testata-menu" type="button" data-apri-menu aria-label="Apri il menu" aria-expanded="false" aria-controls="menu-mobile">
@@ -48,10 +58,21 @@ const VOCI_MENU = [...VOCI, { href: '/configura', etichetta: 'Configura la tua V
     var misura = function () { document.documentElement.style.setProperty('--testata-reale', t.offsetHeight + 'px'); };
     misura();
     if ('ResizeObserver' in window) new ResizeObserver(misura).observe(t);
+    // la rifrazione del vetro (backdrop-filter con filtro SVG) la disegna bene solo Chromium; altrove resta il vetro di base
+    var ua = navigator.userAgentData;
+    if (ua && ua.brands && ua.brands.some(function (b) { return /Chromium/.test(b.brand); })) document.documentElement.classList.add('has-vetro-liquido');
   })();
 </script>
+<svg class="vetro-filtri" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="vetro-liquido" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feImage href={mappaAltoBasso} x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="mappaY" />
+    <feImage href={mappaLati} x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="mappaX" />
+    <feDisplacementMap in="SourceGraphic" in2="mappaY" scale="44" xChannelSelector="R" yChannelSelector="G" result="piegaY" />
+    <feDisplacementMap in="piegaY" in2="mappaX" scale="36" xChannelSelector="R" yChannelSelector="G" />
+  </filter>
+</svg>
 
-<dialog class="menu-mobile" id="menu-mobile" aria-label="Menu">
+<dialog class="menu-mobile vetro" id="menu-mobile" aria-label="Menu">
   <div class="menu-mobile-dentro wrap">
     <div class="menu-mobile-testa">
       <a class="testata-logo" href="/" aria-label="VERA, pagina iniziale"><Logo /></a>
@@ -66,10 +87,12 @@ const VOCI_MENU = [...VOCI, { href: '/configura', etichetta: 'Configura la tua V
 </dialog>
 
 <style>
-  .testata { position: sticky; top: 0; z-index: var(--z-testata); background: var(--bianco); }
+  /* fondo: vetro (classe .vetro in global.css); la pagina le scorre sotto e si intravede sfocata */
+  .testata { position: sticky; top: 0; z-index: var(--z-testata); }
+  .vetro-filtri { position: absolute; width: 0; height: 0; overflow: hidden; }
   .testata-barra { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; padding-block: 18px 14px; min-height: var(--testata); }
   .testata-nav { display: grid; justify-items: start; gap: 2px; }
-  .testata-nav a { font-size: 0.9375rem; color: var(--voce); min-height: 26px; display: inline-flex; align-items: center; gap: 8px; transition: color 160ms ease; }
+  .testata-nav a { font-size: 0.9375rem; color: var(--vetro-testo); /* sul vetro: un grigio appena più scuro del grigio voce, per il contrasto */ min-height: 26px; display: inline-flex; align-items: center; gap: 8px; transition: color 160ms ease; }
   .testata-nav a[aria-current='page'] { color: var(--nero); font-weight: 600; }
   /* il pallino accanto alla voce attiva, come nel video */
   .testata-nav a[aria-current='page']::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--fucsia); }
@@ -80,21 +103,23 @@ const VOCI_MENU = [...VOCI, { href: '/configura', etichetta: 'Configura la tua V
   .contatore { min-width: 22px; height: 22px; padding: 0 6px; border-radius: var(--pillola); background: var(--nero); color: var(--bianco); font-size: 0.75rem; font-weight: 700; display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; }
   .testata-menu { display: none; }
   @media (max-width: 860px) {
-    .testata-barra { grid-template-columns: auto 1fr auto; align-items: center; padding-block: 12px; }
+    /* stessa griglia 1fr | auto | 1fr del desktop: il logo sta al centro della pagina anche se menu (46 px) e carrello (76 px) sono larghi diversi */
+    .testata-barra { align-items: center; padding-block: 12px; }
     .testata-nav { display: none; }
-    .testata-menu { display: inline-flex; }
+    .testata-menu { display: inline-flex; justify-self: start; }
     .testata-etichetta { display: none; }
     .testata-logo :global(svg) { height: 24px; }
   }
 
-  .menu-mobile { margin: 0; width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border: 0; padding: 0; background: var(--bianco); color: var(--nero);
+  .menu-mobile { margin: 0; width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border: 0; padding: 0; color: var(--nero); /* fondo: vetro (classe .vetro) */
     opacity: 0; transition: opacity 160ms ease, overlay 160ms allow-discrete, display 160ms allow-discrete; }
+  .menu-mobile::backdrop { background: transparent; }
   .menu-mobile[open] { opacity: 1; transition-duration: 220ms; }
   @starting-style { .menu-mobile[open] { opacity: 0; } }
   .menu-mobile-dentro { padding-block: 12px 32px; display: grid; gap: 24px; }
   .menu-mobile-testa { display: flex; justify-content: space-between; align-items: center; }
   .menu-mobile nav { display: grid; }
   .menu-mobile nav a { font-family: var(--f-titoli); font-weight: 700; font-size: clamp(1.75rem, 8vw, 2.5rem); letter-spacing: -0.03em; min-height: 60px; display: flex; align-items: center; border-bottom: 1px solid var(--grigio-2); }
-  .menu-mobile nav a[aria-current='page'] { color: var(--voce); }
+  .menu-mobile nav a[aria-current='page'] { color: var(--vetro-testo); }
 </style>
 

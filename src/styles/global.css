@@ -309,6 +309,31 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 .domanda-risposta { padding: 0 48px 24px 0; color: var(--voce); max-width: 65ch; }
 .domanda-risposta strong { color: var(--nero); }
 
+/* ---------- vetro (prova, Rifinitura): «ciò che sta sopra il colore è traslucido» (DESIGN.md, regola del vetro) ----------
+   Solo dove dietro scorre qualcosa: testata ferma in alto, barra del configuratore. Fermo, non si muove da solo.
+   Velo bianco al 70% con un riflesso di luce nella metà alta (gradiente bianco che sfuma), filo di luce sul bordo alto,
+   filo più tenue sul bordo basso e bordo bianco traslucido; nessuna ombra (il sistema è piatto).
+   Contrasto: sopra una sezione nera sfocata il velo diventa grigio (circa #B3B3B3); il testo grigio voce scenderebbe a 3,8:1,
+   per questo il testo secondario sul vetro usa --vetro-testo (#444, voce mescolato al nero), che regge 4,6:1. */
+:root {
+  --vetro-velo: rgb(255 255 255 / 0.7);
+  --vetro-luce: linear-gradient(to bottom, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0) 55%);
+  --vetro-sfoca: blur(14px) saturate(1.9);
+  --vetro-testo: color-mix(in srgb, var(--voce) 80%, var(--nero));
+}
+.vetro {
+  background: var(--vetro-luce), var(--vetro-velo);
+  -webkit-backdrop-filter: var(--vetro-sfoca); backdrop-filter: var(--vetro-sfoca);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(255 255 255 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.45);
+}
+/* rifrazione «liquida» su tutti i bordi: filtro SVG #vetro-liquido (in Testata.astro), solo su Chromium (classe messa da Testata) */
+.has-vetro-liquido .vetro--liquido { backdrop-filter: var(--vetro-sfoca) url(#vetro-liquido); }
+/* chi chiede meno trasparenza al sistema (su Windows: «Effetti di trasparenza» spenti) ha un vetro un po' più coprente:
+   come per il movimento ridotto, non si spegne tutto (lezione globale), si attenua; la rifrazione resta */
+@media (prefers-reduced-transparency: reduce) {
+  :root { --vetro-velo: rgb(255 255 255 / 0.78); --vetro-sfoca: blur(16px) saturate(1.7); }
+}
+
 /* ---------- movimento ridotto: spegne solo ciò che si muove da solo ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

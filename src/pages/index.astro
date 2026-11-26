@@ -71,7 +71,7 @@ const charmVeri = CHARM.slice(0, 3); // i tre fotografati nella presentazione
         ))}
       </div>
       <div class="archi-contenitore">
-        <button type="button" class="pulsante-icona freccia-fila freccia-sx" data-scorri="-1" aria-label="Vista precedente"><Icona nome="freccia-sx" /></button>
+        <button type="button" class="pulsante-icona vetro freccia-fila freccia-sx" data-scorri="-1" aria-label="Vista precedente"><Icona nome="freccia-sx" /></button>
         <ul class="archi" data-archi tabindex="0" aria-label="Tre viste di VERA nel colore scelto">
           {VISTE.map((v) => (
             <li class="arco">
@@ -79,7 +79,7 @@ const charmVeri = CHARM.slice(0, 3); // i tre fotografati nella presentazione
             </li>
           ))}
         </ul>
-        <button type="button" class="pulsante-icona freccia-fila freccia-dx" data-scorri="1" aria-label="Vista successiva"><Icona nome="freccia-dx" /></button>
+        <button type="button" class="pulsante-icona vetro freccia-fila freccia-dx" data-scorri="1" aria-label="Vista successiva"><Icona nome="freccia-dx" /></button>
       </div>
       <div class="fascia-piede">
         <p class="fascia-prezzo"><span data-nome-colore>VERA {COLORE_INIZIALE.nome}</span> · <span class="prezzo">{euro(PREZZI.dispositivo)}</span></p>
@@ -191,7 +191,7 @@ const charmVeri = CHARM.slice(0, 3); // i tre fotografati nella presentazione
   /* il cambio colore nasce da un clic: col movimento ridotto resta la dissolvenza, senza sfocatura */
   @media (prefers-reduced-motion: reduce) { .arco img.cambia { filter: none; } }
   .freccia-fila:disabled { opacity: 0.35; }
-  .freccia-fila { position: absolute; top: 50%; transform: translateY(-50%); z-index: 1; background: var(--bianco); border-color: var(--nero); display: none; }
+  .freccia-fila { position: absolute; top: 50%; transform: translateY(-50%); z-index: 1; border-color: var(--nero); display: none; } /* fondo: vetro sopra il colore della fascia */
   .freccia-sx { left: -8px; } .freccia-dx { right: -8px; }
   .fascia-piede { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-top: clamp(24px, 3vw, 40px); }
   .fascia-prezzo { margin: 0; font-family: var(--f-titoli); font-weight: 700; font-size: clamp(1.25rem, 2vw, 1.75rem); letter-spacing: -0.02em; }
