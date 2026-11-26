@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Verifica della Fase 6: tutte le pagine, a 1440 e 375 px, con movimento attivo e ridotto (agent-browser, Chromium).
-# Per ogni pagina: sbordamento orizzontale, numero di h1, immagini rotte, sottolineature fuori da .link,
+# Per ogni pagina: sbordamento orizzontale, numero di h1, immagini rotte o ferme in attesa sullo schermo, sottolineature fuori da .link,
 # obiettivi sotto 24 px, animazioni infinite ancora in corso (col movimento ridotto devono essere 0), errori della pagina.
 # Con il movimento attivo salva anche gli screenshot interi in ../consegna/screenshot/<desktop|telefono>/.
 # Uso (con il sito acceso su localhost:4321): bash scripts/verifica-sito.sh
@@ -17,6 +17,7 @@ CONTROLLO='(() => {
     sborda: d.scrollWidth > d.clientWidth + 1,
     h1: document.querySelectorAll("h1").length,
     rotte: [...document.images].filter(i => i.complete && i.naturalWidth === 0 && i.src).length,
+    inAttesa: [...document.images].filter(i => { const r = i.getBoundingClientRect(); return i.getAttribute("src") && !i.complete && r.width > 0 && r.top < innerHeight && r.bottom > 0; }).length, // sullo schermo ma mai caricate (es. loading=lazy clonate da un template)
     sottolineati: [...document.querySelectorAll("a,button,h1,h2,h3,summary,legend")].filter(e => getComputedStyle(e).textDecorationLine.includes("underline") && !e.classList.contains("link")).length,
     piccoli: [...document.querySelectorAll("main button, main summary, main a.pulsante, main .pulsante-icona")].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height < 24; }).length,
     animazioniInfinite: inf.length

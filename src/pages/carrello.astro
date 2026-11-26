@@ -57,7 +57,7 @@ import Icona from '../components/Icona.astro';
 
     <template data-carrello-modello>
       <li class="carrello-articolo">
-        <img class="carrello-articolo-img" src="" alt="" width="96" height="118" loading="lazy" decoding="async" />
+        <img class="carrello-articolo-img" src="" alt="" width="96" height="118" decoding="async" /><!-- niente loading="lazy": nelle righe clonate dal template Chrome non avvia mai il caricamento -->
         <div class="carrello-articolo-testo">
           <h3 class="carrello-articolo-nome" data-a-titolo></h3>
           <p class="piccolo voce" data-a-sotto></p>

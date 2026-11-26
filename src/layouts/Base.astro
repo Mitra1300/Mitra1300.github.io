@@ -128,7 +128,7 @@ const { titolo, descrizione, attiva, noindex = false } = Astro.props;
         }
         box.innerHTML = righe.map((r, i) => { const x = nomeRiga(r); return `
           <div class="riga-carrello">
-            <img src="${x.img}" alt="" width="72" height="88" loading="lazy">
+            <img src="${x.img}" alt="" width="72" height="88" decoding="async">
             <div><b>${x.titolo}</b><small>${x.sotto} · quantità ${r.qta}</small></div>
             <div><span class="prezzo">${euro(prezzoRiga(r))}</span><br><button type="button" class="pulsante-icona" data-togli="${i}" aria-label="Togli ${x.titolo} dal carrello">Togli</button></div>
           </div>`; }).join('');

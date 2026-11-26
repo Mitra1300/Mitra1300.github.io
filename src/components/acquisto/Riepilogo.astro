@@ -13,7 +13,7 @@ const { modifica = true } = Astro.props;
   <ul class="riepilogo-righe" data-riepilogo-righe></ul>
   <template data-riepilogo-modello>
     <li class="riepilogo-riga">
-      <img src="" alt="" width="56" height="68" loading="lazy" decoding="async" />
+      <img src="" alt="" width="56" height="68" decoding="async" /><!-- niente loading="lazy": righe clonate dal template -->
       <div class="riepilogo-nome">
         <span class="riepilogo-nome-titolo" data-r-titolo></span>
         <span class="riepilogo-nome-sotto" data-r-sotto></span>
