@@ -10,7 +10,7 @@ PAGINE="/ /negozio /vera-azzurro /vera-fucsia /vera-giallo /vera-lime /charm /co
 PREPARA='localStorage.setItem("vera-carrello-v1", JSON.stringify([{ tipo: "dispositivo", colore: "fucsia", charm: "charm-3", qta: 1 }, { tipo: "charm", charm: "charm-1", qta: 2 }])); sessionStorage.setItem("vera-checkout-v1", JSON.stringify({ email: "prova@esempio.test", nome: "Prova", cognome: "Utente", via: "Via Roma 12", cap: "20121", citta: "Milano", provincia: "MI", spedizione: "standard" })); "ok"'
 EAGER='(async () => { document.querySelectorAll("img[loading=lazy]").forEach(i => i.loading = "eager"); await Promise.all([...document.images].map(i => i.complete ? 1 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 4000); }))); return "ok"; })()'
 for FORMATO in desktop telefono; do
-  S="consegna-$FORMATO"
+  S="consegna-$FORMATO-$(date +%s)" # nome sempre nuovo: una sessione riusata può mostrare pagine vecchie dalla cache
   agent-browser --headed --session "$S" open "$BASE/" >/dev/null 2>&1
   if [ "$FORMATO" = desktop ]; then agent-browser --session "$S" set viewport 1440 900 >/dev/null; else agent-browser --session "$S" set viewport 375 812 2 >/dev/null; fi
   agent-browser --session "$S" eval "$PREPARA" >/dev/null
