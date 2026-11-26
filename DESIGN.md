@@ -1,47 +1,304 @@
-# VERA, sistema visivo
+---
+name: VERA
+description: Sito del dispositivo speculativo VERA. «Non per dire, ma per davvero».
+colors:
+  nero: "#000000"
+  bianco: "#FFFFFF"
+  fucsia: "#F82DBB"
+  lime: "#9AF51B"
+  giallo: "#FFEE00"
+  azzurro: "#009ADE"
+  grigio-1: "#F2F2F2"
+  grigio-2: "#E3E3E3"
+  voce: "#555555"
+  errore: "#B3006B"
+typography:
+  display:
+    fontFamily: "CashMarket, Geist, Helvetica Neue, Arial, sans-serif"
+    fontSize: "8.6cqi"
+    fontWeight: 700
+    lineHeight: 0.95
+    letterSpacing: "-0.03em"
+  headline:
+    fontFamily: "CashMarket, Geist, Helvetica Neue, Arial, sans-serif"
+    fontSize: "clamp(2.5rem, 6vw, 5.5rem)"
+    fontWeight: 700
+    lineHeight: 0.95
+    letterSpacing: "-0.035em"
+  headline-sezione:
+    fontFamily: "CashMarket, Geist, Helvetica Neue, Arial, sans-serif"
+    fontSize: "clamp(2rem, 4vw, 3.5rem)"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.03em"
+  title:
+    fontFamily: "CashMarket, Geist, Helvetica Neue, Arial, sans-serif"
+    fontSize: "clamp(1.25rem, 2vw, 1.625rem)"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.02em"
+  body:
+    fontFamily: "Geist, Helvetica Neue, Arial, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.55
+  pensiero:
+    fontFamily: "Geist, Helvetica Neue, Arial, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 300
+    lineHeight: 1.55
+  label:
+    fontFamily: "Geist, Helvetica Neue, Arial, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 600
+    lineHeight: 1
+rounded:
+  fascia: "0px"
+  campo: "10px"
+  r: "16px"
+  arco: "999px 999px 28px 28px"
+  pillola: "999px"
+spacing:
+  unita: "8px"
+  griglia: "24px"
+  margine: "clamp(20px, 5vw, 80px)"
+  larghezza: "1280px"
+  sezione: "clamp(64px, 9vw, 128px)"
+  testata: "76px"
+components:
+  pulsante:
+    backgroundColor: "{colors.nero}"
+    textColor: "{colors.bianco}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pillola}"
+    padding: "0 8px 0 22px"
+    height: "48px"
+  pulsante-hover:
+    backgroundColor: "#262626"
+  pulsante-premuto:
+    backgroundColor: "#3A3A3A"
+  pulsante-secondario:
+    backgroundColor: "transparent"
+    textColor: "{colors.nero}"
+    rounded: "{rounded.pillola}"
+    padding: "0 22px"
+    height: "48px"
+  pulsante-icona:
+    backgroundColor: "transparent"
+    textColor: "{colors.nero}"
+    rounded: "{rounded.pillola}"
+    padding: "0 12px"
+    size: "44px"
+  scheda-colore:
+    backgroundColor: "transparent"
+    textColor: "{colors.nero}"
+    typography: "{typography.title}"
+    rounded: "{rounded.pillola}"
+    padding: "0 22px"
+    height: "48px"
+  scheda-colore-attiva:
+    backgroundColor: "{colors.nero}"
+  campione:
+    rounded: "{rounded.pillola}"
+    size: "44px"
+  campo:
+    backgroundColor: "{colors.bianco}"
+    textColor: "{colors.nero}"
+    rounded: "{rounded.campo}"
+    padding: "13px 16px"
+    height: "52px"
+  riquadro:
+    backgroundColor: "{colors.grigio-1}"
+    rounded: "{rounded.r}"
+    padding: "clamp(20px, 3vw, 32px)"
+  arco:
+    rounded: "{rounded.arco}"
+---
 
-Fondamenta del sito (Fase 1). Il «mondo» della home, composto sul video di riferimento, si definisce nella Fase 3 e si aggiunge qui. Fonti: presentazione Figma del Gruppo 08 (slide Palette, Font, Logo), `../VERA_libreria/01_brand/`, `../LEZIONI.md`. Il kit di taste non è collegato: ne sono riprese solo le regole elencate in LEZIONI.md.
+# Design System: VERA
 
-## Colore
+Fonti: presentazione Figma del Gruppo 08 (slide Palette, Font, Logo), `../VERA_libreria/01_brand/`, `../LEZIONI.md` e il codice costruito (`src/styles/global.css`, `src/layouts/Base.astro`, `src/components/`, la home `src/pages/index.astro`, `src/scripts/vera3d.ts`). Le fondamenta valgono dalla Fase 1; il mondo della home è stato costruito e approvato nella Fase 3. Il kit di taste non è collegato: ne sono riprese solo le regole elencate in LEZIONI.md. Le intestazioni delle otto sezioni restano in inglese perché gli strumenti che leggono DESIGN.md le riconoscono per nome.
 
-| Token | Valore | Uso |
-|---|---|---|
-| `--bianco` | #FFFFFF | fondo di tutte le pagine |
-| `--nero` | #000000 | testo, pulsante principale, fasce scure |
-| `--grigio-1` | #F2F2F2 | superfici leggere (campi, riquadri) |
-| `--grigio-2` | #E3E3E3 | filetti e bordi |
-| `--voce` | #555555 | testo secondario (7,5:1 sul bianco) |
-| `--fucsia` `--lime` `--giallo` `--azzurro` | #F82DBB #9AF51B #FFEE00 #009ADE | prodotto, campioni, fasce di colore, campagne |
-| `--errore` | #B3006B | errori dei moduli, sempre con testo |
+## Overview
 
-I quattro colori del brand non fanno da colore d'azione: sul bianco giallo e lime non reggono il contrasto. Le azioni sono nere. Su un fondo colorato il testo è nero (sul giallo, sul lime e sull'azzurro), oppure bianco solo se il contrasto regge.
+**Creative North Star: «Il manifesto con il corpo in mezzo»**
 
-## Tipografia
+VERA è un manifesto tipografico: parole enormi in CashMarket su bianco pieno e, in mezzo alle parole, l'oggetto vero, che segue il cursore senza mai coprirle. Il sito mette in relazione ciò che si dice (la tipografia) con ciò che si sente (il dispositivo, i charm fotografati, il colore che riempie una fascia). La struttura della home viene dal video di riferimento «HUSH»: hero tipografica con il prodotto sopra, fascia di colore con i prodotti in cornici ad arco, collage con il logo gigante, fondo bianco, pochissimo testo.
 
-- **CashMarket Bold Rounded** (`--f-titoli`, file in `public/fonts/`, © Cash App): titoli, parola gigante, frasi delle campagne. Un solo peso. Spaziatura tra -0,02 e -0,04 em, mai più stretta.
-- **Geist** (`--f-testo`, SIL OFL): testo, interfaccia, numeri. Light 300 per i «pensieri», 400 per il testo, 500-600 per l'interfaccia.
-- Scala: h1 `clamp(2.5rem, 6vw, 5.5rem)`, h2 `clamp(2rem, 4vw, 3.5rem)`, h3 `clamp(1.25rem, 2vw, 1.625rem)`, testo 1rem/1.55, piccolo 0.875rem. Giustezza del testo 60-70 caratteri. Numeri tabellari per prezzi e quantità.
+La densità è bassa: poche frasi, tutte dai testi ufficiali, e grandi aree di bianco. Il colore non decora: i quattro colori del brand sono i colori del dispositivo e compaiono dove compare VERA. Il nero fa le azioni. La profondità viene dall'oggetto 3D e dalla traslucenza, non dalle ombre.
 
-## Spazio e griglia
+Rifiuti confermati: la landing a schede tutte uguali, l'hero con la foto di sfondo, il dispositivo o le persone disegnati in SVG, il rosa cipria di HUSH, testi inventati o in inglese.
 
-- Unità 8 px. Contenitore `.wrap` largo `min(100% - 2 × margine, 1280px)`, margine `clamp(20px, 5vw, 80px)`: bordi sinistro e destro uguali ovunque.
-- Griglia a 12 colonne con spazio di 24 px da 1024 px in su; sotto si impila.
-- Raggi: 0 per le fasce a tutta larghezza; 16 px per riquadri e immagini; 999 px per pulsanti e campioni.
+**Key Characteristics:**
+- Pay-off gigante in CashMarket diviso attorno a una colonna centrale riservata al modello 3D.
+- Bianco pieno e nero; un solo colore del brand alla volta, quello del dispositivo scelto.
+- Pillola nera con la freccia nel cerchio come unica azione principale.
+- Cornici ad arco traslucide sopra la fascia di colore.
+- Prodotto e charm veri, fotografati o in 3D, sempre grandi.
+- Movimento guidato dall'utente sempre attivo; movimento automatico solo dove il sistema lo consente.
 
-## Componenti
+## Colors
 
-- **Pulsante principale**: pillola nera, testo bianco, 48 px di altezza, con freccia in un cerchio (dal video). **Secondario**: contorno nero. **Link nel testo**: sottolineato, ed è l'unica sottolineatura ammessa.
-- **Stati**: al passaggio del mouse cambia il colore di fondo; alla pressione si scurisce. Nessuna riduzione né rimbalzo, nessuna sottolineatura animata. Focus: anello nero di 2 px con 3 px di distacco.
-- **Intestazione** (dal video): navigazione impilata a sinistra, logo al centro, carrello a destra; sul telefono menu a tutto schermo.
-- **Moduli**: etichetta sopra, aiuto e errore sotto il campo, testo a 16 px, `role="status"` per gli esiti.
-- **File di contenuti**: scorrimento orizzontale nativo, con frecce per mouse e tastiera.
+Bianco e nero come struttura, quattro colori saturi del dispositivo come materia, mai come colore d'azione.
 
-## Movimento
+### Primary
+- **Nero** (`nero`): testo, pulsante principale, scheda colore attiva, fasce scure (piè di pagina), anello di focus, selezione del testo. Al passaggio del mouse il pulsante passa a #262626, alla pressione a #3A3A3A.
 
-- Curve: uscita `cubic-bezier(.23,1,.32,1)`, spostamenti `cubic-bezier(.77,0,.175,1)`. Durate: 150-200 ms per gli stati, fino a 420 ms per i cassetti. L'uscita è più rapida dell'entrata.
-- **Movimento ridotto** (`prefers-reduced-motion`, classe `motion-ridotto` su `<html>`): si spengono solo i movimenti automatici (fluttuazione, animazioni a ciclo, entrate). Restano il 3D che segue il cursore, il trascinamento e lo scorrimento delle file.
-- Un solo momento costruito per pagina.
+### Colori del dispositivo
+- **Fucsia** (`fucsia`): colore iniziale della fascia in home, colore del logo gigante del collage e del logo nel piè di pagina, pallino accanto alla voce attiva della navigazione, colore della frase del charm al passaggio del mouse.
+- **Lime** (`lime`), **Giallo** (`giallo`), **Azzurro** (`azzurro`): con il fucsia, i quattro colori traslucidi di VERA. Riempiono la fascia colore, i campioni, i gusci del modello 3D, le campagne.
 
-## Superfici del browser
+### Neutral
+- **Bianco** (`bianco`): fondo di tutte le pagine e della testata.
+- **Grigio chiaro** (`grigio-1`): superfici leggere, campi, riquadri, stato premuto del pulsante a icona.
+- **Grigio filetto** (`grigio-2`): filetti, bordi, bordo a riposo del pulsante a icona.
+- **Voce** (`voce`): testo secondario, voci di navigazione non attive, micro-titolo della hero (7,5:1 sul bianco).
+- **Errore** (`errore`): errori dei moduli, sempre accompagnato da testo.
+- Il «what if» del collage parte da un grigio #767676 (4,5:1 sul bianco) e arriva al nero: è un valore della sola animazione di scurimento, non un token di uso generale.
 
-Selezione nera con testo bianco, cursore di testo nero, barra di scorrimento sottile grigia, anello di focus nero, sottolineatura con distacco di 0,18 em.
+### Named Rules
+**La regola del colore che è il prodotto.** I quattro colori del brand compaiono dove compare VERA: fascia, campioni, gusci, campagne, logo. Non fanno da colore d'azione, perché sul bianco giallo e lime non reggono il contrasto: le azioni sono nere.
+
+**La regola della fascia.** La fascia colore prende il colore da una sola variabile (`--c`) impostata sulla sezione; le schede la cambiano con una transizione di 240 ms sullo sfondo. Tutto ciò che sta sulla fascia è nero (testo, bordi, pillole), così regge su fucsia, lime, giallo e azzurro; la scheda attiva rovescia il rapporto, fondo nero e testo nel colore `--c`.
+
+**La regola del testo sul colore.** Su un fondo colorato il testo è nero; bianco solo se il contrasto regge. Le coppie di colori dei manifesti si usano solo per testo grande.
+
+## Typography
+
+**Display Font:** CashMarket Bold Rounded (con Geist, Helvetica Neue, Arial)
+**Body Font:** Geist (con Helvetica Neue, Arial), caricato da Google Fonts, pesi 300-700
+
+**Character:** un grassetto arrotondato, pieno e un po' infantile, che parla forte come un manifesto alla fermata; accanto, un grottesco neutro e preciso per tutto ciò che si legge o si usa.
+
+### Hierarchy
+- **Display** (CashMarket 700, `8.6cqi`, 0,95, -0,03 em): solo il pay-off della hero, dimensionato sulla larghezza del suo contenitore. Al telefono sale a `11.5cqi` e ogni riga resta intera.
+- **Headline** (CashMarket 700, `clamp(2.5rem, 6vw, 5.5rem)`, 0,95, -0,035 em): h1 delle pagine interne. In home l'h1 è volutamente piccolo (`clamp(1.375rem, 2vw, 1.75rem)`, 1,1) perché la voce grande è il pay-off.
+- **Headline di sezione** (CashMarket 700, `clamp(2rem, 4vw, 3.5rem)`, 1, -0,03 em): h2; il «what if» del collage usa `clamp(2rem, 3.6vw, 3.25rem)` con interlinea 1,02.
+- **Title** (CashMarket 700, `clamp(1.25rem, 2vw, 1.625rem)`, -0,02 em): h3, schede colore (`clamp(1.125rem, 2vw, 1.625rem)`), prezzo della fascia, frasi dei charm, pay-off del piè di pagina, voci del menu mobile.
+- **Body** (Geist 400, 1rem, 1,55): testo corrente, giustezza 60-70 caratteri (`max-width` 52-65 ch). Il paragrafo del collage sale a `clamp(1.0625rem, 1.3vw, 1.25rem)`.
+- **Pensiero** (Geist 300): i «pensieri», le frasi sussurrate.
+- **Label** (Geist 600, 0.9375rem): pulsanti, etichette dei campi, voce attiva della navigazione. Testo piccolo 0.875rem/1,45.
+
+### Named Rules
+**La regola del peso unico.** CashMarket ha un solo peso (Bold Rounded, 700) e si usa sempre in grassetto, con spaziatura tra -0,02 e -0,04 em, mai più stretta: con CashMarket le lettere si toccano presto.
+
+**La regola delle cqi.** La tipografia gigante si misura sul contenitore (`container-type: inline-size`, unità `cqi`), non sulla finestra: così il pay-off riempie esattamente le colonne laterali della hero a ogni larghezza.
+
+**La regola dei numeri.** Prezzi e quantità usano numeri tabellari e non vanno mai a capo.
+
+## Layout
+
+- Unità 8 px. Contenitore `.wrap` largo `min(100% - 2 × margine, larghezza)`: bordi sinistro e destro uguali ovunque.
+- Griglia a 12 colonne con spazio di 24 px da 1024 px in su; sotto si impila. Le sezioni hanno un respiro verticale di `clamp(64px, 9vw, 128px)`.
+- Punti di rottura osservati: 760 px (hero del telefono), 860 px (testata, fascia, collage, collezione), 1024 px (griglia a 12).
+
+### La home, dall'alto in basso
+1. **Hero** (altezza `100svh` meno la testata). Una griglia a tre colonne `1fr | 34% | 1fr`: le parole del pay-off stanno nelle colonne laterali, allineate verso il centro («non per | dire,» / «ma per | davvero»), e la colonna centrale del 34% è riservata a VERA 3D (altezza `min(56svh, 560px)`). Sotto, una riga a `5fr | 7fr`: a sinistra il micro-titolo in grigio voce (riga ufficiale della campagna), a destra h1 piccolo, prezzo e pillola «Scegli il tuo colore». **Al telefono** (sotto 760 px) le righe restano intere e si impilano: «non per dire,» sopra il modello, il modello (altezza `min(44svh, 380px)`), «ma per davvero» sotto.
+2. **Fascia colore**. Sfondo `--c` a tutta larghezza, schede colore centrate in alto, tre cornici ad arco affiancate (ognuna un terzo, spazio 20 px) con le tre viste del render, e un piede con nome e prezzo a sinistra e la pillola «Vedi VERA [colore]» a destra. Sotto 860 px gli archi diventano una fila che scorre (74% ciascuno) con le frecce.
+3. **Collage**. Testo a sinistra (6 colonne: «what if» che si scurisce, paragrafo dell'interazione, pulsante secondario), foto della campagna a destra (6 colonne, raggio 16 px). Lo chiude il logo a tutta larghezza in fucsia, con due charm traslucidi appesi dall'alto nelle zone libere tra le lettere, mai sopra un testo.
+4. **Collezione dei charm**. Testata a `7fr | 5fr` (h2 e frase con il prezzo), poi tre charm scontornati direttamente sul bianco, grandi (proporzione 5:6), ognuno con la sua frase in CashMarket, e la pillola «Configura la tua VERA». Al telefono una colonna.
+
+### Named Rules
+**La regola della colonna riservata.** Il modello 3D vive in una colonna sua; il testo non può finirci sotto a nessuna larghezza. Qualunque oggetto sopra la tipografia ha un'area riservata verificata da 320 px in su.
+
+**La regola della fila nativa.** Ogni fila di contenuti scorre con dito, rotella e frecce anche senza JavaScript (`overflow-x: auto` con aggancio); le frecce sono un aiuto in più, non l'unico modo.
+
+## Elevation & Depth
+
+Il sistema è piatto. La profondità la danno il modello 3D (vetro colorato traslucido con ambiente di luce) e la traslucenza delle cornici ad arco (bianco al 32% con filetto interno bianco al 55%) sopra la fascia colore. Non ci sono ombre su pulsanti, riquadri o immagini.
+
+### Shadow Vocabulary
+- **Charm appeso** (`filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.18))`): solo sui charm scontornati che pendono sopra il logo, per staccarli dal colore pieno.
+- **Anello del campione** (`box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12)`, selezionato con anello bianco di 3 px e nero di 5 px): è un bordo, non un'elevazione.
+
+### Named Rules
+**La regola del vetro.** Ciò che sta sopra il colore è traslucido, non sollevato: il dispositivo è di plastica traslucida, e le superfici che lo incorniciano ne riprendono la materia.
+
+## Shapes
+
+- **Pillola** (999 px): pulsanti, schede colore, pulsanti a icona, contatore del carrello, campioni (cerchi).
+- **Arco** (`999px 999px 28px 28px`, proporzione 4:5): le cornici dei render sulla fascia colore, dal video di riferimento. La cima è un semicerchio, la base appena arrotondata.
+- **Riquadro e immagine** (16 px): riquadri grigi, foto della campagna.
+- **Campo** (10 px): input, select, textarea.
+- **Fascia** (0): le sezioni a tutta larghezza non hanno raggio.
+- **Freccia nel cerchio**: cerchio di 32 px con bordo di 1,5 px nel colore del testo e freccia a tratto di 14 px, dentro la pillola.
+- Icone a tratto di 1,5 px su griglia 24 (stile Solar), sempre SVG in linea.
+
+## Components
+
+### Buttons
+Nero, pieno, sicuro; il clic si sente nel colore, mai nella forma.
+- **Shape:** pillola (999 px), altezza 48 px.
+- **Primary:** fondo nero, testo bianco Geist 600 0.9375rem, imbottitura `0 8px 0 22px` con la freccia nel cerchio a destra; senza freccia `0 22px`.
+- **Hover / Focus:** al passaggio del mouse #262626, alla pressione #3A3A3A, transizione di 160 ms sul colore. Focus: anello nero di 2 px con 3 px di distacco (bianco sui fondi scuri).
+- **Secondario:** contorno nero di 1,5 px su fondo trasparente; al passaggio diventa nero pieno.
+- **Pulsante a icona:** pillola di almeno 44 × 44 px, bordo grigio filetto che diventa nero al passaggio, fondo grigio chiaro alla pressione. Sulla fascia le frecce della fila sono bianche con bordo nero.
+
+### Schede colore
+Il titolo visivo della fascia sono le schede stesse.
+- **Style:** pillole di 48 px con bordo nero di 2 px, testo CashMarket nero su fondo trasparente.
+- **State:** attiva = fondo nero e testo nel colore della fascia (`aria-pressed`); al passaggio, velo nero all'8%. Cambio di fondo e testo in 240 ms. Focus: anello nero di 3 px.
+- **Effetto:** una scheda cambia `--c` della fascia, le tre viste negli archi (dissolvenza di 240 ms con sfocatura di 2 px; col movimento ridotto solo dissolvenza), nome, prezzo e link del pulsante.
+
+### Cornice ad arco
+- **Corner Style:** arco `999px 999px 28px 28px`, proporzione 4:5.
+- **Background:** bianco al 32% con filetto interno bianco al 55% sopra il colore della fascia.
+- **Contenuto:** il render scontornato, `object-fit: contain`, appoggiato in basso (altezza 96%).
+
+### Campioni colore
+- Cerchi di 44 px nel colore `--c`, filetto interno nero al 12%; selezionato con doppio anello bianco 3 px e nero 5 px.
+
+### Inputs / Fields
+- **Style:** etichetta sopra (Geist 600), campo di almeno 52 px, bordo #BDBDBD di 1,5 px, raggio 10 px, testo a 16 px; aiuto ed errore sotto il campo.
+- **Focus:** bordo nero e anello nero di 2 px con 1 px di distacco.
+- **Error:** bordo e messaggio nel colore errore, messaggio in 600; gli esiti in `role="status"`.
+
+### Navigation
+- **Testata** (dal video), bianca e fissa in alto: voci impilate a sinistra in Geist 0.9375rem grigio voce, la voce attiva in nero 600 con un pallino fucsia di 7 px; logo al centro (28 px di altezza); carrello a destra come pulsante a icona con contatore nero.
+- **Telefono** (sotto 860 px): pulsante menu a sinistra che apre un foglio bianco a tutto schermo con voci in CashMarket separate da filetti grigi; dissolvenza di 220 ms in entrata e 160 ms in uscita.
+- **Piè di pagina** nero: logo fucsia, pay-off in CashMarket, quattro colonne di link (fucsia al passaggio), nota legale sul progetto speculativo e sul negozio simulato.
+
+### Superfici del browser
+- Selezione nera con testo bianco, cursore di testo nero, barra di scorrimento sottile grigia (nero al 35%), anello di focus nero, link «Vai al contenuto» a pillola nera che compare al focus.
+
+### VERA 3D (componente firma)
+Il modello vero (`vera.glb`, Draco) in vetro colorato traslucido. Mostra subito la foto statica del colore e la sostituisce con il modello quando è pronto (dissolvenza di 240 ms); senza WebGL resta la foto. Segue il cursore su tutta la hero con una molla a smorzamento critico (rigidità 70, smorzamento 16,7: arriva senza oscillare); al tocco si trascina in orizzontale con inerzia, lasciando libero lo scorrimento verticale. Il cambio di colore del guscio è un'interpolazione morbida. Fuori schermo non disegna.
+
+### Charm
+Foto vere, scontornate, in versione opaca (collezione, su bianco) e traslucida (appesi sopra il logo). In collezione, al passaggio del mouse il charm ruota di -3° in 240 ms e la frase diventa fucsia. Sopra il logo oscillano da soli (vedi Movimento).
+
+### Movimento
+- **Curve:** uscita `cubic-bezier(.23, 1, .32, 1)`, spostamenti `cubic-bezier(.77, 0, .175, 1)`, cassetti `cubic-bezier(.32, .72, 0, 1)`.
+- **Durate:** 160 ms per gli stati (colore di pulsanti e link), 240 ms per il cambio colore della fascia, delle schede e delle viste, fino a 420 ms per cassetti ed entrate. L'uscita è più rapida dell'entrata.
+- **Entrata del pay-off:** una volta sola al caricamento, lettera per lettera raggruppate per parola: ogni lettera sale di 0,18 em e compare in 420 ms con la curva d'uscita, ritardo `parola × 90 ms + lettera × 22 ms + 120 ms`. Il pay-off si chiude in meno di un secondo.
+- **Scurimento del «what if»:** le parole passano dal grigio #767676 al nero (220 ms ciascuna) in proporzione allo scorrimento, da quando il titolo entra a quando arriva poco sopra la metà dello schermo. È un cambio di colore guidato dall'utente, quindi resta attivo anche col movimento ridotto. Il testo intero resta per i lettori di schermo.
+- **Molla del 3D:** vedi VERA 3D. È guidata dall'utente, quindi resta attiva col movimento ridotto.
+- **Movimenti automatici:** l'oscillazione dei charm appesi (rotazione da -4° a 5°, cicli di 4,6 s e 5,4 s sfasati), la fluttuazione del modello 3D e l'animazione del suo schermo, l'entrata delle lettere. Tutti si spengono col movimento ridotto (`data-movimento-automatico`, classe `motion-ridotto` su `<html>`).
+- Un solo momento costruito per pagina: in home è lo scurimento del «what if», accanto alla firma permanente del 3D che segue il cursore.
+
+### Provenienza delle immagini
+Tutte le immagini vengono dalla libreria `../VERA_libreria/` (indice in `../VERA_libreria/README.md`): render scontornati del dispositivo nei quattro colori e nelle tre viste da `02_prodotto/render-scontornati/`, modello 3D da `02_prodotto/modello-3d/ricostruito/vera.glb`, foto della campagna da `05_campagna/`, logo da `01_brand/logo/`. Le foto dei charm (`03_charm/foto-vere/`, nel sito `public/img/charm-vere/`) sono ritagliate dalle slide 41-45 della presentazione Figma. Nessuna immagine è generata con AI.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** tenere la colonna centrale del 34% libera per VERA 3D e mettere le parole solo nelle colonne laterali; al telefono, sopra e sotto il modello.
+- **Do** misurare la tipografia gigante in `cqi` sul suo contenitore.
+- **Do** usare la pillola nera con la freccia nel cerchio per l'azione principale di ogni sezione, una sola per sezione.
+- **Do** colorare la fascia con la sola variabile `--c` e tenere nero tutto ciò che ci sta sopra.
+- **Do** incorniciare i render sulla fascia negli archi `999px 999px 28px 28px` traslucidi.
+- **Do** segnalare passaggio e pressione con il colore (160 ms per gli stati, 240 ms per il cambio colore).
+- **Do** sottolineare solo i link dentro un testo corrente (1,5 px, distacco 0,18 em, 2,5 px al passaggio).
+- **Do** far scorrere ogni fila in modo nativo, con frecce come aiuto aggiuntivo.
+- **Do** lasciare attivo col movimento ridotto tutto ciò che muove l'utente: 3D che segue il cursore, trascinamento, scorrimento delle file, scurimento legato allo scorrimento, cambi di colore.
+- **Do** prendere testi e immagini solo dalla libreria e dai testi ufficiali.
+
+### Don't:
+- **Don't** mettere sottolineature decorative su titoli, immagini, render, charm, poster o pulsanti, né sottolineature animate.
+- **Don't** usare `scale` o rimbalzi alla pressione.
+- **Don't** spegnere col movimento ridotto le interazioni guidate dall'utente; si spengono solo autoplay, oscillazioni, fluttuazioni, entrate, parallasse e scroll agganciato.
+- **Don't** lasciare che il modello 3D o un charm copra un testo, a nessuna larghezza.
+- **Don't** usare fucsia, lime, giallo o azzurro come colore di pulsanti o link sul bianco.
+- **Don't** usare CashMarket con spaziatura più stretta di -0,04 em né in un peso diverso dal grassetto.
+- **Don't** disegnare in SVG il dispositivo o le persone, né usare immagini generate con AI senza riferimento reale e approvazione.
+- **Don't** usare nomi di classe generici con due significati; le classi di stato sulla radice sono prefissate (`is-`, `has-`, `motion-`).

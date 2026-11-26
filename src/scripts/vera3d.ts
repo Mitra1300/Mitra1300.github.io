@@ -217,7 +217,7 @@ export function creaVisore(o: OpzioniVisore): Visore {
     ultimo = ora; t += dt;
     const calmo = ridotto();
 
-    // molla: rigidità 70, smorzamento 13 (quasi critico, un filo di rimbalzo al ritorno)
+    // molla: rigidità 70, smorzamento 16,7 (critico: arriva senza oscillare)
     let movimento = 0;
     for (const k of ['x', 'y'] as const) {
       const acc = (bersaglio[k] - incl[k]) * 70 - vel[k] * 16.7; // smorzamento critico: arriva senza oscillare (niente rimbalzo)

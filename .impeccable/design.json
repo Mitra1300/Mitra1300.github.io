@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-26T12:00:00Z",
+  "title": "Design System: VERA",
+  "extensions": {
+    "colorMeta": {
+      "nero": { "role": "primary", "displayName": "Nero", "canonical": "#000000", "tonalRamp": ["#000000", "#1a1a1a", "#262626", "#3a3a3a", "#555555", "#767676", "#bdbdbd", "#f2f2f2"] },
+      "fucsia": { "role": "dispositivo", "displayName": "Fucsia", "canonical": "#F82DBB", "tonalRamp": ["#3d0a2d", "#6a1250", "#9a1a74", "#c92298", "#f82dbb", "#fa6ccf", "#fca9e2", "#fee3f5"] },
+      "lime": { "role": "dispositivo", "displayName": "Lime", "canonical": "#9AF51B", "tonalRamp": ["#243a06", "#3f660b", "#5c9410", "#7bc416", "#9af51b", "#b8f85c", "#d6fb9c", "#f1fede"] },
+      "giallo": { "role": "dispositivo", "displayName": "Giallo", "canonical": "#FFEE00", "tonalRamp": ["#3d3900", "#6b6400", "#9c9200", "#cfc200", "#ffee00", "#fff34d", "#fff899", "#fffde0"] },
+      "azzurro": { "role": "dispositivo", "displayName": "Azzurro", "canonical": "#009ADE", "tonalRamp": ["#00253a", "#004166", "#006096", "#007ec2", "#009ade", "#4db8e8", "#99d5f2", "#e0f2fb"] },
+      "bianco": { "role": "neutral", "displayName": "Bianco", "canonical": "#FFFFFF" },
+      "grigio-1": { "role": "neutral", "displayName": "Grigio chiaro", "canonical": "#F2F2F2" },
+      "grigio-2": { "role": "neutral", "displayName": "Grigio filetto", "canonical": "#E3E3E3" },
+      "voce": { "role": "neutral", "displayName": "Voce", "canonical": "#555555" },
+      "errore": { "role": "neutral", "displayName": "Errore", "canonical": "#B3006B" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Solo il pay-off della hero, in cqi sul contenitore; 11.5cqi al telefono." },
+      "headline": { "displayName": "Headline", "purpose": "h1 delle pagine interne; in home l'h1 è piccolo perché la voce grande è il pay-off." },
+      "headline-sezione": { "displayName": "Headline di sezione", "purpose": "h2 e il «what if» del collage." },
+      "title": { "displayName": "Title", "purpose": "h3, schede colore, prezzo della fascia, frasi dei charm, voci del menu mobile." },
+      "body": { "displayName": "Testo", "purpose": "Testo corrente, 60-70 caratteri per riga." },
+      "pensiero": { "displayName": "Pensiero", "purpose": "Geist Light per le frasi sussurrate." },
+      "label": { "displayName": "Etichetta", "purpose": "Pulsanti, etichette dei campi, voce attiva della navigazione." }
+    },
+    "shadows": [
+      { "name": "charm-appeso", "value": "drop-shadow(0 18px 24px rgba(0, 0, 0, 0.18))", "purpose": "Solo sui charm scontornati appesi sopra il logo gigante." },
+      { "name": "arco-filetto", "value": "inset 0 0 0 1.5px rgba(255, 255, 255, 0.55)", "purpose": "Filetto interno delle cornici ad arco traslucide sulla fascia." },
+      { "name": "campione-selezionato", "value": "inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 0 0 3px #ffffff, 0 0 0 5px #000000", "purpose": "Campione colore selezionato." }
+    ],
+    "motion": [
+      { "name": "curva", "value": "cubic-bezier(0.23, 1, 0.32, 1)", "purpose": "Uscita: entrate, stati, rotazione del charm al passaggio." },
+      { "name": "curva-sposta", "value": "cubic-bezier(0.77, 0, 0.175, 1)", "purpose": "Spostamenti." },
+      { "name": "curva-cassetto", "value": "cubic-bezier(0.32, 0.72, 0, 1)", "purpose": "Cassetto del carrello." },
+      { "name": "stato", "value": "160ms ease", "purpose": "Colore di pulsanti, link, voci di navigazione." },
+      { "name": "cambio-colore", "value": "240ms ease", "purpose": "Fondo della fascia, schede, dissolvenza delle viste negli archi, foto di riserva del 3D." },
+      { "name": "entrata-lettere", "value": "420ms cubic-bezier(0.23, 1, 0.32, 1); ritardo parola × 90ms + lettera × 22ms + 120ms; translateY 0.18em", "purpose": "Entrata unica del pay-off, per parola. Automatica: spenta col movimento ridotto." },
+      { "name": "scurimento-what-if", "value": "color 220ms ease, da #767676 a #000000, legato allo scorrimento (dal 90% al 40% dell'altezza dello schermo)", "purpose": "Il momento della home. Guidato dall'utente: resta col movimento ridotto." },
+      { "name": "molla-3d", "value": "rigidità 70, smorzamento 16.7 (critico)", "purpose": "VERA 3D segue il cursore senza oscillare. Guidata dall'utente: resta col movimento ridotto." },
+      { "name": "oscillazione-charm", "value": "rotate(-4deg → 5deg), 4.6s e 5.4s ease-in-out infinite, sfasate", "purpose": "Charm appesi sopra il logo. Automatica: spenta col movimento ridotto." }
+    ],
+    "breakpoints": [
+      { "name": "telefono-hero", "value": "760px" },
+      { "name": "compatto", "value": "860px" },
+      { "name": "griglia-12", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Pulsante principale",
+      "kind": "button",
+      "refersTo": "pulsante",
+      "description": "Pillola nera con la freccia nel cerchio: l'azione principale di ogni sezione.",
+      "html": "<a class=\"ds-pulsante\" href=\"#\">Scegli il tuo colore<span class=\"ds-freccia\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M4 12h15M13 6l6 6-6 6\"/></svg></span></a>",
+      "css": ".ds-pulsante { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 8px 0 22px; border-radius: 999px; border: 1.5px solid #000; background: #000; color: #fff; font: 600 0.9375rem/1 Geist, 'Helvetica Neue', Arial, sans-serif; text-decoration: none; white-space: nowrap; transition: background-color 160ms ease, border-color 160ms ease; } .ds-freccia { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid currentColor; } .ds-freccia svg { width: 14px; height: 14px; } .ds-pulsante:hover { background: #262626; border-color: #262626; } .ds-pulsante:active { background: #3a3a3a; border-color: #3a3a3a; } .ds-pulsante:focus-visible { outline: 2px solid #000; outline-offset: 3px; }"
+    },
+    {
+      "name": "Pulsante secondario",
+      "kind": "button",
+      "refersTo": "pulsante-secondario",
+      "description": "Contorno nero; al passaggio diventa nero pieno.",
+      "html": "<a class=\"ds-pulsante-sec\" href=\"#\">Leggi come funziona</a>",
+      "css": ".ds-pulsante-sec { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 1.5px solid #000; background: transparent; color: #000; font: 600 0.9375rem/1 Geist, 'Helvetica Neue', Arial, sans-serif; text-decoration: none; transition: background-color 160ms ease, color 160ms ease; } .ds-pulsante-sec:hover { background: #000; color: #fff; } .ds-pulsante-sec:active { background: #3a3a3a; color: #fff; } .ds-pulsante-sec:focus-visible { outline: 2px solid #000; outline-offset: 3px; }"
+    },
+    {
+      "name": "Schede colore sulla fascia",
+      "kind": "chip",
+      "refersTo": "scheda-colore",
+      "description": "Pillole in CashMarket che cambiano il colore --c della fascia; l'attiva è nera con testo nel colore della fascia.",
+      "html": "<div class=\"ds-fascia\" style=\"--c:#F82DBB\"><button class=\"ds-scheda\" aria-pressed=\"false\">Azzurro</button><button class=\"ds-scheda\" aria-pressed=\"true\">Fucsia</button><button class=\"ds-scheda\" aria-pressed=\"false\">Giallo</button><button class=\"ds-scheda\" aria-pressed=\"false\">Lime</button></div>",
+      "css": ".ds-fascia { background: var(--c); padding: 32px; display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; transition: background-color 240ms ease; } .ds-scheda { min-height: 48px; padding: 0 22px; border-radius: 999px; border: 2px solid #000; background: transparent; color: #000; font: 700 1.375rem/1 CashMarket, Geist, sans-serif; letter-spacing: -0.02em; cursor: pointer; transition: background-color 240ms ease, color 240ms ease; } .ds-scheda[aria-pressed='true'] { background: #000; color: var(--c); } .ds-scheda:not([aria-pressed='true']):hover { background: rgba(0, 0, 0, 0.08); } .ds-scheda:focus-visible { outline: 3px solid #000; outline-offset: 3px; }"
+    },
+    {
+      "name": "Cornice ad arco",
+      "kind": "card",
+      "refersTo": "arco",
+      "description": "Arco traslucido che incornicia un render del dispositivo sopra la fascia colore.",
+      "html": "<div class=\"ds-fascia-arco\"><div class=\"ds-arco\"></div></div>",
+      "css": ".ds-fascia-arco { background: #F82DBB; padding: 32px; } .ds-arco { width: 200px; aspect-ratio: 4 / 5; border-radius: 999px 999px 28px 28px; background: rgba(255, 255, 255, 0.32); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55); }"
+    },
+    {
+      "name": "Pulsante a icona",
+      "kind": "button",
+      "refersTo": "pulsante-icona",
+      "description": "Pillola di 44 px con bordo grigio, per carrello, menu e frecce delle file.",
+      "html": "<button class=\"ds-icona\" aria-label=\"Vista successiva\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\"/></svg></button>",
+      "css": ".ds-icona { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1.5px solid #e3e3e3; background: transparent; color: #000; cursor: pointer; transition: border-color 160ms ease, background-color 160ms ease; } .ds-icona svg { width: 20px; height: 20px; } .ds-icona:hover { border-color: #000; } .ds-icona:active { background: #f2f2f2; } .ds-icona:focus-visible { outline: 2px solid #000; outline-offset: 3px; }"
+    },
+    {
+      "name": "Campo",
+      "kind": "input",
+      "refersTo": "campo",
+      "description": "Etichetta sopra, campo di 52 px, raggio 10 px, focus nero.",
+      "html": "<label class=\"ds-campo\"><span>Email</span><input type=\"email\" placeholder=\"nome@esempio.it\"></label>",
+      "css": ".ds-campo { display: grid; gap: 6px; font: 600 0.9375rem Geist, sans-serif; } .ds-campo input { min-height: 52px; padding: 13px 16px; font: 400 1rem Geist, sans-serif; border-radius: 10px; border: 1.5px solid #bdbdbd; background: #fff; transition: border-color 160ms ease; } .ds-campo input:focus { outline: 2px solid #000; outline-offset: 1px; border-color: #000; }"
+    },
+    {
+      "name": "Navigazione della testata",
+      "kind": "nav",
+      "refersTo": "testata",
+      "description": "Voci impilate a sinistra; la voce attiva è nera con il pallino fucsia.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\">Negozio</a><a href=\"#\" aria-current=\"page\">Come funziona</a><a href=\"#\">Chi siamo</a><a href=\"#\">Campagna</a></nav>",
+      "css": ".ds-nav { display: grid; justify-items: start; gap: 2px; font: 400 0.9375rem Geist, sans-serif; } .ds-nav a { color: #555; text-decoration: none; min-height: 26px; display: inline-flex; align-items: center; gap: 8px; transition: color 160ms ease; } .ds-nav a:hover { color: #000; } .ds-nav a[aria-current='page'] { color: #000; font-weight: 600; } .ds-nav a[aria-current='page']::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #F82DBB; } .ds-nav a:focus-visible { outline: 2px solid #000; outline-offset: 3px; border-radius: 4px; }"
+    },
+    {
+      "name": "Campione colore",
+      "kind": "custom",
+      "refersTo": "campione",
+      "description": "Cerchio di 44 px nel colore del dispositivo; selezionato con doppio anello.",
+      "html": "<div style=\"display:flex;gap:12px\"><button class=\"ds-campione\" style=\"--c:#009ADE\" aria-label=\"Azzurro\"></button><button class=\"ds-campione\" style=\"--c:#F82DBB\" aria-pressed=\"true\" aria-label=\"Fucsia\"></button><button class=\"ds-campione\" style=\"--c:#FFEE00\" aria-label=\"Giallo\"></button><button class=\"ds-campione\" style=\"--c:#9AF51B\" aria-label=\"Lime\"></button></div>",
+      "css": ".ds-campione { width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); cursor: pointer; transition: box-shadow 160ms ease; } .ds-campione[aria-pressed='true'] { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 0 0 3px #fff, 0 0 0 5px #000; } .ds-campione:focus-visible { outline: 2px solid #000; outline-offset: 6px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Il manifesto con il corpo in mezzo",
+    "overview": "VERA è un manifesto tipografico: parole enormi in CashMarket su bianco pieno e, in mezzo alle parole, l'oggetto vero, che segue il cursore senza mai coprirle. Il sito mette in relazione ciò che si dice (la tipografia) con ciò che si sente (il dispositivo, i charm fotografati, il colore che riempie una fascia). La struttura della home viene dal video di riferimento «HUSH»: hero tipografica con il prodotto sopra, fascia di colore con i prodotti in cornici ad arco, collage con il logo gigante, fondo bianco, pochissimo testo.\n\nLa densità è bassa: poche frasi, tutte dai testi ufficiali, e grandi aree di bianco. Il colore non decora: i quattro colori del brand sono i colori del dispositivo e compaiono dove compare VERA. Il nero fa le azioni. La profondità viene dall'oggetto 3D e dalla traslucenza, non dalle ombre.\n\nRifiuti confermati: la landing a schede tutte uguali, l'hero con la foto di sfondo, il dispositivo o le persone disegnati in SVG, il rosa cipria di HUSH, testi inventati o in inglese.",
+    "keyCharacteristics": [
+      "Pay-off gigante in CashMarket diviso attorno a una colonna centrale riservata al modello 3D.",
+      "Bianco pieno e nero; un solo colore del brand alla volta, quello del dispositivo scelto.",
+      "Pillola nera con la freccia nel cerchio come unica azione principale.",
+      "Cornici ad arco traslucide sopra la fascia di colore.",
+      "Prodotto e charm veri, fotografati o in 3D, sempre grandi.",
+      "Movimento guidato dall'utente sempre attivo; movimento automatico solo dove il sistema lo consente."
+    ],
+    "rules": [
+      { "name": "La regola del colore che è il prodotto", "body": "I quattro colori del brand compaiono dove compare VERA: fascia, campioni, gusci, campagne, logo. Non fanno da colore d'azione, perché sul bianco giallo e lime non reggono il contrasto: le azioni sono nere.", "section": "colors" },
+      { "name": "La regola della fascia", "body": "La fascia colore prende il colore da una sola variabile (--c) impostata sulla sezione; le schede la cambiano con una transizione di 240 ms sullo sfondo. Tutto ciò che sta sulla fascia è nero (testo, bordi, pillole), così regge su fucsia, lime, giallo e azzurro; la scheda attiva rovescia il rapporto, fondo nero e testo nel colore --c.", "section": "colors" },
+      { "name": "La regola del testo sul colore", "body": "Su un fondo colorato il testo è nero; bianco solo se il contrasto regge. Le coppie di colori dei manifesti si usano solo per testo grande.", "section": "colors" },
+      { "name": "La regola del peso unico", "body": "CashMarket ha un solo peso (Bold Rounded, 700) e si usa sempre in grassetto, con spaziatura tra -0,02 e -0,04 em, mai più stretta: con CashMarket le lettere si toccano presto.", "section": "typography" },
+      { "name": "La regola delle cqi", "body": "La tipografia gigante si misura sul contenitore (container-type: inline-size, unità cqi), non sulla finestra: così il pay-off riempie esattamente le colonne laterali della hero a ogni larghezza.", "section": "typography" },
+      { "name": "La regola dei numeri", "body": "Prezzi e quantità usano numeri tabellari e non vanno mai a capo.", "section": "typography" },
+      { "name": "La regola della colonna riservata", "body": "Il modello 3D vive in una colonna sua; il testo non può finirci sotto a nessuna larghezza. Qualunque oggetto sopra la tipografia ha un'area riservata verificata da 320 px in su.", "section": "layout" },
+      { "name": "La regola della fila nativa", "body": "Ogni fila di contenuti scorre con dito, rotella e frecce anche senza JavaScript (overflow-x: auto con aggancio); le frecce sono un aiuto in più, non l'unico modo.", "section": "layout" },
+      { "name": "La regola del vetro", "body": "Ciò che sta sopra il colore è traslucido, non sollevato: il dispositivo è di plastica traslucida, e le superfici che lo incorniciano ne riprendono la materia.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do tenere la colonna centrale del 34% libera per VERA 3D e mettere le parole solo nelle colonne laterali; al telefono, sopra e sotto il modello.",
+      "Do misurare la tipografia gigante in cqi sul suo contenitore.",
+      "Do usare la pillola nera con la freccia nel cerchio per l'azione principale di ogni sezione, una sola per sezione.",
+      "Do colorare la fascia con la sola variabile --c e tenere nero tutto ciò che ci sta sopra.",
+      "Do incorniciare i render sulla fascia negli archi 999px 999px 28px 28px traslucidi.",
+      "Do segnalare passaggio e pressione con il colore (160 ms per gli stati, 240 ms per il cambio colore).",
+      "Do sottolineare solo i link dentro un testo corrente (1,5 px, distacco 0,18 em, 2,5 px al passaggio).",
+      "Do far scorrere ogni fila in modo nativo, con frecce come aiuto aggiuntivo.",
+      "Do lasciare attivo col movimento ridotto tutto ciò che muove l'utente: 3D che segue il cursore, trascinamento, scorrimento delle file, scurimento legato allo scorrimento, cambi di colore.",
+      "Do prendere testi e immagini solo dalla libreria e dai testi ufficiali."
+    ],
+    "donts": [
+      "Don't mettere sottolineature decorative su titoli, immagini, render, charm, poster o pulsanti, né sottolineature animate.",
+      "Don't usare scale o rimbalzi alla pressione.",
+      "Don't spegnere col movimento ridotto le interazioni guidate dall'utente; si spengono solo autoplay, oscillazioni, fluttuazioni, entrate, parallasse e scroll agganciato.",
+      "Don't lasciare che il modello 3D o un charm copra un testo, a nessuna larghezza.",
+      "Don't usare fucsia, lime, giallo o azzurro come colore di pulsanti o link sul bianco.",
+      "Don't usare CashMarket con spaziatura più stretta di -0,04 em né in un peso diverso dal grassetto.",
+      "Don't disegnare in SVG il dispositivo o le persone, né usare immagini generate con AI senza riferimento reale e approvazione.",
+      "Don't usare nomi di classe generici con due significati; le classi di stato sulla radice sono prefissate (is-, has-, motion-)."
+    ]
+  }
+}
