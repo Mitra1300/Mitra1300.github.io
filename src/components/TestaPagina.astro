@@ -50,7 +50,7 @@ const n = Math.max(parola.length, 4);
     const ora = p.getBoundingClientRect().width;
     if (!ora || !disponibile) return;
     const base = parseFloat(getComputedStyle(p).fontSize);
-    p.style.fontSize = `${Math.min(base * (disponibile / ora) * 0.98, 520)}px`;
+    p.style.fontSize = `${Math.min(base * (disponibile / ora) * 0.98, 520, innerHeight * 0.42)}px`; // le parole corte non devono occupare tutto lo schermo
   });
   document.fonts.ready.then(adatta);
   let attesa = 0;
