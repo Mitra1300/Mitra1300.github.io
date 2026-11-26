@@ -70,7 +70,7 @@ const charmScelti = ['charm-1', 'charm-2', 'charm-3'].map((id) => CHARM.find((c)
 </Base>
 
 <style>
-  .hero { min-height: calc(100svh - var(--testata)); display: grid; grid-template-rows: minmax(0, 1fr) auto; padding-bottom: 32px; }
+  .hero { min-height: calc(100svh - var(--testata)); display: grid; grid-template-rows: minmax(0, 1fr) auto; row-gap: clamp(32px, 5vh, 56px); padding-bottom: 32px; }
   .hero-palco { display: grid; justify-items: center; align-content: center; gap: 8px; }
   .hero-parole { margin: 0; font-family: var(--f-titoli); font-weight: 700; font-size: clamp(2rem, 6vw, 5.5rem); line-height: 0.95; letter-spacing: -0.03em; text-align: center; }
   .hero-modello { position: relative; width: min(100%, 440px); height: min(46svh, 480px); }
