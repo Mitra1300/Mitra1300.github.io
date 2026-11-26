@@ -218,7 +218,7 @@ Il sistema è piatto. La profondità la danno il modello 3D (vetro colorato tras
 ## Shapes
 
 - **Pillola** (999 px): pulsanti, schede colore, pulsanti a icona, contatore del carrello, campioni (cerchi).
-- **Arco** (`999px 999px 28px 28px`, proporzione 4:5): le cornici dei render sulla fascia colore, dal video di riferimento. La cima è un semicerchio, la base appena arrotondata.
+- **Teca a capsula** (999 px, proporzione 4:5; era l’arco `999px 999px 28px 28px` del video, sostituito il 26/11 su richiesta di Jacopo): le cornici dei render e del 3D in tutto il sito. Curva sopra e sotto come il guscio di VERA.
 - **Riquadro e immagine** (16 px): riquadri grigi, foto della campagna.
 - **Campo** (10 px): input, select, textarea.
 - **Fascia** (0): le sezioni a tutta larghezza non hanno raggio.
@@ -241,10 +241,11 @@ Il titolo visivo della fascia sono le schede stesse.
 - **State:** attiva = fondo nero e testo nel colore della fascia (`aria-pressed`); al passaggio, velo nero all'8%. Cambio di fondo e testo in 240 ms. Focus: anello nero di 3 px.
 - **Effetto:** una scheda cambia `--c` della fascia, le tre viste negli archi (dissolvenza di 240 ms con sfocatura di 2 px; col movimento ridotto solo dissolvenza), nome, prezzo e link del pulsante.
 
-### Cornice ad arco
-- **Corner Style:** arco `999px 999px 28px 28px`, proporzione 4:5.
-- **Background:** bianco al 32% con filetto interno bianco al 55% sopra il colore della fascia.
-- **Contenuto:** il render scontornato, `object-fit: contain`, appoggiato in basso (altezza 96%).
+### Teca a capsula (`.cornice-arco`)
+- **Forma:** capsula, raggio 999 px, proporzione 4:5.
+- **Sul bianco** (negozio, schede, come funziona): tinta del colore al 24% sul bianco, con un riflesso bianco che svanisce a metà altezza, filo di luce sul bordo alto e bordo nero al 6%.
+- **Sopra il colore** (`.cornice-arco--vetro`: fascia della home, configuratore): nessun riempimento, solo vetro (riflesso al 20% che svanisce, filo di luce, bordo bianco al 50%). Mai un velo bianco pieno: slava il colore e il prodotto.
+- **Contenuto:** il render scontornato al centro (`object-fit: contain`, altezza 84% o imbottitura 12% 10%), lontano dai bordi curvi.
 
 ### Campioni colore
 - Cerchi di 44 px nel colore `--c`, filetto interno nero al 12%; selezionato con doppio anello bianco 3 px e nero 5 px.
