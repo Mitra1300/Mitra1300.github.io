@@ -1,23 +1,47 @@
 ---
 /**
- * Home. Fase 1: scheletro con l'ordine delle sezioni del video di riferimento (LEZIONI.md).
- * La composizione visiva (parola gigante con il prodotto sopra, fascia ad archi, collage) si fa nella Fase 3.
+ * Home (Fase 3): composta sul video di riferimento. Contratto di direzione in .impeccable/surfaces/ (non copiarlo qui).
+ * Regole: il modello 3D non copre mai il testo (colonna centrale riservata), niente sottolineature decorative,
+ * niente rimbalzo, movimento ridotto = niente movimenti automatici (entrate, oscillazioni), le interazioni restano.
  */
 import Base from '../layouts/Base.astro';
 import Vera3D from '../components/Vera3D.astro';
 import Icona from '../components/Icona.astro';
 import Logo from '../components/Logo.astro';
 import { COLORI, CHARM, PREZZI, PAYOFF, euro } from '../data/vera';
-const charmScelti = ['charm-1', 'charm-2', 'charm-3'].map((id) => CHARM.find((c) => c.id === id)!);
+
+// pay-off diviso attorno alla colonna riservata: [sinistra, destra] per riga
+const RIGHE = [['non per', 'dire,'], ['ma per', 'davvero']];
+let indice = 0;
+// lo spazio diventa non divisibile: dentro uno span in linea a blocco uno spazio normale si annulla
+const lettere = (parola: string) => [...parola].map((l) => ({ l: l === ' ' ? ' ' : l, i: indice++ }));
+const righe = RIGHE.map(([sx, dx]) => ({ sx: lettere(sx), dx: lettere(dx) }));
+
+const VISTE = [
+  { id: 'front34', nome: 'di tre quarti' },
+  { id: 'side', nome: 'di lato' },
+  { id: 'back34', nome: 'di tre quarti da dietro' },
+];
+const COLORE_INIZIALE = COLORI.find((c) => c.id === 'fucsia')!;
+
+// testi ufficiali (VERA_libreria/06_testi/testi.md)
+const WHAT_IF = 'E se si potesse conoscere la reale intenzione dietro ogni messaggio?';
+const INTERAZIONE = 'L’interazione è corporea, inequivocabile e priva di filtri: si scelgono i propri contatti facendo scorrere una rotella fisica. Durante la registrazione vocale, il dispositivo legge i parametri tratti direttamente dai polpastrelli, che si devono obbligatoriamente posizionare all’interno di appositi incavi.';
+const charmVeri = CHARM.slice(0, 3); // i tre fotografati nella presentazione
 ---
 <Base titolo="VERA: il dispositivo che manda il corpo insieme alla voce" descrizione="Tieni VERA in mano mentre registri un vocale: legge battito, sudore, pressione e tremori e li invia con la tua voce. Quattro colori traslucidi.">
-  <!-- 1. Hero: parola gigante (decorativa) + VERA in 3D + riga con titolo e azione -->
+  <!-- 1. Hero: pay-off gigante diviso attorno a VERA in 3D -->
   <section class="hero" id="hero" aria-labelledby="h1">
-    <!-- Fase 1: il pay-off sta sopra e sotto il modello, mai dietro (area riservata). La composizione del video arriva nella Fase 3. -->
     <div class="wrap hero-palco">
-      <p class="hero-parole" aria-hidden="true">non per dire,</p>
+      <div class="hero-parole" aria-hidden="true">
+        {righe.map((r, n) => (
+          <span class={`riga riga-${n + 1}`}>
+            <span class="parola parola-sx">{r.sx.map((x) => <span class="lettera" style={`--i:${x.i}`}>{x.l}</span>)}</span>
+            <span class="parola parola-dx">{r.dx.map((x) => <span class="lettera" style={`--i:${x.i}`}>{x.l}</span>)}</span>
+          </span>
+        ))}
+      </div>
       <div class="hero-modello"><Vera3D colore="azzurro" zona="hero" /></div>
-      <p class="hero-parole" aria-hidden="true">ma per davvero</p>
     </div>
     <div class="wrap hero-piede">
       <p class="hero-micro">Quattro sensori sotto le dita.<br /><strong>Una voce sola.</strong></p>
@@ -27,72 +51,240 @@ const charmScelti = ['charm-1', 'charm-2', 'charm-3'].map((id) => CHARM.find((c)
         <a class="pulsante" href="/negozio">Scegli il tuo colore<span class="freccia"><Icona nome="freccia" /></span></a>
       </div>
     </div>
+    <p class="sr">{PAYOFF}</p>
   </section>
 
-  <!-- 2. Fascia colore con i dispositivi (nel video: «New arrivals») -->
-  <section class="sezione fascia" style="--c: var(--fucsia)" aria-labelledby="h-colori">
+  <!-- 2. Fascia colore: le schede cambiano il colore della fascia e le tre viste nelle cornici ad arco -->
+  <section class="fascia-colori" id="colori" aria-labelledby="h-colori" style={`--c:${COLORE_INIZIALE.hex}`} data-fascia>
     <div class="wrap">
-      <h2 id="h-colori">Quattro colori traslucidi</h2>
-      <ul class="colori-lista">
+      <h2 id="h-colori" class="fascia-titolo">Quattro colori traslucidi</h2>
+      <div class="schede" role="group" aria-label="Colore di VERA">
         {COLORI.map((c) => (
-          <li><a href={`/vera-${c.id}`}><img src={`/img/render/${c.id}-front34.webp`} alt={`VERA ${c.nome}`} width="1200" height="1500" loading="lazy" decoding="async" /><span>VERA {c.nome}</span><span class="prezzo">{euro(PREZZI.dispositivo)}</span></a></li>
+          <button type="button" class="scheda" data-colore={c.id} data-hex={c.hex} data-nome={c.nome} aria-pressed={c.id === COLORE_INIZIALE.id ? 'true' : 'false'}>{c.nome}</button>
         ))}
-      </ul>
+      </div>
+      <div class="archi-contenitore">
+        <button type="button" class="pulsante-icona freccia-fila freccia-sx" data-scorri="-1" aria-label="Vista precedente"><Icona nome="freccia-sx" /></button>
+        <ul class="archi" data-archi tabindex="0" aria-label="Tre viste di VERA nel colore scelto">
+          {VISTE.map((v) => (
+            <li class="arco">
+              <img src={`/img/render/${COLORE_INIZIALE.id}-${v.id}.webp`} data-vista={v.id} alt={`VERA ${COLORE_INIZIALE.nome.toLowerCase()} vista ${v.nome}`} data-nome-vista={v.nome} width="1200" height="1500" loading="lazy" decoding="async" />
+            </li>
+          ))}
+        </ul>
+        <button type="button" class="pulsante-icona freccia-fila freccia-dx" data-scorri="1" aria-label="Vista successiva"><Icona nome="freccia-dx" /></button>
+      </div>
+      <div class="fascia-piede">
+        <p class="fascia-prezzo"><span data-nome-colore>VERA {COLORE_INIZIALE.nome}</span> · <span class="prezzo">{euro(PREZZI.dispositivo)}</span></p>
+        <a class="pulsante" href={`/vera-${COLORE_INIZIALE.id}`} data-link-colore><span>Vedi VERA <span data-nome-link>{COLORE_INIZIALE.nome}</span></span><span class="freccia"><Icona nome="freccia" /></span></a>
+      </div>
     </div>
   </section>
 
-  <!-- 3. Testo che si scurisce parola per parola + logo gigante + foto della campagna -->
-  <section class="sezione" aria-labelledby="h-cosa">
+  <!-- 3. Collage: il «what if» che si scurisce mentre scorri, logo gigante, foto della campagna e charm veri -->
+  <section class="sezione collage" aria-labelledby="h-cosa">
     <div class="wrap griglia">
-      <div class="testo-cosa">
-        <h2 id="h-cosa">Un dispositivo che legge il corpo</h2>
-        <p class="misura">E se si potesse conoscere la reale intenzione dietro ogni messaggio? VERA mette sensori sotto i polpastrelli: battito, sudorazione, pressione e tremori viaggiano insieme al vocale, e chi ascolta vede sullo schermo se parole e corpo coincidono.</p>
+      <div class="collage-testo">
+        <h2 id="h-cosa" class="collage-titolo" data-scurisci>{WHAT_IF}</h2>
+        <p class="collage-par" data-scurisci>{INTERAZIONE}</p>
         <a class="pulsante pulsante--secondario" href="/come-funziona">Leggi come funziona</a>
         <div class="logo-grande" aria-hidden="true"><Logo /></div>
       </div>
-      <img class="foto-cosa" src="/img/campagna/campagna-fermata-1600.webp" alt="Manifesto lime alla fermata dell'autobus: «Non ho niente, davvero.»" width="1600" height="1113" loading="lazy" decoding="async" />
+      <div class="collage-immagini">
+        <img class="collage-foto" src="/img/campagna/campagna-fermata-900.webp" srcset="/img/campagna/campagna-fermata-900.webp 900w, /img/campagna/campagna-fermata-1600.webp 1600w" sizes="(max-width: 860px) 92vw, 600px" alt="Manifesto lime alla fermata dell’autobus, ripreso con un grandangolo: «Non ho niente, davvero.»" width="1600" height="1113" loading="lazy" decoding="async" />
+        <img class="charm-oscilla charm-a" src="/img/charm-vere/charm-2-opaco.webp" alt="Charm giallo con l’occhiolino e la targhetta «Chiudi gli occhi e ascolta»" width="623" height="900" loading="lazy" decoding="async" data-movimento-automatico />
+        <img class="charm-oscilla charm-b" src="/img/charm-vere/charm-3-traslucido.webp" alt="Charm azzurro traslucido, scettico, con la targhetta «Scegli di essere chi sei»" width="614" height="900" loading="lazy" decoding="async" data-movimento-automatico />
+      </div>
     </div>
   </section>
 
-  <!-- 4. Configuratore in breve (nel video: «Our collections») -->
-  <section class="sezione" aria-labelledby="h-config">
+  <!-- 4. Collezione: i charm veri e il configuratore -->
+  <section class="sezione collezione" aria-labelledby="h-config">
     <div class="wrap">
-      <h2 id="h-config">Il tuo colore, il tuo charm</h2>
-      <p class="voce misura">Scegli il colore di VERA e aggancia un charm in gomma con la sua frase. Dispositivo {euro(PREZZI.dispositivo)}, charm {euro(PREZZI.charm)}.</p>
-      <ul class="charm-lista">
-        {charmScelti.map((c) => (<li><img src={`/img/charm/${c.id}.webp`} alt={`Charm con la frase «${c.frase}»`} width="600" height="720" loading="lazy" decoding="async" /><span>«{c.frase}»</span></li>))}
+      <div class="collezione-testa">
+        <h2 id="h-config">Il tuo colore, il tuo charm</h2>
+        <p class="voce">Scegli il colore di VERA e aggancia un charm in gomma con la sua frase. Dispositivo {euro(PREZZI.dispositivo)}, charm {euro(PREZZI.charm)}.</p>
+      </div>
+      <ul class="collezione-lista">
+        {charmVeri.map((c) => (
+          <li>
+            <a class="collezione-voce" href={`/configura?charm=${c.id}`}>
+              <img src={`/img/charm-vere/${c.id}-opaco.webp`} alt="" width="620" height="900" loading="lazy" decoding="async" />
+              <span class="collezione-frase">«{c.frase}»</span>
+              <span class="voce piccolo">Agganciala alla tua VERA</span>
+            </a>
+          </li>
+        ))}
       </ul>
       <a class="pulsante" href="/configura">Configura la tua VERA<span class="freccia"><Icona nome="freccia" /></span></a>
     </div>
   </section>
-
-  <p class="sr">{PAYOFF}</p>
 </Base>
 
 <style>
-  .hero { min-height: calc(100svh - var(--testata)); display: grid; grid-template-rows: minmax(0, 1fr) auto; row-gap: clamp(32px, 5vh, 56px); padding-bottom: 32px; }
-  .hero-palco { display: grid; justify-items: center; align-content: center; gap: 8px; }
-  .hero-parole { margin: 0; font-family: var(--f-titoli); font-weight: 700; font-size: clamp(2rem, 6vw, 5.5rem); line-height: 0.95; letter-spacing: -0.03em; text-align: center; }
-  .hero-modello { position: relative; width: min(100%, 440px); height: min(46svh, 480px); }
+  /* ---------- 1. hero ---------- */
+  .hero { min-height: calc(100svh - var(--testata)); display: grid; grid-template-rows: minmax(0, 1fr) auto; row-gap: clamp(24px, 4vh, 48px); padding-bottom: 32px; }
+  /* colonna centrale riservata a VERA: le parole stanno nelle colonne laterali e non possono finirci sotto */
+  .hero-palco {
+    --centro: 34%;
+    position: relative; display: grid; align-items: center;
+    grid-template-columns: minmax(0, 1fr) var(--centro) minmax(0, 1fr);
+    container-type: inline-size;
+  }
+  .hero-parole { grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-columns: subgrid; row-gap: 0.02em; align-content: center; font-family: var(--f-titoli); font-weight: 700; font-size: 8.6cqi; line-height: 0.95; letter-spacing: -0.03em; }
+  .parola { white-space: nowrap; }
+  .parola-sx { grid-column: 1; text-align: right; }
+  .parola-dx { grid-column: 3; text-align: left; }
+  .riga { display: contents; }
+  .riga-1 > .parola { grid-row: 1; } .riga-2 > .parola { grid-row: 2; }
+  .hero-modello { grid-column: 2; grid-row: 1; position: relative; height: min(56svh, 560px); }
+  /* entrata unica delle lettere al caricamento (nel video le lettere compaiono una alla volta) */
+  .lettera { display: inline-block; animation: lettera-entra 520ms var(--curva) both; animation-delay: calc(var(--i) * 38ms + 150ms); }
+  @keyframes lettera-entra { from { opacity: 0; transform: translateY(0.18em); } }
+  @media (prefers-reduced-motion: reduce) { .lettera { animation: none; } }
   .hero-piede { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: end; }
   .hero-micro { color: var(--voce); }
-  .hero-micro strong { color: var(--nero); }
-  .hero-azione h1 { font-size: clamp(1.5rem, 2.4vw, 2rem); letter-spacing: -0.02em; line-height: 1.1; max-width: 22ch; margin-bottom: 12px; }
-  .hero-azione .voce { margin-bottom: 16px; }
-  .colori-lista { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 32px; }
-  .colori-lista a { display: grid; gap: 4px; font-weight: 600; }
-  .colori-lista img { aspect-ratio: 4/5; object-fit: contain; width: 100%; }
-  .testo-cosa { grid-column: span 6; display: grid; gap: 20px; align-content: start; }
-  .foto-cosa { grid-column: span 6; border-radius: var(--r); width: 100%; height: auto; }
-  .logo-grande { color: var(--fucsia); margin-top: 24px; }
-  .logo-grande :global(svg) { width: 100%; height: auto; }
-  .charm-lista { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 24px 0 32px; }
-  .charm-lista li { display: grid; gap: 8px; font-weight: 600; }
-  .charm-lista img { aspect-ratio: 5/6; object-fit: contain; width: 100%; background: var(--grigio-1); border-radius: var(--r); }
-  @media (max-width: 860px) {
+  .hero-micro strong { color: var(--nero); font-weight: 600; }
+  .hero-azione { justify-self: end; max-width: 30rem; }
+  .hero-azione h1 { font-size: clamp(1.375rem, 2vw, 1.75rem); letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 12px; }
+  .hero-azione .voce { margin-bottom: 18px; }
+  @media (max-width: 760px) {
+    /* al telefono le parole vanno sopra e sotto il modello */
+    .hero-palco { display: flex; flex-direction: column; align-items: center; }
+    .hero-parole { display: contents; font-size: 11.5cqi; }
+    /* ogni riga del pay-off resta intera: «non per dire,» sopra il modello, «ma per davvero» sotto */
+    .riga { display: block; text-align: center; white-space: nowrap; }
+    .riga .parola-sx::after { content: '\00a0'; }
+    .riga-1 { order: 1; } .hero-modello { order: 2; } .riga-2 { order: 3; }
+    .hero-modello { width: 100%; height: min(44svh, 380px); margin-block: 8px; }
     .hero-piede { grid-template-columns: minmax(0, 1fr); }
-    .colori-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .testo-cosa, .foto-cosa { grid-column: auto; }
-    .charm-lista { grid-template-columns: minmax(0, 1fr); }
+    .hero-azione { justify-self: start; }
+  }
+
+  /* ---------- 2. fascia colore ---------- */
+  .fascia-colori { background: var(--c); color: var(--nero); padding-block: clamp(56px, 7vw, 96px); transition: background-color 320ms ease; }
+  .fascia-titolo { font-family: var(--f-testo); font-size: 1rem; font-weight: 600; letter-spacing: 0; text-align: center; margin-bottom: 16px; }
+  .schede { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; margin-bottom: clamp(28px, 4vw, 48px); }
+  .scheda {
+    min-height: 48px; padding: 0 22px; border-radius: var(--pillola); border: 2px solid var(--nero); background: transparent; color: var(--nero);
+    font: 700 clamp(1.125rem, 2vw, 1.625rem)/1 var(--f-titoli); letter-spacing: -0.02em;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+  .scheda[aria-pressed='true'] { background: var(--nero); color: var(--c); }
+  @media (hover: hover) and (pointer: fine) { .scheda:not([aria-pressed='true']):hover { background: rgba(0, 0, 0, 0.08); } }
+  .scheda:focus-visible { outline: 3px solid var(--nero); outline-offset: 3px; }
+  .archi-contenitore { position: relative; }
+  .archi { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 2 * 20px) / 3); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px; }
+  .archi::-webkit-scrollbar { display: none; }
+  .archi:focus-visible { outline: 3px solid var(--nero); outline-offset: 4px; border-radius: 24px; }
+  .arco { scroll-snap-align: start; aspect-ratio: 4 / 5; border-radius: 999px 999px 28px 28px; background: rgba(255, 255, 255, 0.32); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55); display: grid; place-items: center; overflow: hidden; }
+  .arco img { width: 100%; height: 96%; object-fit: contain; align-self: end; transition: opacity 220ms ease, filter 220ms ease; }
+  .arco img.cambia { opacity: 0; filter: blur(4px); }
+  @media (prefers-reduced-motion: reduce) { .arco img { transition: opacity 120ms ease; } .arco img.cambia { filter: none; } .fascia-colori { transition: none; } }
+  .freccia-fila { position: absolute; top: 50%; transform: translateY(-50%); z-index: 1; background: var(--bianco); border-color: var(--nero); display: none; }
+  .freccia-sx { left: -8px; } .freccia-dx { right: -8px; }
+  .fascia-piede { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-top: clamp(24px, 3vw, 40px); }
+  .fascia-prezzo { margin: 0; font-family: var(--f-titoli); font-weight: 700; font-size: clamp(1.25rem, 2vw, 1.75rem); letter-spacing: -0.02em; }
+  @media (max-width: 860px) {
+    .archi { grid-auto-columns: 74%; }
+    .freccia-fila { display: inline-flex; }
+  }
+
+  /* ---------- 3. collage ---------- */
+  .collage-testo { grid-column: 1 / span 6; display: grid; gap: 24px; align-content: start; }
+  .collage-titolo { font-size: clamp(2rem, 3.6vw, 3.25rem); line-height: 1.02; }
+  .collage-par { font-size: clamp(1.0625rem, 1.3vw, 1.25rem); line-height: 1.5; max-width: 52ch; margin: 0; }
+  /* parole che si scuriscono: il grigio iniziale è già leggibile (4,5:1), mai testo nascosto */
+  :global(.parola-scura) { color: #767676; transition: color 220ms ease; }
+  :global(.parola-scura.letta) { color: var(--nero); }
+  .collage-testo .pulsante { justify-self: start; }
+  .logo-grande { color: var(--fucsia); margin-top: clamp(16px, 4vw, 48px); }
+  .logo-grande :global(svg) { width: 100%; height: auto; }
+  .collage-immagini { grid-column: 7 / span 6; position: relative; align-self: start; padding-bottom: 18%; }
+  .collage-foto { width: 100%; height: auto; border-radius: var(--r); }
+  .charm-oscilla { position: absolute; width: 30%; height: auto; transform-origin: 30% 0; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.18)); }
+  .charm-a { left: -6%; bottom: 0; animation: oscilla 4.6s ease-in-out infinite; }
+  .charm-b { right: 4%; bottom: -4%; width: 24%; animation: oscilla 5.4s ease-in-out -1.8s infinite; }
+  @keyframes oscilla { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+  @media (prefers-reduced-motion: reduce) { .charm-oscilla { animation: none; transform: rotate(-2deg); } }
+  @media (max-width: 860px) {
+    .collage-testo, .collage-immagini { grid-column: 1 / -1; }
+    .collage-immagini { margin-top: 16px; }
+  }
+
+  /* ---------- 4. collezione ---------- */
+  .collezione-testa { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px 48px; align-items: end; margin-bottom: clamp(24px, 3vw, 40px); }
+  .collezione-testa p { margin: 0; }
+  .collezione-lista { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-bottom: 32px; }
+  .collezione-voce { display: grid; gap: 8px; }
+  .collezione-voce img { width: 100%; aspect-ratio: 5 / 6; object-fit: contain; background: var(--grigio-1); border-radius: var(--r); padding: 6% 10%; transition: background-color 200ms ease; }
+  @media (hover: hover) and (pointer: fine) { .collezione-voce:hover img { background: #e9e9e9; } }
+  .collezione-frase { font-family: var(--f-titoli); font-weight: 700; font-size: clamp(1.125rem, 1.6vw, 1.375rem); letter-spacing: -0.02em; line-height: 1.15; }
+  @media (max-width: 860px) {
+    .collezione-testa { grid-template-columns: minmax(0, 1fr); }
+    .collezione-lista { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
+
+<script>
+  // ---- fascia colore: le schede cambiano colore della fascia, viste e link ----
+  const fascia = document.querySelector<HTMLElement>('[data-fascia]');
+  const ridotto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  fascia?.querySelectorAll<HTMLButtonElement>('.scheda').forEach((b) => {
+    b.addEventListener('click', () => {
+      const { colore, hex, nome } = b.dataset as { colore: string; hex: string; nome: string };
+      fascia.querySelectorAll('.scheda').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      fascia.style.setProperty('--c', hex);
+      fascia.querySelector('[data-nome-colore]')!.textContent = `VERA ${nome}`;
+      fascia.querySelector('[data-nome-link]')!.textContent = nome;
+      fascia.querySelector<HTMLAnchorElement>('[data-link-colore]')!.href = `/vera-${colore}`;
+      fascia.querySelectorAll<HTMLImageElement>('[data-vista]').forEach((img) => {
+        const nuova = `/img/render/${colore}-${img.dataset.vista}.webp`;
+        const alt = `VERA ${nome.toLowerCase()} vista ${img.dataset.nomeVista}`;
+        if (ridotto()) { img.src = nuova; img.alt = alt; return; }
+        // dissolvenza con un filo di sfocatura, così non si vedono due immagini sovrapposte
+        img.classList.add('cambia');
+        const pre = new Image(); pre.src = nuova;
+        pre.decode().catch(() => {}).finally(() => setTimeout(() => { img.src = nuova; img.alt = alt; img.classList.remove('cambia'); }, 160));
+      });
+    });
+  });
+  // frecce della fila (visibili quando la fila scorre, cioè al telefono)
+  const archi = document.querySelector<HTMLElement>('[data-archi]');
+  document.querySelectorAll<HTMLButtonElement>('[data-scorri]').forEach((b) => b.addEventListener('click', () => {
+    if (!archi) return;
+    const passo = (archi.firstElementChild as HTMLElement)?.getBoundingClientRect().width ?? 300;
+    archi.scrollBy({ left: Number(b.dataset.scorri) * (passo + 20), behavior: ridotto() ? 'auto' : 'smooth' });
+  }));
+  archi?.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault(); archi.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * 280, behavior: ridotto() ? 'auto' : 'smooth' });
+  });
+
+  // ---- testo che si scurisce parola per parola mentre la sezione attraversa lo schermo (il momento della pagina) ----
+  const blocchi = [...document.querySelectorAll<HTMLElement>('[data-scurisci]')];
+  const parole: HTMLElement[] = [];
+  blocchi.forEach((el) => {
+    const testo = el.textContent ?? '';
+    el.setAttribute('aria-label', testo); // il lettore di schermo legge la frase intera, non le parole spezzate
+    el.innerHTML = testo.split(/(\s+)/).map((p) => (/\s+/.test(p) ? p : `<span class="parola-scura" aria-hidden="true">${p}</span>`)).join('');
+    parole.push(...el.querySelectorAll<HTMLElement>('.parola-scura'));
+  });
+  const primo = blocchi[0];
+  function aggiorna() {
+    if (!primo) return;
+    if (ridotto()) { parole.forEach((p) => p.classList.add('letta')); return; }
+    const r = primo.getBoundingClientRect();
+    const fine = blocchi[blocchi.length - 1].getBoundingClientRect().bottom;
+    // da quando il titolo entra dal basso a quando il paragrafo arriva a metà schermo
+    const inizio = innerHeight * 0.9, arrivo = innerHeight * 0.45;
+    const corsa = (fine - r.top) + (inizio - arrivo);
+    const p = Math.min(1, Math.max(0, (inizio - r.top) / corsa));
+    const n = Math.round(p * parole.length);
+    parole.forEach((w, i) => w.classList.toggle('letta', i < n));
+  }
+  let attesa = 0;
+  addEventListener('scroll', () => { if (!attesa) attesa = requestAnimationFrame(() => { attesa = 0; aggiorna(); }); }, { passive: true });
+  addEventListener('resize', aggiorna);
+  aggiorna();
+</script>
