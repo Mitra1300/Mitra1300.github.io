@@ -1,6 +1,7 @@
 ---
 /**
  * Negozio (Fase 5): tutti i prodotti, nel mondo della home (DESIGN.md).
+ * Sotto la testa, il filtro per tipo (Tutto / VERA / Charm): prima si vede tutto, poi solo il tipo scelto.
  * Ritmo: parola gigante «negozio» → quattro dispositivi in grandi cornici ad arco (sfalsate) →
  * fascia nel colore con la foto in studio → charm (tre foto vere, cinque frasi grandi in una fila che scorre) →
  * rimando al configuratore con un charm traslucido.
@@ -32,8 +33,19 @@ const COLORE_FASCIA = COLORI.find((c) => c.id === 'fucsia')!;
     </div>
   </TestaPagina>
 
+  <!-- Filtro per tipo (28/11/2026, richiesta di Jacopo): prima si vede tutto, poi si sceglie cosa mostrare.
+       Senza JavaScript il gruppo resta nascosto e si vede tutto; lo script lo mostra e nasconde le sezioni con hidden. -->
+  <div class="wrap negozio-filtro" role="group" aria-label="Filtra per tipo" data-negozio-filtro hidden>
+    <div class="schede-colore">
+      <button type="button" class="scheda-colore negozio-pillola" data-filtro="tutto" aria-pressed="true">Tutto</button>
+      <button type="button" class="scheda-colore negozio-pillola" data-filtro="vera" aria-pressed="false">VERA</button>
+      <button type="button" class="scheda-colore negozio-pillola" data-filtro="charm" aria-pressed="false">Charm</button>
+    </div>
+  </div>
+  <p class="sr" role="status" data-negozio-annuncio></p>
+
   <!-- 1. Dispositivi: quattro cornici ad arco grandi; al passaggio l'arco si riempie del colore pieno -->
-  <section class="sezione dispositivi-sezione" id="dispositivi" aria-labelledby="h-dispositivi">
+  <section class="sezione dispositivi-sezione" id="dispositivi" aria-labelledby="h-dispositivi" data-negozio-tipo="vera">
     <div class="wrap">
       <div class="testa-sezione">
         <h2 id="h-dispositivi">Dispositivi</h2>
@@ -58,7 +70,7 @@ const COLORE_FASCIA = COLORI.find((c) => c.id === 'fucsia')!;
   </section>
 
   <!-- 2. Fascia nel colore: la foto in studio; le schede cambiano colore, foto, frase e link -->
-  <section class="fascia-prodotto fascia-studio" aria-labelledby="h-studio" style={`--c:${COLORE_FASCIA.hex}`} data-fascia-studio>
+  <section class="fascia-prodotto fascia-studio" aria-labelledby="h-studio" style={`--c:${COLORE_FASCIA.hex}`} data-fascia-studio data-negozio-tipo="vera">
     <div class="wrap studio">
       <h2 id="h-studio" class="sr">Ogni colore da vicino</h2>
       <img class="studio-foto" src={`/img/scheda/${COLORE_FASCIA.id}-pedana.webp`} alt={`VERA ${COLORE_FASCIA.nome} su una pedana, su fondo ${COLORE_FASCIA.nome.toLowerCase()}`} width="928" height="1152" loading="lazy" decoding="async" data-studio-foto />
@@ -76,7 +88,7 @@ const COLORE_FASCIA = COLORI.find((c) => c.id === 'fucsia')!;
   </section>
 
   <!-- 3. Charm: i tre fotografati, grandi sul bianco; gli altri cinque sono la loro frase, in una fila che scorre -->
-  <section class="sezione" id="charm" aria-labelledby="h-charm">
+  <section class="sezione" id="charm" aria-labelledby="h-charm" data-negozio-tipo="charm">
     <div class="wrap">
       <div class="testa-sezione">
         <h2 id="h-charm">Charm</h2>
@@ -103,7 +115,7 @@ const COLORE_FASCIA = COLORI.find((c) => c.id === 'fucsia')!;
   </section>
 
   <!-- 4. Rimando al configuratore -->
-  <section class="sezione insieme-sezione" aria-labelledby="h-insieme">
+  <section class="sezione insieme-sezione" aria-labelledby="h-insieme" data-negozio-tipo="insieme">
     <div class="wrap griglia insieme">
       <div class="insieme-testo">
         <h2 id="h-insieme">Il tuo colore con il tuo charm</h2>
@@ -117,6 +129,13 @@ const COLORE_FASCIA = COLORI.find((c) => c.id === 'fucsia')!;
 
 <style>
   ul { list-style: none; }
+
+  /* ---------- filtro per tipo: pillole come le schede della fascia (premuta = fondo nero, testo bianco) ---------- */
+  .negozio-filtro { padding-top: clamp(8px, 2vw, 16px); }
+  .negozio-pillola { min-height: 44px; }
+  .negozio-pillola:active:not([aria-pressed='true']) { background: rgba(0, 0, 0, 0.16); }
+  /* il charm, se resta prima sezione col filtro, si avvicina alle pillole come i dispositivi */
+  #charm.negozio-primo { padding-top: clamp(24px, 4vw, 56px); }
 
   /* ---------- 1. dispositivi: due per riga, la colonna destra sfalsata verso il basso ---------- */
   .dispositivi-sezione { padding-top: clamp(24px, 4vw, 56px); }
@@ -190,6 +209,37 @@ const COLORE_FASCIA = COLORI.find((c) => c.id === 'fucsia')!;
 <script>
   import { FRASE_COLORE } from '../components/negozio/testi';
   import type { IdColore } from '../data/vera';
+
+  // filtro per tipo: Tutto mostra ogni sezione, VERA solo dispositivi e fascia in studio, Charm solo i charm.
+  // La sezione che unisce colore e charm («insieme») si vede solo con Tutto. Senza script si vede tutto.
+  type Filtro = 'tutto' | 'vera' | 'charm';
+  const filtro = document.querySelector<HTMLElement>('[data-negozio-filtro]');
+  const annuncio = document.querySelector<HTMLElement>('[data-negozio-annuncio]');
+  const sezioni = [...document.querySelectorAll<HTMLElement>('[data-negozio-tipo]')];
+  const MESSAGGI: Record<Filtro, string> = {
+    tutto: 'Mostro tutti i prodotti',
+    vera: 'Mostro solo i dispositivi VERA',
+    charm: 'Mostro solo i charm',
+  };
+  const applica = (f: Filtro, annuncia = true) => {
+    filtro?.querySelectorAll<HTMLButtonElement>('[data-filtro]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filtro === f)));
+    sezioni.forEach((s) => { s.hidden = f !== 'tutto' && s.dataset.negozioTipo !== f; });
+    document.getElementById('charm')?.classList.toggle('negozio-primo', f === 'charm');
+    if (annuncia && annuncio) annuncio.textContent = MESSAGGI[f];
+  };
+  if (filtro) {
+    filtro.hidden = false;
+    filtro.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filtro]');
+      if (b) applica(b.dataset.filtro as Filtro);
+    });
+    // un link interno verso una sezione nascosta (es. «Scegli il tuo colore» con il filtro Charm) riporta a Tutto
+    document.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+      const meta = a ? document.getElementById(a.hash.slice(1)) : null;
+      if (meta?.closest('[hidden]')) applica('tutto');
+    });
+  }
 
   // fascia in studio: una scheda cambia colore della fascia, foto, nome, frase e link
   const fascia = document.querySelector<HTMLElement>('[data-fascia-studio]');

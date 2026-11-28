@@ -4,7 +4,10 @@
  * Ritmo: parola gigante «così» su azzurro → i quattro passaggi di un vocale, in una sequenza grande e numerata
  * (righe alternate con il render in una cornice ad arco; il terzo passaggio è una fascia nera con lo schermo tondo
  * in grande che scorre le schermate «in ascolto») → i quattro parametri del corpo in caratteri giganti su azzurro →
+ * il foglietto dello schermo (fila che scorre con le schermate vere) → i quattro parametri del corpo in caratteri giganti su azzurro →
  * i due esplosi e i componenti → le specifiche → rimando al negozio.
+ * 28/11/2026 (richiesta di Jacopo): immagini in primo piano sulla parte di cui si parla (ritagli in /img/come-funziona/),
+ * foglietto dell'interfaccia, pulsante play/pausa a icona al posto di «Ferma/Avvia l'animazione».
  * Testi: paragrafo sull'interazione e componenti da VERA_libreria/06_testi/testi.md; il resto dalla pagina precedente.
  * Dati tecnici (dita dei sensori, batteria, schermo) da confermare con il gruppo: non se ne aggiungono.
  */
@@ -18,15 +21,15 @@ const passaggi = [
   {
     titolo: 'Scegli il contatto',
     testo: 'Fai scorrere la rotella fisica finché sullo schermo compare la persona a cui vuoi parlare.',
-    img: '/img/render/fucsia-side.webp',
-    alt: 'VERA fucsia vista di lato, con la rotella di selezione che sporge dal guscio',
+    img: '/img/come-funziona/rotella-fucsia.webp',
+    alt: 'Il fianco di VERA fucsia da vicino, con la rotella di selezione lungo la giunta tra le due metà del guscio',
     c: 'var(--fucsia)',
   },
   {
     titolo: 'Appoggia le dita negli incavi',
     testo: 'I polpastrelli vanno dentro gli incavi: è lì che VERA legge il corpo, e senza le dita al loro posto non registra.',
-    img: '/img/render/giallo-back34.webp',
-    alt: 'VERA giallo vista da dietro, il dorso curvo del guscio che si tiene nel palmo',
+    img: '/img/come-funziona/dorso-giallo.webp',
+    alt: 'Il dorso di VERA giallo da vicino: la parte curva del guscio che si tiene nel palmo, sotto le dita',
     c: 'var(--giallo)',
   },
   {
@@ -36,8 +39,8 @@ const passaggi = [
   {
     titolo: 'Voce e corpo partono insieme',
     testo: 'Quando lasci il pulsante, il vocale parte con la lettura del corpo. Chi lo riceve vede sullo schermo se parole e corpo coincidono.',
-    img: '/img/render/lime-front.webp',
-    alt: 'VERA lime vista di fronte: lo schermo tondo nel foro del guscio e, sotto, il pulsante touch',
+    img: '/img/come-funziona/fronte-lime.webp',
+    alt: 'Il fronte di VERA lime da vicino: lo schermo tondo che dice «in ascolto…» e, sotto, il pulsante touch',
     c: 'var(--lime)',
   },
 ];
@@ -47,6 +50,15 @@ const sensori = [
   { nome: 'Sudorazione', dove: 'Due contatti GSR/EDA misurano la conduttanza della pelle delle dita.' },
   { nome: 'Pressione', dove: 'Quanto stringi il dispositivo mentre parli.' },
   { nome: 'Tremori', dove: 'Accelerometro MPU6050 all’interno: sente i piccoli movimenti della mano.' },
+];
+
+// foglietto dell'interfaccia: solo schermate vere della libreria; le didascalie vengono dai testi di questa pagina.
+// Il passaggio della rotella non ha una schermata in libreria: resta solo la didascalia, senza immagine inventata.
+const foglietto = [
+  { img: '/img/interfaccia/ui-logo.png', alt: 'Lo schermo tondo di VERA, verde, con il simbolo del logo al centro', testo: 'Lo schermo tondo sta sul fronte, nel foro del guscio.' },
+  { testo: 'Fai scorrere la rotella fisica finché sullo schermo compare la persona a cui vuoi parlare.' },
+  { img: '/img/interfaccia/ui-ascolto-3.png', alt: 'Lo schermo nero con l’icona dei quadrati concentrici e la scritta «in ascolto…»', testo: 'Finché tieni premuto il pulsante touch, lo schermo dice «in ascolto…» e i quadrati pulsano con la registrazione.' },
+  { img: '/img/interfaccia/ui-messaggio-fucsia.png', alt: 'La schermata del messaggio: fondo fucsia diviso in due metà, con un orecchio disegnato a pixel nella metà bassa', testo: 'Chi riceve il vocale legge sullo schermo se parole e corpo coincidono, e lo ascolta dallo speaker.' },
 ];
 
 const componenti = [
@@ -86,7 +98,7 @@ const due = (n: number) => String(n).padStart(2, '0');
               <p class="voce">{p.testo}</p>
             </div>
             <span class="cornice-arco cf-passo-arco" style={`--c:${p.c}`}>
-              <img src={p.img} alt={p.alt} width="1200" height="1500" loading="lazy" decoding="async" />
+              <img src={p.img} alt={p.alt} width="480" height="600" loading="lazy" decoding="async" />
             </span>
           </div>
         </li>
@@ -103,12 +115,38 @@ const due = (n: number) => String(n).padStart(2, '0');
               <h3>{p.titolo}</h3>
               <p>{p.testo}</p>
               <p class="cf-schermo-nota"><strong>Lo schermo tondo.</strong> Sul fronte, nel foro del guscio. Mentre tieni premuto il pulsante touch, mostra «in ascolto…» e i quadrati che pulsano con la registrazione. Chi riceve il vocale legge sullo stesso schermo se parole e corpo coincidono, e lo ascolta dallo speaker.</p>
-              <button type="button" class="pulsante pulsante--chiaro" data-cf-comando>Avvia l’animazione</button>
+              <!-- play/pausa: aria-pressed="true" vuol dire «animazione in corso» (l'icona mostra allora la pausa) -->
+              <button type="button" class="cf-comando" data-cf-comando aria-label="Avvia l’animazione" aria-pressed="false">
+                <svg class="cf-comando-avvia" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M8 5.2v13.6L18.6 12z" /></svg>
+                <svg class="cf-comando-ferma" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4.2" height="14" rx="1" /><rect x="13.8" y="5" width="4.2" height="14" rx="1" /></svg>
+              </button>
             </div>
           </div>
         </li>
       ))}
     </ol>
+  </section>
+
+  <!-- 1b. Lo schermo passo per passo, come un foglietto illustrativo: fila che scorre in modo nativo -->
+  <section class="sezione cf-foglietto-sezione" aria-labelledby="cf-h-foglietto">
+    <div class="wrap">
+      <div class="testa-sezione">
+        <h2 id="cf-h-foglietto">Lo schermo, passo per passo</h2>
+      </div>
+      <ol class="fila cf-foglietto" tabindex="0" aria-label="Passaggi dello schermo, scorri in orizzontale">
+        {foglietto.map((f, i) => (
+          <li class:list={['cf-foglio', { 'cf-foglio--solo-testo': !f.img }]}>
+            <span class="cf-foglio-num num" aria-hidden="true">{due(i + 1)}</span>
+            {f.img && (
+              <span class="cf-foglio-schermo">
+                <img src={f.img} alt={f.alt} width="512" height="512" loading="lazy" decoding="async" />
+              </span>
+            )}
+            <p>{f.testo}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
   </section>
 
   <!-- 2. I parametri del corpo: quattro parole giganti su azzurro -->
@@ -136,8 +174,8 @@ const due = (n: number) => String(n).padStart(2, '0');
         <h2 id="cf-h-dentro">I componenti</h2>
       </div>
       <div class="cf-esplosi">
-        <img class="cf-esploso cf-esploso--a" src="/img/render/azzurro-exploded.webp" alt="VERA azzurro aperta: la metà con lo schermo «in ascolto…» e il pulsante separata dalla metà posteriore, con la scheda elettronica al centro" width="1100" height="902" loading="lazy" decoding="async" />
-        <img class="cf-esploso cf-esploso--b" src="/img/render/fucsia-exploded.webp" alt="VERA fucsia aperta: le due metà del guscio separate, con la scheda elettronica al centro" width="1100" height="902" loading="lazy" decoding="async" />
+        <img class="cf-esploso cf-esploso--a" src="/img/come-funziona/esploso-azzurro.webp" alt="VERA azzurro aperta, da vicino: la metà con lo schermo «in ascolto…» e il pulsante separata dalla metà posteriore, con la scheda elettronica al centro" width="540" height="500" loading="lazy" decoding="async" />
+        <img class="cf-esploso cf-esploso--b" src="/img/come-funziona/esploso-fucsia.webp" alt="VERA fucsia aperta, da vicino: le due metà del guscio separate, con la scheda elettronica al centro" width="540" height="500" loading="lazy" decoding="async" />
       </div>
       <ol class="cf-componenti">
         {componenti.map(([nome, cosa], i) => (
@@ -204,9 +242,10 @@ const due = (n: number) => String(n).padStart(2, '0');
   }
   .cf-passo-testo h3 { font-size: clamp(2rem, 4.4vw, 3.75rem); letter-spacing: -0.035em; line-height: 0.95; max-width: 13ch; }
   .cf-passo-testo p { margin: 0; max-width: 42ch; font-size: clamp(1.0625rem, 1.3vw, 1.25rem); line-height: 1.5; }
-  /* render nell'arco del suo colore, ancorato in basso come nel negozio */
-  .cf-passo-arco { width: min(100%, 440px); justify-self: center; padding: 12% 10%; }
-  .cf-passo-arco img { object-position: 50% 50%; }
+  /* teca del suo colore con un primo piano della parte di cui si parla (ritagli statici dei render in /img/come-funziona/):
+     il ritaglio è già 4:5 come la teca, quindi la riempie senza margini */
+  .cf-passo-arco { width: min(100%, 440px); justify-self: center; padding: 0; }
+  .cf-passo-arco img { object-fit: cover; object-position: 50% 50%; }
   @media (max-width: 859px) { .cf-passo-arco { width: min(78%, 360px); } }
 
   /* terzo passaggio: fascia nera con lo schermo tondo in grande */
@@ -219,10 +258,32 @@ const due = (n: number) => String(n).padStart(2, '0');
   @media (max-width: 859px) { .cf-schermo-cerchio { width: min(86%, 400px); } }
   .cf-passo--schermo .cf-passo-testo .cf-schermo-nota { color: rgba(255, 255, 255, 0.72); font-size: 1rem; }
   .cf-schermo-nota strong { color: var(--bianco); font-weight: 600; }
-  /* pulsante chiaro sul nero: passaggio e pressione nel colore */
-  .pulsante--chiaro { background: var(--bianco); color: var(--nero); border-color: var(--bianco); }
-  @media (hover: hover) and (pointer: fine) { .pulsante--chiaro:hover { background: var(--lime); border-color: var(--lime); color: var(--nero); } }
-  .pulsante--chiaro:active { background: color-mix(in srgb, var(--lime) 80%, var(--nero)); border-color: transparent; color: var(--nero); }
+  /* play/pausa: tondo chiaro di 44 px sul nero; passaggio e pressione nel colore, niente scale */
+  .cf-comando {
+    display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%;
+    border: 0; background: var(--bianco); color: var(--nero); cursor: pointer; transition: background-color 160ms ease;
+  }
+  .cf-comando svg { width: 20px; height: 20px; fill: currentColor; }
+  .cf-comando[aria-pressed='true'] .cf-comando-avvia, .cf-comando[aria-pressed='false'] .cf-comando-ferma { display: none; }
+  @media (hover: hover) and (pointer: fine) { .cf-comando:hover { background: var(--lime); } }
+  .cf-comando:active { background: color-mix(in srgb, var(--lime) 80%, var(--nero)); }
+  .cf-comando:focus-visible { outline: 2px solid var(--bianco); outline-offset: 3px; }
+
+  /* ---------- 1b. foglietto dello schermo: fila che scorre, un foglio per passaggio ---------- */
+  .cf-foglietto-sezione { padding-top: 0; }
+  .cf-foglietto { margin: 0; padding: 0 0 12px; }
+  .cf-foglio {
+    display: grid; grid-template-rows: auto auto 1fr; gap: 16px; align-content: start;
+    padding: clamp(18px, 2vw, 24px); border: 1.5px solid var(--nero); border-radius: var(--r);
+  }
+  .cf-foglio-num { font: 700 clamp(2rem, 3vw, 2.75rem)/0.9 var(--f-titoli); letter-spacing: -0.03em; }
+  /* la schermata tonda nella sua cornice nera, come nel foro del guscio */
+  .cf-foglio-schermo { justify-self: center; width: min(100%, 240px); aspect-ratio: 1; padding: 8px; border-radius: 50%; background: var(--nero); }
+  .cf-foglio-schermo img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+  .cf-foglio p { margin: 0; font-size: 1rem; line-height: 1.45; max-width: 34ch; }
+  /* passaggio senza schermata in libreria: solo la didascalia, più grande, al posto dell'immagine */
+  .cf-foglio--solo-testo { grid-template-rows: auto 1fr; }
+  .cf-foglio--solo-testo p { align-self: center; font: 700 clamp(1.25rem, 1.8vw, 1.5rem)/1.15 var(--f-titoli); letter-spacing: -0.02em; }
 
   /* ---------- 2. sensori: parole giganti ---------- */
   .cf-sensori-testa p { color: var(--nero); }
@@ -294,7 +355,9 @@ const due = (n: number) => String(n).padStart(2, '0');
       if (attiva && !precaricati) { fotogrammi.forEach((src) => { const p = new Image(); p.src = src; }); precaricati = true; }
       if (attiva && timer === undefined) timer = window.setInterval(passo, 160);
       if (!attiva && timer !== undefined) { clearInterval(timer); timer = undefined; }
-      comando.textContent = voluto ? 'Ferma l’animazione' : 'Avvia l’animazione';
+      // pulsante a icona: cambiano etichetta e stato, l'SVG resta (aria-pressed vero = animazione in corso)
+      comando.setAttribute('aria-label', voluto ? 'Ferma l’animazione' : 'Avvia l’animazione');
+      comando.setAttribute('aria-pressed', String(voluto));
     };
     comando.addEventListener('click', () => { voluto = !voluto; aggiorna(); });
     new IntersectionObserver(([v]) => { visibile = v.isIntersecting; aggiorna(); }).observe(img);

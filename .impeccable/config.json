@@ -21,6 +21,15 @@
         ],
         "createdAt": "2026-11-28T11:42:19.785Z",
         "reason": "Claude: <img src=\"\"> dentro il <template> del riepilogo, riempito dallo script (riempiMiniatura)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "cascadia mono",
+        "files": [
+          "src/components/servizio/Documento.astro"
+        ],
+        "createdAt": "2026-11-28T11:48:40.486Z",
+        "reason": "Claude: pila monospazio di sistema solo per i <code> delle pagine legali (nomi tecnici come vera-carrello-v1), uso corretto del monospazio per codice"
       }
     ]
   }

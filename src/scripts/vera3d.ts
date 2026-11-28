@@ -37,6 +37,8 @@ export interface OpzioniVisore {
 
 export interface Visore {
   impostaColore(nome: NomeColore): void;
+  /** Gira il modello attorno all'asse verticale fino all'angolo dato (radianti), con la stessa molla del cursore (cursore di rotazione) */
+  impostaGiro(radianti: number): void;
   stato(): { inclinazione: { x: number; y: number }; rotazione: { x: number; y: number } };
   distruggi(): void;
 }
@@ -80,17 +82,23 @@ export function creaVisore(o: OpzioniVisore): Visore {
   const coloreTarget = colore.clone();
   const guscio = new THREE.MeshPhysicalMaterial({
     color: colore,
-    // plastica traslucida stampata: la luce che attraversa lo spessore si colora, così il colore resta saturo sul bianco
-    transmission: 0.32,
-    thickness: 0.014,
-    ior: 1.5,
-    roughness: 0.26,
+    // scocca traslucida (28/11/2026, richiesta di Jacopo, come nella slide 35 «Interfaccia»): plastica colorata trasparente
+    // che lascia vedere la scheda dentro; la luce che attraversa lo spessore si colora, così il colore resta saturo
+    transmission: 0.9,
+    thickness: 0.006,
+    ior: 1.46,
+    roughness: 0.2,
     metalness: 0,
     attenuationColor: colore,
-    attenuationDistance: 0.007,
-    clearcoat: 0.6,
-    clearcoatRoughness: 0.18,
+    attenuationDistance: 0.06,
+    clearcoat: 0.7,
+    clearcoatRoughness: 0.14,
   });
+  // interno visibile attraverso la scocca: scheda, componenti, batteria, pulsante (costruiti qui, nei .blend ci sono solo i gusci)
+  const matScheda = new THREE.MeshStandardMaterial({ color: 0x2f9a58, roughness: 0.5, metalness: 0.1 }); // verde chiaro: attraverso il guscio colorato non deve diventare bordeaux
+  const matChip = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.45, metalness: 0.2 });
+  const matOro = new THREE.MeshStandardMaterial({ color: 0xc9a54a, roughness: 0.35, metalness: 0.85 });
+  const matBatteria = new THREE.MeshStandardMaterial({ color: 0xb8bcc2, roughness: 0.3, metalness: 0.75 });
   const tasselli = new THREE.MeshPhysicalMaterial({ color: 0xf2f2f2, roughness: 0.5, transmission: 0.3, thickness: 0.003 });
   const vetro = new THREE.MeshPhysicalMaterial({ color: 0x050506, roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03 });
 
@@ -102,7 +110,59 @@ export function creaVisore(o: OpzioniVisore): Visore {
     t.colorSpace = THREE.SRGBColorSpace;
     fotogrammi.push(t);
   }
-  const schermata = new THREE.MeshBasicMaterial({ map: fotogrammi[0], transparent: true, toneMapped: false });
+  // opaca (non transparent): con la scocca trasparente una schermata semitrasparente finiva coperta dal guscio e appariva bianca
+  const schermata = new THREE.MeshBasicMaterial({ map: fotogrammi[0], transparent: false, toneMapped: false });
+
+  // --- interno: scheda elettronica vista attraverso la scocca (slide 35) -----------
+  // Misure in metri come il modello (VERA è circa 87 × 132 × 72 mm). La scheda sta a metà spessore, dove il guscio è più largo,
+  // ed è più piccola del guscio, così non esce mai dalla scocca; attorno allo schermo un anello di componenti come nella slide.
+  function costruisciInterno(tutto: THREE.Box3, schermo: THREE.Box3): THREE.Group {
+    const g = new THREE.Group();
+    g.name = 'interno';
+    const W = tutto.max.x - tutto.min.x, H = tutto.max.y - tutto.min.y;
+    const centro = tutto.getCenter(new THREE.Vector3());
+    const cs = schermo.getCenter(new THREE.Vector3());
+    const rs = (schermo.max.x - schermo.min.x) / 2;
+    const zScheda = centro.z;
+    const spessore = 0.0016;
+
+    // scheda: rettangolo arrotondato, centrata tra lo schermo e il centro del dispositivo
+    const sw = W * 0.56, sh = H * 0.58, raggio = W * 0.2;
+    const cy = (cs.y + centro.y) / 2;
+    const forma = new THREE.Shape();
+    const x0 = -sw / 2, y0 = -sh / 2;
+    forma.moveTo(x0 + raggio, y0);
+    forma.lineTo(x0 + sw - raggio, y0); forma.quadraticCurveTo(x0 + sw, y0, x0 + sw, y0 + raggio);
+    forma.lineTo(x0 + sw, y0 + sh - raggio); forma.quadraticCurveTo(x0 + sw, y0 + sh, x0 + sw - raggio, y0 + sh);
+    forma.lineTo(x0 + raggio, y0 + sh); forma.quadraticCurveTo(x0, y0 + sh, x0, y0 + sh - raggio);
+    forma.lineTo(x0, y0 + raggio); forma.quadraticCurveTo(x0, y0, x0 + raggio, y0);
+    const scheda = new THREE.Mesh(new THREE.ExtrudeGeometry(forma, { depth: spessore, bevelEnabled: false, curveSegments: 12 }), matScheda);
+    scheda.position.set(centro.x, cy, zScheda - spessore / 2);
+    g.add(scheda);
+    const sopra = zScheda + spessore / 2;
+
+    const scatola = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number) => {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+      b.position.set(x, y, z);
+      g.add(b);
+      return b;
+    };
+    // anello di piccoli componenti attorno allo schermo
+    const n = 12, ra = rs * 1.32;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const c = scatola(0.0042, 0.0026, 0.0012, i % 3 === 0 ? matOro : matChip, cs.x + Math.cos(a) * ra, cs.y + Math.sin(a) * ra, sopra + 0.0006);
+      c.rotation.z = a;
+    }
+    // due chip più grandi e una fila di contatti dorati nella parte bassa della scheda
+    const yBasso = cy - sh * 0.3;
+    scatola(0.012, 0.009, 0.0016, matChip, centro.x - sw * 0.2, yBasso, sopra + 0.0008);
+    scatola(0.0085, 0.0085, 0.0016, matChip, centro.x + sw * 0.22, yBasso + 0.001, sopra + 0.0008);
+    for (let i = 0; i < 9; i++) scatola(0.0011, 0.0024, 0.0005, matOro, centro.x - 0.006 + i * 0.0015, cy - sh * 0.45, sopra + 0.00025);
+    // batteria dietro la scheda, nella parte bassa
+    scatola(W * 0.42, H * 0.17, 0.006, matBatteria, centro.x, cy - sh * 0.18, zScheda - spessore / 2 - 0.0035);
+    return g;
+  }
 
   // --- modello -----------------------------------------------------------
   // decoder Draco: quello che three.js porta con sé (il bundler lo include con un nome con impronta, in _astro/).
@@ -115,6 +175,7 @@ export function creaVisore(o: OpzioniVisore): Visore {
     o.modello ?? '/models/vera.glb',
     (gltf) => {
       const radice = gltf.scene;
+      let boxSchermo: THREE.Box3 | null = null;
       radice.traverse((n) => {
         if (!(n as THREE.Mesh).isMesh) return;
         const m = n as THREE.Mesh;
@@ -124,13 +185,15 @@ export function creaVisore(o: OpzioniVisore): Visore {
           m.material = vetro;
           // la schermata sta appena davanti al disco, grande quanto il foro
           const box = new THREE.Box3().setFromObject(m);
+          boxSchermo = box;
           const r = (box.max.x - box.min.x) / 2 - 0.0009;
           const c = box.getCenter(new THREE.Vector3());
           const piano = new THREE.Mesh(new THREE.CircleGeometry(r, 96), schermata);
-          piano.position.set(c.x, c.y, box.max.z + 0.0002);
+          piano.position.set(c.x, c.y, box.max.z + 0.0012); // davanti al guscio trasparente
           radice.add(piano);
         }
       });
+      if (boxSchermo) radice.add(costruisciInterno(new THREE.Box3().setFromObject(radice), boxSchermo));
       // centro il modello nel perno
       const box = new THREE.Box3().setFromObject(radice);
       radice.position.sub(box.getCenter(new THREE.Vector3()));
@@ -170,6 +233,8 @@ export function creaVisore(o: OpzioniVisore): Visore {
   // --- input: cursore (molla) e tocco (trascinamento con inerzia) --------
   const bersaglio = { x: 0, y: 0 }; // inclinazione voluta, da -1 a 1
   const incl = { x: 0, y: 0 }, vel = { x: 0, y: 0 };
+  // giro chiesto dal cursore di rotazione (input range): stessa molla critica, nessun rimbalzo
+  let giroBersaglio = 0, giro = 0, velGiro = 0;
   let trascinaY = 0, velTrascina = 0, dito: number | null = null, ultimoX = 0, ultimoT = 0;
 
   const suMovimento = (e: PointerEvent) => {
@@ -231,7 +296,11 @@ export function creaVisore(o: OpzioniVisore): Visore {
     if (dito === null && Math.abs(velTrascina) > 0.02) { trascinaY += velTrascina * dt; velTrascina *= Math.pow(0.05, dt); movimento += Math.abs(velTrascina); }
     else if (dito === null) velTrascina = 0;
 
-    perno.rotation.set(riposo.x + incl.y * 0.32, riposo.y + incl.x * 0.7 + trascinaY, 0);
+    const accGiro = (giroBersaglio - giro) * 70 - velGiro * 16.7;
+    velGiro += accGiro * dt; giro += velGiro * dt;
+    movimento += Math.abs(velGiro) + Math.abs(giroBersaglio - giro);
+
+    perno.rotation.set(riposo.x + incl.y * 0.32, riposo.y + incl.x * 0.7 + trascinaY + giro, 0);
 
     if (!calmo) {
       fluttua.position.y = Math.sin(t * 0.9) * 0.0018;
@@ -260,13 +329,14 @@ export function creaVisore(o: OpzioniVisore): Visore {
 
   return {
     impostaColore(nome) { coloreTarget.set(COLORI[nome]); sveglia(); },
+    impostaGiro(radianti) { giroBersaglio = radianti; sveglia(); },
     stato() { return { inclinazione: { ...incl }, rotazione: { x: perno.rotation.x, y: perno.rotation.y } }; },
     distruggi() {
       cancelAnimationFrame(rafId); ro.disconnect(); io.disconnect();
       zona.removeEventListener('pointermove', suMovimento); zona.removeEventListener('pointerleave', aRiposo);
       window.removeEventListener('blur', aRiposo); document.removeEventListener('visibilitychange', sveglia);
       scena.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) m.geometry.dispose(); });
-      [guscio, tasselli, vetro, schermata].forEach((m) => m.dispose());
+      [guscio, tasselli, vetro, schermata, matScheda, matChip, matOro, matBatteria].forEach((m) => m.dispose());
       fotogrammi.forEach((t) => t.dispose());
       pmrem.dispose(); draco.dispose(); renderer.dispose(); canvas.remove();
     },

@@ -1,0 +1,57 @@
+---
+/**
+ * VERA in 3D che si gira con un cursore (28/11/2026, richiesta di Jacopo: «modello 3D che si può girare con uno slider»).
+ * Il modello sta in una teca a capsula; sotto, un cursore nativo (input range) da -180° a 180°: funziona con mouse,
+ * dito e frecce della tastiera, e resta attivo col movimento ridotto perché lo muove chi guarda.
+ * Il cursore del mouse continua a inclinare il modello (LEZIONI: il 3D reagisce al cursore) dentro la zona indicata.
+ * Per cambiare colore da fuori: elemento [data-vera3d] dentro questo componente, proprietà .visore.impostaColore(nome).
+ * Props: colore iniziale, id univoco, zona (id dell'elemento in cui il mouse inclina il modello), vetro (teca senza riempimento, sopra il colore).
+ */
+import Vera3D from './Vera3D.astro';
+interface Props { colore?: 'azzurro' | 'fucsia' | 'giallo' | 'lime'; id: string; zona?: string; vetro?: boolean; class?: string }
+const { colore = 'fucsia', id, zona, vetro = false, class: classe = '' } = Astro.props;
+---
+<div class:list={['girevole', classe]} data-girevole>
+  <div class:list={['cornice-arco', 'girevole-teca', { 'cornice-arco--vetro': vetro }]}>
+    <Vera3D colore={colore} zona={zona ?? id} />
+  </div>
+  <div class="girevole-comandi">
+    <label class="girevole-etichetta" for={`${id}-giro`}>Gira VERA</label>
+    <input class="girevole-cursore" type="range" id={`${id}-giro`} min="-180" max="180" step="1" value="0" aria-valuetext="di fronte" data-giro />
+  </div>
+</div>
+
+<style>
+  .girevole { display: grid; justify-items: center; gap: clamp(16px, 2vw, 24px); }
+  .girevole-teca { width: min(100%, 460px); padding: 6% 4%; }
+  .girevole-comandi { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; width: min(100%, 460px); }
+  .girevole-etichetta { font: 700 clamp(1.125rem, 1.6vw, 1.375rem)/1 var(--f-titoli); letter-spacing: -0.02em; white-space: nowrap; }
+  /* cursore: binario nero sottile, pomello nero di 28 px con anello bianco; area da toccare alta 44 px */
+  .girevole-cursore { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; cursor: grab; margin: 0; }
+  .girevole-cursore:active { cursor: grabbing; }
+  .girevole-cursore::-webkit-slider-runnable-track { height: 3px; border-radius: 999px; background: var(--nero); }
+  .girevole-cursore::-moz-range-track { height: 3px; border-radius: 999px; background: var(--nero); }
+  .girevole-cursore::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12.5px; border-radius: 50%; background: var(--nero); box-shadow: 0 0 0 3px var(--bianco); transition: background-color 160ms ease; }
+  .girevole-cursore::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--nero); box-shadow: 0 0 0 3px var(--bianco); }
+  .girevole-cursore:active::-webkit-slider-thumb { background: #3a3a3a; }
+  .girevole-cursore:focus-visible { outline: 2px solid var(--nero); outline-offset: 4px; border-radius: 999px; }
+</style>
+
+<script>
+  // il cursore gira il modello: valore in gradi → radianti; il testo per i lettori di schermo dice da che parte si guarda
+  const descrivi = (g: number) => {
+    const a = Math.abs(g);
+    if (a < 15) return 'di fronte';
+    if (a > 165) return 'da dietro';
+    return `girata di ${a} gradi verso ${g > 0 ? 'destra' : 'sinistra'}`;
+  };
+  document.querySelectorAll<HTMLElement>('[data-girevole]').forEach((g) => {
+    const cursore = g.querySelector<HTMLInputElement>('[data-giro]')!;
+    const el = g.querySelector('[data-vera3d]') as (HTMLElement & { visore?: { impostaGiro(r: number): void } }) | null;
+    cursore.addEventListener('input', () => {
+      const gradi = Number(cursore.value);
+      cursore.setAttribute('aria-valuetext', descrivi(gradi));
+      el?.visore?.impostaGiro((gradi * Math.PI) / 180);
+    });
+  });
+</script>

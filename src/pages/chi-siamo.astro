@@ -1,12 +1,11 @@
 ---
 /**
- * Chi siamo (Fase 5): il Gruppo 08 e la strategia di VERA, nel mondo della home (DESIGN.md).
- * Ritmo: parola gigante «chi siamo» su azzurro → il «what if» in grande accanto al trio con VERA in mano →
- * strategia come elenco tipografico (scopo, progetto, visione, missione) → una fascia di colore per ogni valore,
- * con il nome del valore a tutta larghezza → target e fila scorrevole dei ritratti della copertina sul bianco →
- * pay-off gigante → Gruppo 08 con i cognomi e la dichiarazione del progetto speculativo.
- * Tutti i testi di strategia, valori, target, pay-off e i cognomi vengono da VERA_libreria/06_testi/testi.md.
- * Le persone dei ritratti sono i volti della campagna, non i membri del gruppo: gli alt non le nominano.
+ * Chi siamo (Fase 5, rivista il 28/11/2026 su richiesta di Jacopo): il progetto VERA e la sua strategia.
+ * Ritmo: parola gigante «noi» su azzurro → il «what if» in grande accanto al trio con VERA in mano →
+ * strategia come elenco tipografico (scopo, progetto, visione, missione) → tre valori in riquadri che si aprono →
+ * target → pay-off gigante → dichiarazione del progetto speculativo.
+ * Tolti il 28/11: la parte del Gruppo 08 con i cognomi e la fila dei ritratti (spostata in home).
+ * Tutti i testi di strategia, valori, target e pay-off vengono da VERA_libreria/06_testi/testi.md.
  */
 import Base from '../layouts/Base.astro';
 import TestaPagina from '../components/TestaPagina.astro';
@@ -24,23 +23,9 @@ const valori = [
   { nome: 'Connessione', testo: 'Costruire ponti sinceri tra le persone, dove capirsi torna ad essere semplice.', c: 'var(--giallo)' },
   { nome: 'Consapevolezza', testo: 'Scegliere le parole con cura, comprendendo l’impatto reale che hanno su chi ci ascolta.', c: 'var(--lime)' },
 ];
-
-// ritratti della copertina, scontornati su bianco: [file, altezza a 480, altezza a 800, alt]
-const ritratti: [string, number, number, string][] = [
-  ['fucsia', 592, 987, 'Ragazza con i capelli raccolti e gli orecchini a cerchio, a bocca aperta per lo stupore, con una VERA fucsia in mano'],
-  ['cappello', 587, 978, 'Ragazzo con il cappellino al contrario e la polo bianca e blu, imbronciato, con una VERA gialla in mano'],
-  ['cuffie', 582, 970, 'Ragazzo con i paraorecchie rosa che tiene una VERA lime accostata al viso'],
-  ['gomma', 587, 978, 'Ragazza con i codini che fa una bolla di gomma e mostra una VERA gialla'],
-  ['ricci', 644, 1073, 'Ragazza con i capelli ricci che ride con una VERA lime in mano'],
-  ['nero', 601, 1002, 'Ragazza con i capelli neri mossi dal vento e un maglione traforato, con una VERA gialla vicino alle labbra'],
-  ['verde', 604, 1006, 'Ragazza con la maglia verde che tiene una VERA lime all’orecchio come un telefono'],
-  ['occhiali', 602, 1003, 'Ragazzo con gli occhiali e una felpa nera che tiene una VERA gialla davanti alla bocca'],
-];
-
-const membri = ['Bellettini', 'Calabrese', 'Leonardi', 'Marcolin', 'Menegatti', 'Mori'];
 ---
 <Base titolo="Chi siamo: il Gruppo 08 e il progetto VERA" descrizione="Scopo, visione, missione e valori di VERA, il dispositivo speculativo del Gruppo 08 per l’Antidisciplinary Lab 2026/27." attiva="chi-siamo">
-  <TestaPagina parola="chi siamo" titolo="Il Gruppo 08 e il progetto VERA" micro="Antidisciplinary Lab 2026/27, tema «Sovranità lessicale»." colore="var(--azzurro)">
+  <TestaPagina parola="noi" titolo="Il Gruppo 08 e il progetto VERA" micro="Antidisciplinary Lab 2026/27, tema «Sovranità lessicale»." colore="var(--azzurro)">
     <p>VERA, Verifica Emotiva di Risonanza e Autenticità, è il progetto speculativo del Gruppo 08.</p>
     <a class="pulsante" href="/come-funziona">Scopri come funziona VERA<span class="freccia"><Icona nome="freccia" /></span></a>
   </TestaPagina>
@@ -70,24 +55,51 @@ const membri = ['Bellettini', 'Calabrese', 'Leonardi', 'Marcolin', 'Menegatti', 
     </div>
   </section>
 
-  <!-- 3. Valori: una fascia di colore per ciascuno, il nome a tutta larghezza -->
-  <section class="cs-valori-sezione" aria-labelledby="cs-h-valori">
-    <div class="wrap cs-valori-testa">
-      <h2 id="cs-h-valori">Tre valori</h2>
+  <!-- 3. Valori: tre riquadri che si allargano al passaggio e, al clic, si aprono nel loro colore.
+       Senza JavaScript le spiegazioni restano aperte; lo script qui sotto le chiude prima che la pagina si veda. -->
+  <section class="sezione cs-valori-sezione" aria-labelledby="cs-h-valori">
+    <div class="wrap">
+      <h2 id="cs-h-valori" class="cs-valori-titolo">Tre valori</h2>
+      <ul class="cs-valori" data-cs-valori>
+        {valori.map((v, i) => (
+          <li class="cs-valore" style={`--c: ${v.c}`}>
+            <h3 class="cs-valore-testa">
+              <button type="button" class="cs-valore-pulsante" id={`cs-valore-${i}`} aria-expanded="true" aria-controls={`cs-spiega-${i}`}>
+                <svg class="cs-valore-segno" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+                  <path d="M4 12h16" />
+                  <path class="cs-valore-segno-v" d="M12 4v16" />
+                </svg>
+                <span class="cs-valore-nome">{v.nome}</span>
+              </button>
+            </h3>
+            <div class="cs-valore-spiega" id={`cs-spiega-${i}`} role="region" aria-labelledby={`cs-valore-${i}`}>
+              <div class="cs-valore-spiega-dentro">
+                <p>{v.testo}</p>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <script is:inline>
+        // in linea, subito dopo l'elenco: chiude le spiegazioni prima del primo disegno, così non si vedono aperte e poi chiuse
+        (() => {
+          const lista = document.querySelector('[data-cs-valori]');
+          if (!lista) return;
+          const imposta = (b, aperto) => {
+            b.setAttribute('aria-expanded', String(aperto));
+            b.closest('.cs-valore').classList.toggle('is-aperto', aperto);
+          };
+          lista.querySelectorAll('button[aria-controls]').forEach((b) => {
+            imposta(b, false);
+            b.addEventListener('click', () => imposta(b, b.getAttribute('aria-expanded') !== 'true'));
+          });
+          lista.classList.add('is-pronto');
+        })();
+      </script>
     </div>
-    <ul class="cs-valori">
-      {valori.map((v) => (
-        <li class="fascia cs-valore" style={`--c: ${v.c}`}>
-          <div class="wrap cs-valore-palco">
-            <h3 class="cs-valore-nome">{v.nome}</h3>
-            <p class="cs-valore-testo">{v.testo}</p>
-          </div>
-        </li>
-      ))}
-    </ul>
   </section>
 
-  <!-- 4. Target e persone: chi usa VERA, poi i ritratti della copertina in una fila che scorre -->
+  <!-- 4. Target: chi usa VERA -->
   <section class="sezione cs-target-sezione" aria-labelledby="cs-h-target">
     <div class="wrap griglia">
       <h2 id="cs-h-target" class="cs-target-titolo">Ragazzi 15-25 anni, nativi digitali.</h2>
@@ -95,20 +107,6 @@ const membri = ['Bellettini', 'Calabrese', 'Leonardi', 'Marcolin', 'Menegatti', 
         <div><dt>Mindset</dt><dd>Conformismo, rapidità. Rifiutano strumenti rigidi, cercano strumenti espressivi.</dd></div>
         <div><dt>Diffusione</dt><dd>Nasce dal basso tra la Gen Z, senza sembrare un obbligo. Mostrare le proprie emozioni diventa un vanto e uno stile. Non si esaurisce come una moda: si consolida e resta.</dd></div>
       </dl>
-    </div>
-    <div class="wrap cs-ritratti-palco">
-      <ul class="fila cs-ritratti" tabindex="0" aria-label="Ritratti della campagna con VERA in mano, scorri in orizzontale">
-        {ritratti.map(([f, h480, , alt]) => (
-          <li>
-            <img
-              src={`/img/persone/ritratto-${f}-480.webp`}
-              srcset={`/img/persone/ritratto-${f}-480.webp 480w, /img/persone/ritratto-${f}-800.webp 800w`}
-              sizes="(max-width: 760px) 80vw, 300px"
-              alt={alt} width="480" height={h480} loading="lazy" decoding="async"
-            />
-          </li>
-        ))}
-      </ul>
     </div>
   </section>
 
@@ -119,21 +117,12 @@ const membri = ['Bellettini', 'Calabrese', 'Leonardi', 'Marcolin', 'Menegatti', 
     </div>
   </section>
 
-  <!-- 6. Gruppo 08 e progetto speculativo dichiarato -->
-  <section class="sezione cs-gruppo-sezione" aria-labelledby="cs-h-gruppo">
-    <div class="wrap griglia">
-      <div class="cs-gruppo-testa">
-        <h2 id="cs-h-gruppo">Gruppo 08</h2>
-        <p class="voce">Antidisciplinary Lab 2026/27, tema «Sovranità lessicale».</p>
-      </div>
-      <ul class="cs-membri" aria-label="Membri del gruppo">
-        {membri.map((m) => <li>{m}</li>)}
-      </ul>
-      <div class="cs-speculativo">
-        <h3>Un progetto speculativo</h3>
-        <p>VERA non è in vendita e non esiste in commercio. La startup di Affective Computing, il negozio e le campagne fanno parte del progetto d’esame: nessun ordine parte davvero e non chiediamo mai i dati di una carta.</p>
-        <a class="pulsante" href="/contatti">Scrivi al gruppo<span class="freccia"><Icona nome="freccia" /></span></a>
-      </div>
+  <!-- 6. Progetto speculativo dichiarato (senza la parte del Gruppo 08 e dei cognomi, tolta il 28/11) -->
+  <section class="sezione cs-speculativo-sezione" aria-labelledby="cs-h-speculativo">
+    <div class="wrap cs-speculativo">
+      <h2 id="cs-h-speculativo">Un progetto speculativo</h2>
+      <p>VERA non è in vendita e non esiste in commercio. La startup di Affective Computing, il negozio e le campagne fanno parte del progetto d’esame: nessun ordine parte davvero e non chiediamo mai i dati di una carta.</p>
+      <a class="pulsante" href="/contatti">Scrivi al gruppo<span class="freccia"><Icona nome="freccia" /></span></a>
     </div>
   </section>
 </Base>
@@ -160,25 +149,62 @@ const membri = ['Bellettini', 'Calabrese', 'Leonardi', 'Marcolin', 'Menegatti', 
   /* lo scopo è una riga sola: si legge come un titolo */
   .cs-strategia dd.cs-strategia-grande { font: 700 clamp(1.75rem, 3.6vw, 3.25rem)/1.02 var(--f-titoli); letter-spacing: -0.03em; max-width: 22ch; }
 
-  /* ---------- 3. valori: una fascia per valore ---------- */
-  .cs-valori-testa { padding-bottom: clamp(24px, 3vw, 40px); }
-  .cs-valore { padding-block: clamp(36px, 5vw, 72px); }
-  .cs-valore-palco { container-type: inline-size; display: grid; gap: clamp(16px, 2vw, 28px); }
-  /* «Consapevolezza» (14 caratteri) riempie la riga: tutti i nomi alla stessa misura */
-  .cs-valore-nome { font-size: min(calc(100cqi / 9.2), 10rem); line-height: 0.9; letter-spacing: -0.04em; white-space: nowrap; }
-  .cs-valore-testo { margin: 0; font-size: clamp(1.125rem, 1.6vw, 1.375rem); line-height: 1.45; max-width: 40ch; justify-self: end; }
+  /* ---------- 3. valori: tre riquadri che si aprono ----------
+     --p è il margine interno; al passaggio cresce di --cresce e il riquadro esce dello stesso tanto con un margine negativo:
+     il contenuto non cambia larghezza (il nome non si ridimensiona) e i vicini non si spostano. Niente scale, niente rimbalzo. */
+  .cs-valori-sezione { padding-top: 0; }
+  .cs-valori-titolo { margin-bottom: clamp(24px, 3vw, 40px); }
+  .cs-valori { container-type: inline-size; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+  .cs-valore {
+    --p: clamp(20px, 2vw, 28px); --cresce: 0px;
+    margin: calc(-1 * var(--cresce)); border: 1.5px solid var(--nero); border-radius: var(--r); background: var(--bianco); color: var(--nero);
+    transition: margin 260ms var(--curva), background-color 240ms ease;
+  }
+  .cs-valore-testa { margin: 0; font: inherit; }
+  .cs-valore-pulsante {
+    width: 100%; min-height: 44px; display: grid; gap: clamp(28px, 4vw, 56px); justify-items: start; text-align: left;
+    padding: calc(var(--p) + var(--cresce)); background: none; border: 0; border-radius: var(--r); color: inherit; cursor: pointer;
+    transition: padding 260ms var(--curva);
+  }
+  .cs-valore-pulsante:focus-visible { outline: none; }
+  .cs-valore:has(.cs-valore-pulsante:focus-visible) { outline: 3px solid var(--nero); outline-offset: 3px; }
+  .cs-valore-segno { justify-self: end; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+  .cs-valore-segno-v { transition: opacity 200ms ease; }
+  .cs-valore.is-aperto .cs-valore-segno-v { opacity: 0; }
+  /* «Consapevolezza» (14 caratteri, circa 0,62 em l'uno) deve stare in una riga: la misura viene dalla larghezza dell'elenco,
+     che all'hover non cambia */
+  .cs-valore-nome {
+    font: 700 min(2.5rem, calc((100cqi - 2 * var(--p) - 4px) / 9)) / 1 var(--f-titoli); letter-spacing: -0.03em; white-space: nowrap;
+  }
+  .cs-valore-spiega-dentro { padding: 0 calc(var(--p) + var(--cresce)) calc(var(--p) + var(--cresce)); transition: padding 260ms var(--curva); }
+  .cs-valore-spiega p { margin: 0; color: var(--nero); font-size: clamp(1.0625rem, 1.3vw, 1.1875rem); line-height: 1.45; max-width: 40ch; }
 
-  /* ---------- 4. target e ritratti ---------- */
+  /* con lo script: la spiegazione si apre in altezza; da chiusa esce anche dall'albero di accessibilità (visibility) */
+  .cs-valori.is-pronto .cs-valore-spiega {
+    display: grid; grid-template-rows: 0fr; visibility: hidden;
+    transition: grid-template-rows 320ms var(--curva), visibility 0s linear 320ms;
+  }
+  .cs-valori.is-pronto .cs-valore-spiega-dentro { min-height: 0; overflow: hidden; }
+  .cs-valori.is-pronto .cs-valore.is-aperto .cs-valore-spiega { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 320ms var(--curva), visibility 0s; }
+  /* aperto: il riquadro si colora nel suo colore, testo nero */
+  .cs-valore.is-aperto { background: var(--c); }
+
+  /* il passaggio del mouse (e il fuoco da tastiera, su computer) allarga il riquadro: si capisce che si può scegliere */
+  @media (min-width: 861px) {
+    .cs-valori { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+    .cs-valore-nome { font-size: min(2.5rem, calc(((100cqi - 48px) / 3 - 2 * var(--p) - 4px) / 9)); }
+    .cs-valore:has(.cs-valore-pulsante:focus-visible) { --cresce: 8px; }
+  }
+  @media (min-width: 861px) and (hover: hover) and (pointer: fine) { .cs-valore:hover { --cresce: 8px; } }
+
+  /* ---------- 4. target ---------- */
+  .cs-target-sezione { padding-top: 0; }
   .cs-target-titolo { grid-column: 1 / span 6; font-size: clamp(2rem, 4vw, 3.5rem); max-width: 14ch; }
   .cs-target { grid-column: 7 / span 6; margin: 0; display: grid; align-content: start; }
   .cs-target div { display: grid; gap: 6px; padding-block: 16px; border-top: 1px solid var(--grigio-2); }
   .cs-target div:first-child { border-top: 0; padding-top: 0; }
   .cs-target dt { font-weight: 600; }
   .cs-target dd { margin: 0; max-width: 56ch; }
-  .cs-ritratti-palco { margin-top: clamp(40px, 6vw, 80px); }
-  .cs-ritratti { grid-auto-columns: minmax(220px, 23%); gap: clamp(12px, 2vw, 24px); }
-  .cs-ritratti img { width: 100%; aspect-ratio: 4 / 5; object-fit: contain; object-position: center bottom; }
-  @media (max-width: 760px) { .cs-ritratti { grid-auto-columns: 78%; } }
 
   /* ---------- 5. pay-off ---------- */
   .cs-payoff-sezione { padding-top: 0; }
@@ -190,21 +216,17 @@ const membri = ['Bellettini', 'Calabrese', 'Leonardi', 'Marcolin', 'Menegatti', 
   .cs-payoff span { white-space: nowrap; }
   .cs-payoff span + span { justify-self: end; }
 
-  /* ---------- 6. gruppo ---------- */
-  .cs-gruppo-sezione { padding-top: 0; }
-  .cs-gruppo-testa { grid-column: 1 / span 4; display: grid; gap: 12px; align-content: start; }
-  .cs-membri { grid-column: 5 / span 8; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
-  .cs-membri li { font-family: var(--f-titoli); font-weight: 700; font-size: clamp(1.75rem, 3.4vw, 3rem); letter-spacing: -0.03em; line-height: 1.1; padding-block: 14px; border-top: 1.5px solid var(--nero); }
-  .cs-speculativo { grid-column: 5 / span 8; display: grid; gap: 16px; justify-items: start; margin-top: clamp(24px, 4vw, 56px); }
+  /* ---------- 6. progetto speculativo, nella colonna di sinistra come la testa ---------- */
+  .cs-speculativo-sezione { padding-top: 0; }
+  .cs-speculativo { display: grid; gap: 16px; justify-items: start; border-top: 1.5px solid var(--nero); padding-top: clamp(32px, 5vw, 64px); }
+  .cs-speculativo h2 { font-size: clamp(1.75rem, 3.4vw, 3rem); }
   .cs-speculativo p { margin: 0; max-width: 60ch; color: var(--voce); }
 
   @media (max-width: 1023px) {
-    .cs-domanda, .cs-domanda-foto, .cs-target-titolo, .cs-target, .cs-gruppo-testa, .cs-membri, .cs-speculativo { grid-column: auto; }
+    .cs-domanda, .cs-domanda-foto, .cs-target-titolo, .cs-target { grid-column: auto; }
     .cs-domanda-foto { max-height: 64svh; }
   }
   @media (max-width: 760px) {
     .cs-strategia-riga { grid-template-columns: minmax(0, 1fr); }
-    .cs-valore-testo { justify-self: start; }
-    .cs-membri { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

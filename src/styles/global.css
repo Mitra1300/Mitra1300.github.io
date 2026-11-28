@@ -171,7 +171,7 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 .su-scuro { background: var(--nero); color: var(--bianco); }
 
 /* ---------- file di contenuti che scorrono in orizzontale (native: dito, rotella, frecce) ---------- */
-.fila { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 30%); gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding-bottom: 12px; scrollbar-width: thin; }
+.fila { list-style: none; margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 30%); gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding-bottom: 12px; scrollbar-width: thin; }
 .fila > * { scroll-snap-align: start; }
 .fila:focus-visible { outline-offset: 6px; }
 @media (max-width: 860px) { :root { --testata-reale: 100px; } }
@@ -185,7 +185,7 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 .testa-gigante-parola {
   margin: 0; font-family: var(--f-titoli); font-weight: 700; line-height: 0.86; letter-spacing: -0.04em;
   /* CashMarket ha caratteri larghi circa 0,62 em: con --n caratteri la parola riempie la larghezza */
-  font-size: calc(100cqi / (var(--n) * 0.6)); white-space: nowrap; width: max-content; max-width: none; margin-inline: auto;
+  font-size: calc(100cqi / (var(--n) * 0.6)); white-space: nowrap; width: max-content; max-width: none; margin-inline: 0; /* a sinistra, come titolo e testo sotto (28/11/2026) */
 }
 .testa-gigante-parola--discende { padding-bottom: 0.16em; }
 .testa-lettera { display: inline-block; animation: testa-entra 420ms var(--curva) backwards; animation-delay: calc(var(--w) * 90ms + var(--l) * 22ms + 80ms); }

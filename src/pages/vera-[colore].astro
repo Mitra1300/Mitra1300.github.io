@@ -1,20 +1,20 @@
 ---
 /**
  * Scheda prodotto di VERA, una per colore: /vera-azzurro, /vera-fucsia, /vera-giallo, /vera-lime.
- * Nel mondo della home (DESIGN.md), dall'alto in basso:
- * 1. primo schermo: VERA 3D nella cornice ad arco a sinistra (segue il cursore su tutto il primo schermo, anche col
- *    movimento ridotto; il modello ha la sua colonna e non copre mai il testo), a destra percorso, h1, prezzo, frase,
- *    colori come schede-link, charm facoltativo, quantità, totale e aggiunta al carrello simulato;
- * 2. fascia a tutta larghezza nel colore del dispositivo: nome del colore gigante e foto in studio;
- * 3. fila delle viste nelle cornici ad arco, con scorrimento nativo;
- * 4. dettagli (cosa fa, componenti, misure, spedizione).
- * Una immagine diversa per sezione: 3D (con il tre quarti come foto di riserva), pedana, viste frontale/retro/fianco, esploso.
+ * Nel mondo della home (DESIGN.md), dall'alto in basso (riordinata il 28/11/2026 su richiesta di Jacopo):
+ * 1. primo schermo: a sinistra VERA nella teca a capsula con tre viste (tre quarti, fianco, retro) da scegliere con
+ *    le miniature sotto; a destra percorso, h1, prezzo, frase, colori come schede-link, charm facoltativo,
+ *    quantità, totale e aggiunta al carrello simulato;
+ * 2. VERA in 3D al centro, su bianco, da girare con il cursore (componente Vera3DGirevole);
+ * 3. dettagli (cosa fa, componenti, misure, spedizione);
+ * 4. tre foto di VERA in situazione (pedana, ritratti, campagna), scelte per colore: fila che scorre al telefono,
+ *    tre colonne su computer.
  */
 import Base from '../layouts/Base.astro';
-import Vera3D from '../components/Vera3D.astro';
+import Vera3DGirevole from '../components/Vera3DGirevole.astro';
 import Icona from '../components/Icona.astro';
 import SceltaCharm from '../components/negozio/SceltaCharm.astro';
-import { FRASE_COLORE, VISTE_FILA, LARGHEZZA_NOME } from '../components/negozio/testi';
+import { FRASE_COLORE, VISTE } from '../components/negozio/testi';
 import { COLORI, PREZZI, SPEDIZIONE, RESO_GIORNI, colore, euro, type IdColore } from '../data/vera';
 
 export function getStaticPaths() {
@@ -40,18 +40,70 @@ const COMPONENTI = [
 const MISURE = '86,6 × 132 × 71,6 mm';
 const std = SPEDIZIONE.standard;
 const exp = SPEDIZIONE.express;
+
+// le tre viste del primo schermo, nell'ordine delle miniature; la prima è quella iniziale
+const VISTE_SCHEDA = (['front34', 'side', 'back34'] as const).map((v) => VISTE.find((x) => x.id === v)!);
+const altVista = (nome: string) => `VERA ${c.nome} vista ${nome}`;
+
+// tre foto in situazione per colore. «ritratto» = scontornato su bianco (contain); gli altri riempiono la tessera (cover).
+// Alt: pedana come nel negozio, ritratti come in chi-siamo.astro, fermata come in index.astro.
+interface FotoSituazione { src: string; srcset?: string; w: number; h: number; alt: string; ritratto?: boolean; pos?: string }
+const PEDANA: FotoSituazione = { src: `/img/scheda/${id}-pedana.webp`, w: 928, h: 1152, alt: `VERA ${c.nome} su una pedana, su fondo ${c.nome.toLowerCase()}` };
+const ritratto = (f: string, h800: number, alt: string): FotoSituazione => ({
+  src: `/img/persone/ritratto-${f}-800.webp`, srcset: `/img/persone/ritratto-${f}-480.webp 480w, /img/persone/ritratto-${f}-800.webp 800w`,
+  w: 800, h: h800, alt, ritratto: true,
+});
+const campagna = (f: string, h1600: number, alt: string, pos?: string): FotoSituazione => ({
+  src: `/img/campagna/campagna-${f}-1600.webp`, srcset: `/img/campagna/campagna-${f}-900.webp 900w, /img/campagna/campagna-${f}-1600.webp 1600w`,
+  w: 1600, h: h1600, alt, pos,
+});
+const FERMATA = campagna('fermata', 1113, 'Manifesto lime alla fermata dell’autobus, ripreso con un grandangolo: «Non ho niente, davvero.»', '56% 50%');
+const FOTO_SITUAZIONE: Record<IdColore, FotoSituazione[]> = {
+  fucsia: [
+    PEDANA,
+    ritratto('fucsia', 987, 'Ragazza con i capelli raccolti e gli orecchini a cerchio, a bocca aperta per lo stupore, con una VERA fucsia in mano'),
+    FERMATA,
+  ],
+  giallo: [
+    PEDANA,
+    ritratto('gomma', 978, 'Ragazza con i codini che fa una bolla di gomma e mostra una VERA gialla'),
+    { src: '/img/campagna/mano-giallo.webp', w: 1200, h: 1607, alt: 'Una mano con il maglione senape tiene una VERA gialla traslucida su fondo giallo', pos: '50% 58%' },
+  ],
+  lime: [
+    PEDANA,
+    ritratto('verde', 1006, 'Ragazza con la maglia verde che tiene una VERA lime all’orecchio come un telefono'),
+    campagna('pensilina', 900, 'Manifesto lime in una pensilina dell’autobus, ripreso con un grandangolo, con un uomo seduto in attesa: «Non ho niente, davvero.»'),
+  ],
+  azzurro: [
+    PEDANA,
+    FERMATA,
+    campagna('metro', 1067, 'Manifesto fucsia in una stazione della metropolitana, sopra una fila di sedie blu: una ragazza in lacrime con VERA all’orecchio e la frase «Tutto bene, grazie!»'),
+  ],
+};
+const fotoSituazione = FOTO_SITUAZIONE[id];
 ---
 <Base
   titolo={`VERA ${c.nome}: il dispositivo nel colore ${c.nome.toLowerCase()}`}
   descrizione={`${frase} Scegli un charm, la quantità e aggiungilo al carrello simulato.`}
   attiva="negozio"
 >
-  <!-- 1. primo schermo: modello e acquisto -->
-  <section class="wrap scheda griglia" id="palco-scheda" aria-labelledby="h1-scheda">
-    <div class="scheda-palco">
-      <div class="cornice-arco palco-arco" style={`--c:${c.hex}`}>
-        <Vera3D colore={id} zona="palco-scheda" />
+  <!-- 1. primo schermo: le tre viste nella teca a capsula e l'acquisto -->
+  <section class="wrap scheda griglia" aria-labelledby="h1-scheda">
+    <div class="scheda-palco" style={`--c:${c.hex}`} data-scheda-viste>
+      <div class="cornice-arco palco-arco">
+        <img class="scheda-vista-grande" src={`/img/render/${id}-${VISTE_SCHEDA[0].id}.webp`} alt={altVista(VISTE_SCHEDA[0].nome)} width="1200" height="1500" loading="eager" fetchpriority="high" decoding="async" data-scheda-vista-grande />
       </div>
+      <ul class="scheda-miniature" aria-label="Viste">
+        {VISTE_SCHEDA.map((v, i) => (
+          <li>
+            <button type="button" class="scheda-miniatura" aria-pressed={i === 0 ? 'true' : 'false'} data-vista-src={`/img/render/${id}-${v.id}.webp`} data-vista-alt={altVista(v.nome)}>
+              <span class="cornice-arco scheda-miniatura-arco">
+                <img src={`/img/render/${id}-${v.id}.webp`} alt={altVista(v.nome)} width="1200" height="1500" decoding="async" />
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
 
     <div class="scheda-info">
@@ -100,44 +152,15 @@ const exp = SPEDIZIONE.express;
     </div>
   </section>
 
-  <!-- 2. fascia nel colore del dispositivo: nome gigante e foto in studio -->
-  <section class="fascia-prodotto fascia-scheda" style={`--c:${c.hex}`} aria-labelledby="h-studio">
-    <h2 id="h-studio" class="sr">VERA {c.nome} in studio</h2>
-    <div class="wrap">
-      <div class="nome-palco" style={`--em:${LARGHEZZA_NOME[id]}`}>
-        <p class="nome-gigante" aria-hidden="true">{c.nome.toLowerCase()}</p>
-      </div>
-      <div class="studio griglia">
-        <!-- in studio: fondo generato con AI e corretto al colore del brand, dispositivo = render vero (VERA_libreria/02_prodotto/fondi-generati/PROVENIENZA.md) -->
-        <div class="cornice-arco studio-foto">
-          <img src={`/img/scheda/${id}-pedana.webp`} alt={`VERA ${c.nome} su una pedana, su fondo ${c.nome.toLowerCase()}`} width="928" height="1152" loading="lazy" decoding="async" />
-        </div>
-        <div class="studio-piede">
-          <p class="studio-nome">VERA {c.nome} · <span class="prezzo">{euro(PREZZI.dispositivo)}</span></p>
-          <p class="studio-misure"><span class="num">{MISURE}</span>. Guscio traslucido {c.nome.toLowerCase()}.</p>
-          <a class="pulsante" href={`/configura?colore=${id}`}>Configura con un charm<span class="freccia"><Icona nome="freccia" /></span></a>
-        </div>
-      </div>
+  <!-- 2. VERA in 3D al centro, su bianco: si gira con il cursore; il mouse la inclina su tutta la sezione (id = zona) -->
+  <section class="sezione scheda-3d-sezione" id="scheda-3d" aria-labelledby="h-girala" style={`--c:${c.hex}`}>
+    <div class="wrap scheda-3d">
+      <h2 id="h-girala">Girala</h2>
+      <Vera3DGirevole colore={id} id="scheda-3d" />
     </div>
   </section>
 
-  <!-- 3. le viste nelle cornici ad arco: la fila scorre con dito, rotella e frecce anche senza JavaScript -->
-  <section class="sezione viste" aria-labelledby="h-viste">
-    <div class="wrap">
-      <div class="testa-sezione">
-        <h2 id="h-viste">Le viste</h2>
-      </div>
-      <ul class="fila viste-fila" tabindex="0" aria-label={`Viste di VERA ${c.nome}`}>
-        {VISTE_FILA.map((v) => (
-          <li class="cornice-arco vista" style={`--c:${c.hex}`}>
-            <img src={`/img/render/${id}-${v.id}.webp`} alt={`VERA ${c.nome} vista ${v.nome}`} width="1200" height="1500" loading="lazy" decoding="async" />
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <!-- 4. dettagli -->
+  <!-- 3. dettagli -->
   <section class="sezione dettagli-sezione" aria-labelledby="h-dettagli">
     <div class="wrap griglia">
       <h2 id="h-dettagli" class="dettagli-titolo">Dettagli</h2>
@@ -174,6 +197,24 @@ const exp = SPEDIZIONE.express;
       </div>
     </div>
   </section>
+
+  <!-- 4. tre foto di VERA in situazione: fila che scorre con dito, rotella e frecce al telefono, tre colonne su computer.
+       La pedana ha il fondo generato con AI e corretto al colore del brand, il dispositivo è il render vero
+       (VERA_libreria/02_prodotto/fondi-generati/PROVENIENZA.md). -->
+  <section class="sezione scheda-foto-sezione" aria-labelledby="h-foto">
+    <div class="wrap">
+      <div class="testa-sezione">
+        <h2 id="h-foto">In foto</h2>
+      </div>
+      <ul class="fila scheda-foto-fila" tabindex="0" aria-label={`Foto di VERA ${c.nome}, scorri in orizzontale`}>
+        {fotoSituazione.map((f) => (
+          <li class:list={['scheda-foto', { 'scheda-foto--ritratto': f.ritratto }]}>
+            <img src={f.src} srcset={f.srcset} sizes={f.srcset ? '(max-width: 760px) 80vw, 33vw' : undefined} alt={f.alt} width={f.w} height={f.h} loading="lazy" decoding="async" style={f.pos ? `object-position:${f.pos}` : undefined} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
 </Base>
 
 <style>
@@ -185,11 +226,25 @@ const exp = SPEDIZIONE.express;
     .scheda-palco { position: sticky; top: calc(var(--testata-reale, var(--testata)) + 16px); }
   }
 
-  /* la cornice ad arco comune (.cornice-arco) con un'altezza definita: resta un arco a ogni larghezza */
+  /* la teca a capsula comune (.cornice-arco, 4:5) misurata sulla larghezza: sul computer lascia nel primo schermo
+     anche la fila delle miniature (circa 140 px), al telefono non supera la larghezza utile */
   .palco-arco {
-    height: min(calc(100svh - var(--testata-reale, var(--testata)) - 48px), 780px, 125vw); width: auto; max-width: 100%;
+    width: min(100%, 600px, max(280px, (100svh - var(--testata-reale, var(--testata)) - 48px - 140px) * 0.8));
     margin-inline: auto; padding: clamp(16px, 4vw, 48px);
   }
+  .scheda-vista-grande { transition: opacity 200ms ease; }
+  .scheda-vista-grande.is-cambia { opacity: 0; }
+
+  /* miniature: tre piccole teche; quella scelta ha un anello nero (mai il colore del brand come stato sul bianco) */
+  .scheda-miniature { list-style: none; display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
+  .scheda-miniatura { display: block; padding: 4px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; }
+  .scheda-miniatura-arco { width: clamp(56px, 7vw, 76px); padding: 10% 6%; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06); transition: box-shadow 160ms ease; }
+  .scheda-miniatura[aria-pressed='true'] .scheda-miniatura-arco { box-shadow: 0 0 0 2px var(--bianco), 0 0 0 4px var(--nero); }
+  @media (hover: hover) and (pointer: fine) {
+    .scheda-miniatura:not([aria-pressed='true']):hover .scheda-miniatura-arco { box-shadow: 0 0 0 2px var(--bianco), 0 0 0 3px #9a9a9a; }
+  }
+  .scheda-miniatura:active .scheda-miniatura-arco { background: color-mix(in srgb, var(--c) 40%, var(--bianco)); }
+  .scheda-miniatura:focus-visible { outline: 3px solid var(--nero); outline-offset: 2px; }
 
   .percorso ol { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--voce); margin-bottom: 8px; }
   .percorso li + li::before { content: '/'; margin-right: 8px; }
@@ -225,29 +280,13 @@ const exp = SPEDIZIONE.express;
 
   .note { list-style: none; display: grid; gap: 6px; margin-top: 24px; color: var(--voce); }
 
-  /* ---------- 2. fascia nel colore ---------- */
-  /* la parola si misura sul suo contenitore: con la larghezza in em del nome riempie la riga senza sbordare */
-  .nome-palco { container-type: inline-size; overflow-x: clip; }
-  .nome-gigante {
-    margin: 0; font-family: var(--f-titoli); font-weight: 700; letter-spacing: -0.04em; line-height: 0.84;
-    font-size: min(calc(100cqi / var(--em) * 0.97), 420px); white-space: nowrap; text-align: center;
-  }
-  .studio { margin-top: clamp(24px, 4vw, 56px); align-items: end; }
-  .studio-foto { grid-column: 1 / span 7; background: transparent; }
-  /* la foto ha già il suo fondo nel colore: riempie l'arco */
-  .studio-foto img { object-fit: cover; }
-  .studio-piede { grid-column: 9 / span 4; display: grid; gap: 16px; justify-items: start; padding-bottom: 8px; }
-  .studio-piede p { margin: 0; }
-  .studio-nome { font-family: var(--f-titoli); font-weight: 700; font-size: clamp(1.25rem, 2vw, 1.75rem); letter-spacing: -0.02em; line-height: 1.1; }
-  .studio-misure { max-width: 34ch; }
+  /* ---------- 2. 3D da girare, al centro su bianco ---------- */
+  .scheda-3d-sezione { border-top: 1px solid var(--grigio-2); }
+  .scheda-3d { display: grid; justify-items: center; gap: clamp(20px, 3vw, 36px); text-align: center; }
+  /* il 3D prende la larghezza della teca della home, non quella del contenuto (28/11/2026) */
+  .scheda-3d :global(.girevole) { width: 100%; }
 
-  /* ---------- 3. viste ---------- */
-  .viste-fila { list-style: none; grid-auto-columns: calc((100% - 2 * 20px) / 3); gap: 20px; padding: 4px 4px 12px; }
-  .vista { display: grid; }
-  /* il render scontornato al centro della teca, come nella fascia della home */
-  .vista img { height: 84%; align-self: center; }
-
-  /* ---------- 4. dettagli ---------- */
+  /* ---------- 3. dettagli ---------- */
   .dettagli-sezione { padding-top: 0; }
   .dettagli-titolo { grid-column: 1 / span 4; }
   .dettagli { grid-column: 6 / span 7; border-top: 1px solid var(--grigio-2); }
@@ -265,14 +304,22 @@ const exp = SPEDIZIONE.express;
   .elenco { padding-left: 1.2em; display: grid; gap: 4px; }
   .esploso { margin-top: 20px; border-radius: var(--r); background: var(--grigio-1); width: 100%; }
 
-  @media (max-width: 1023px) {
-    .scheda-palco, .scheda-info, .studio-foto, .studio-piede, .dettagli-titolo, .dettagli { grid-column: auto; }
-    /* altezza dalla larghezza utile (finestra meno i margini): l'arco 4:5 non viene mai schiacciato da max-width */
-    .palco-arco { height: min(70svh, (100vw - 2 * var(--margine)) * 1.25); }
-    .studio-foto { width: min(100%, 520px); }
+  /* ---------- 4. foto in situazione ---------- */
+  .scheda-foto-sezione { padding-top: 0; }
+  .scheda-foto-fila { list-style: none; gap: 20px; padding: 4px 4px 12px; }
+  .scheda-foto { border-radius: 16px; overflow: hidden; background: var(--grigio-1); }
+  .scheda-foto img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+  /* i ritratti sono scontornati su bianco: si vedono interi */
+  .scheda-foto--ritratto { background: var(--bianco); }
+  .scheda-foto--ritratto img { object-fit: contain; }
+  @media (min-width: 761px) {
+    .scheda-foto-fila { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
   }
-  @media (max-width: 760px) {
-    .viste-fila { grid-auto-columns: 78%; }
+
+  @media (max-width: 1023px) {
+    .scheda-palco, .scheda-info, .dettagli-titolo, .dettagli { grid-column: auto; }
+    /* al telefono la teca prende la larghezza utile, senza superare il 60% dell'altezza */
+    .palco-arco { width: min(100%, 60svh * 0.8); }
   }
 </style>
 
@@ -311,4 +358,29 @@ const exp = SPEDIZIONE.express;
     });
     aggiorna();
   }
+</script>
+
+<script>
+  // tre viste del primo schermo: la miniatura scelta cambia l'immagine grande (e il suo alt) con una breve dissolvenza.
+  // Nasce da un clic, quindi resta anche col movimento ridotto; vince l'ultimo clic.
+  document.querySelectorAll<HTMLElement>('[data-scheda-viste]').forEach((palco) => {
+    const grande = palco.querySelector<HTMLImageElement>('[data-scheda-vista-grande]');
+    if (!grande) return;
+    palco.querySelectorAll<HTMLButtonElement>('.scheda-miniatura').forEach((b) => {
+      b.addEventListener('click', () => {
+        const { vistaSrc: src = '', vistaAlt: alt = '' } = b.dataset;
+        palco.querySelectorAll('.scheda-miniatura').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        grande.dataset.atteso = src;
+        if (grande.getAttribute('src') === src) { grande.classList.remove('is-cambia'); return; }
+        grande.classList.add('is-cambia');
+        const pre = new Image(); pre.src = src;
+        pre.decode().catch(() => {}).finally(() => setTimeout(() => {
+          if (grande.dataset.atteso !== src) return;
+          grande.src = src;
+          grande.alt = alt;
+          grande.classList.remove('is-cambia');
+        }, 200));
+      });
+    });
+  });
 </script>
