@@ -92,7 +92,7 @@ const charmVeri = CHARM.slice(0, 3); // i tre fotografati nella presentazione
   <section class="sezione collage" aria-labelledby="h-cosa">
     <div class="wrap griglia">
       <div class="collage-testo">
-        <h2 id="h-cosa" class="collage-titolo" data-scurisci>{WHAT_IF}</h2>
+        <h2 id="h-cosa" class="collage-titolo" data-scurisci data-senza-scrittura>{WHAT_IF}</h2>
         <p class="collage-par">{INTERAZIONE}</p>
         <a class="pulsante pulsante--secondario" href="/come-funziona">Leggi come funziona</a>
       </div>
@@ -150,7 +150,7 @@ const charmVeri = CHARM.slice(0, 3); // i tre fotografati nella presentazione
   /* entrata unica delle lettere al caricamento (nel video le lettere compaiono una alla volta) */
   .lettera { display: inline-block; animation: lettera-entra 420ms var(--curva) backwards; animation-delay: calc(var(--w) * 90ms + var(--l) * 22ms + 120ms); }
   @keyframes lettera-entra { 0% { opacity: 0; transform: translateY(0.18em); } }
-  @media (prefers-reduced-motion: reduce) { .lettera { animation: none; } }
+  /* il pay-off si scrive anche col movimento ridotto: eccezione voluta da Jacopo (28/11/2026) */
   .hero-piede { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: end; }
   .hero-micro { color: var(--voce); }
   .hero-micro strong { color: var(--nero); font-weight: 600; }

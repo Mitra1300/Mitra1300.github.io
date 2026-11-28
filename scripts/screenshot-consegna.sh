@@ -6,7 +6,7 @@ set -u
 BASE=http://localhost:4322
 OUT=${OUT:-../consegna/screenshot}
 mkdir -p "$OUT/desktop" "$OUT/telefono"
-PAGINE="${PAGINE:-/ /negozio /vera-azzurro /vera-fucsia /vera-giallo /vera-lime /charm /configura /come-funziona /chi-siamo /campagna /carrello /checkout /pagamento /aiuto /contatti /privacy /termini /cookie /pagina-inesistente}"
+PAGINE="${PAGINE:-/ /negozio /vera-azzurro /vera-fucsia /vera-giallo /vera-lime /charm /configura /come-funziona /chi-siamo /carrello /checkout /pagamento /aiuto /contatti /privacy /termini /cookie /pagina-inesistente}"
 PREPARA='localStorage.setItem("vera-carrello-v1", JSON.stringify([{ tipo: "dispositivo", colore: "fucsia", charm: "charm-3", qta: 1 }, { tipo: "charm", charm: "charm-1", qta: 2 }])); sessionStorage.setItem("vera-checkout-v1", JSON.stringify({ email: "prova@esempio.test", nome: "Prova", cognome: "Utente", via: "Via Roma 12", cap: "20121", citta: "Milano", provincia: "MI", spedizione: "standard" })); "ok"'
 EAGER='(async () => {
   // 1. si scorre tutta la pagina, come una persona, perché partano immagini pigre e animazioni allo scorrimento

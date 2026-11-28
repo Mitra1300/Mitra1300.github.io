@@ -33,7 +33,7 @@ const sezioni = [
           <div>
             <dt>{standard.nome}</dt>
             <dd class="aiuto-tempo">{standard.giorni[0]}-{standard.giorni[1]} giorni lavorativi</dd>
-            <dd class="aiuto-prezzo prezzo">{euro(standard.prezzo)}</dd>
+            <dd class="aiuto-prezzo prezzo">{standard.prezzo === 0 ? 'Gratuita' : euro(standard.prezzo)}</dd>
           </div>
           <div>
             <dt>{express.nome}</dt>
@@ -41,7 +41,7 @@ const sezioni = [
             <dd class="aiuto-prezzo prezzo">{euro(express.prezzo)}</dd>
           </div>
         </dl>
-        <p class="misura">La spedizione standard è gratuita da <span class="prezzo">{euro(PREZZI.spedizioneGratisDa)}</span> di spesa. Il costo compare nel carrello e nel checkout prima della conferma.</p>
+        <p class="misura">La spedizione standard è sempre gratuita. Il costo dell’express compare nel carrello e nel checkout prima della conferma.</p>
       </div>
     </section>
 
@@ -66,8 +66,8 @@ const sezioni = [
           <div class="domanda-risposta"><p>VERA costa <span class="prezzo">{euro(PREZZI.dispositivo)}</span>, in quattro colori: azzurro, fucsia, giallo e lime. Ogni charm costa <span class="prezzo">{euro(PREZZI.charm)}</span> e si può aggiungere al dispositivo o comprare da solo.</p></div>
         </details>
         <details class="domanda">
-          <summary>Quando è gratuita la spedizione?</summary>
-          <div class="domanda-risposta"><p>Quando il carrello arriva a <span class="prezzo">{euro(PREZZI.spedizioneGratisDa)}</span>, la spedizione standard non costa nulla. L’express resta a <span class="prezzo">{euro(express.prezzo)}</span>.</p></div>
+          <summary>Quanto costa la spedizione?</summary>
+          <div class="domanda-risposta"><p>La spedizione standard è sempre gratuita. L’express costa <span class="prezzo">{euro(express.prezzo)}</span>.</p></div>
         </details>
         <details class="domanda">
           <summary>Cosa salva il sito di me?</summary>

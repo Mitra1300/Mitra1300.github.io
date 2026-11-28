@@ -279,8 +279,9 @@ Precisione prima dell'effetto: la stessa testa con parola gigante, ma bassa, e c
 - **404**: fascia fucsia con «404» gigante in CashMarket e lo «0» inclinato di -13° e scivolato in basso, che ci arriva una volta al caricamento (fermo col movimento ridotto); sotto h1, frase e due pulsanti. Al telefono la fascia non è a tutta altezza.
 
 ### Navigation
-- **Testata** (dal video), bianca e ferma in alto (`position: sticky`); la sua altezza vera, che con le voci impilate supera i 76 px della barra, è misurata subito e messa in `--testata-reale`, usata da elementi fermi, altezze a schermo e scroll alle ancore: voci impilate a sinistra in Geist 0.9375rem grigio voce, la voce attiva in nero 600 con un pallino fucsia di 7 px; logo al centro (28 px di altezza); carrello a destra come pulsante a icona con contatore nero.
-- **Telefono** (sotto 860 px): pulsante menu a sinistra che apre un foglio di vetro (`.vetro`) a tutto schermo con voci in CashMarket separate da filetti grigi; dissolvenza di 220 ms in entrata e 160 ms in uscita.
+- **Testata**, barra bianca sempre visibile in alto (`position: sticky`; dal 28/11/2026 menu a elenco orizzontale, richiesta di Jacopo): voci in riga a sinistra (Negozio, Come funziona, Chi siamo) in Geist 0.9375rem grigio voce, ognuna alta 44 px, la voce attiva in nero 600 con un pallino fucsia di 7 px; logo al centro (28 px); carrello a destra come pulsante a icona con contatore nero. Altezza 76 px, misurata e messa in `--testata-reale` (usata da elementi fermi, altezze a schermo e scroll alle ancore).
+- **Telefono** (sotto 860 px): due righe, logo al centro e carrello a destra sopra, le tre voci in riga sotto (circa 100 px). Niente menu a scomparsa: configuratore, aiuto, contatti e pagine legali stanno nel piè di pagina.
+- **Titoli che si scrivono**: parole giganti (`TestaPagina`) e titoli di sezione (h2 nel contenuto, script in `Base.astro`) entrano lettera per lettera, parola per parola, una volta, quando arrivano sullo schermo; durata con un tetto di circa un secondo. Eccezione voluta da Jacopo (28/11/2026): succede anche col movimento ridotto. Si esclude un titolo con `data-senza-scrittura`.
 - **Piè di pagina** nero: logo fucsia, pay-off in CashMarket, quattro colonne di link (fucsia al passaggio), nota legale sul progetto speculativo e sul negozio simulato.
 
 ### Superfici del browser

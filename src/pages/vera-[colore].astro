@@ -92,7 +92,7 @@ const exp = SPEDIZIONE.express;
       </form>
 
       <ul class="note piccolo">
-        <li>Spedizione {std.nome.toLowerCase()} in {std.giorni[0]}-{std.giorni[1]} giorni lavorativi, {euro(std.prezzo)}, gratuita da {euro(PREZZI.spedizioneGratisDa)}.</li>
+        <li>Spedizione {std.nome.toLowerCase()} gratuita, in {std.giorni[0]}-{std.giorni[1]} giorni lavorativi.</li>
         <li>Spedizione {exp.nome.toLowerCase()} in {exp.giorni[0]}-{exp.giorni[1]} giorni lavorativi, {euro(exp.prezzo)}.</li>
         <li>Reso entro {RESO_GIORNI} giorni.</li>
         <li>Negozio simulato: nessun ordine parte e non ti chiediamo mai i dati della carta.</li>
@@ -168,7 +168,7 @@ const exp = SPEDIZIONE.express;
         <details>
           <summary>Spedizione e reso</summary>
           <div class="dettagli-corpo">
-            <p>Standard in {std.giorni[0]}-{std.giorni[1]} giorni lavorativi ({euro(std.prezzo)}, gratuita da {euro(PREZZI.spedizioneGratisDa)}) o express in {exp.giorni[0]}-{exp.giorni[1]} giorni lavorativi ({euro(exp.prezzo)}). Hai {RESO_GIORNI} giorni per restituirla. <a class="link" href="/aiuto">Tutte le risposte nella pagina di aiuto</a>.</p>
+            <p>Standard gratuita in {std.giorni[0]}-{std.giorni[1]} giorni lavorativi o express in {exp.giorni[0]}-{exp.giorni[1]} giorni lavorativi ({euro(exp.prezzo)}). Hai {RESO_GIORNI} giorni per restituirla. <a class="link" href="/aiuto">Tutte le risposte nella pagina di aiuto</a>.</p>
           </div>
         </details>
       </div>

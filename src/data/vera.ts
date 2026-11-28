@@ -4,9 +4,11 @@
  * coppie di colori dei charm dalla slide 41 e dal prototipo React (recuperate, LEZIONI.md).
  */
 
-export const PREZZI = { dispositivo: 109.9, charm: 19.9, spedizioneGratisDa: 120 } as const;
+// prezzi decisi da Jacopo il 28/11/2026: VERA 149,99 €, charm 20 € l'uno.
+// Con VERA sopra i 120 € la vecchia soglia rendeva la standard sempre gratuita: ora lo è e basta.
+export const PREZZI = { dispositivo: 149.99, charm: 20 } as const;
 export const SPEDIZIONE = {
-  standard: { id: 'standard', nome: 'Standard', giorni: [3, 5] as const, prezzo: 4.9 },
+  standard: { id: 'standard', nome: 'Standard', giorni: [3, 5] as const, prezzo: 0 },
   express: { id: 'express', nome: 'Express', giorni: [1, 2] as const, prezzo: 9.9 },
 } as const;
 export const RESO_GIORNI = 30;
@@ -66,5 +68,5 @@ export const SPOILER = [
   { frase: 'Tranquillo, non lo dico a nessuno', spoiler: 'l’ha detto a tutti.', poster: 'poster-192' },
 ];
 
-/** Formato euro italiano: 109,90 € */
+/** Formato euro italiano: 149,99 € */
 export const euro = (n: number) => n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';

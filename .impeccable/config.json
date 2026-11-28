@@ -1,1 +1,27 @@
-{ "buildPath": "code" }
+{
+  "buildPath": "code",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/pages/carrello.astro"
+        ],
+        "createdAt": "2026-11-28T11:42:19.667Z",
+        "reason": "Claude: <img src=\"\"> dentro il <template> delle righe del carrello, riempito dallo script (riempiMiniatura)"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/components/acquisto/Riepilogo.astro"
+        ],
+        "createdAt": "2026-11-28T11:42:19.785Z",
+        "reason": "Claude: <img src=\"\"> dentro il <template> del riepilogo, riempito dallo script (riempiMiniatura)"
+      }
+    ]
+  }
+}

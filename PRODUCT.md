@@ -34,7 +34,7 @@ VERA è un dispositivo speculativo che rieduca all'allineamento tra intenzione f
 ## Capabilities and Constraints
 
 - **Negozio simulato** (confermato): carrello, checkout e pagamento sembrano veri, ma nessun ordine parte e non si chiedono mai i dati della carta; il sito lo dice.
-- Prezzi del sito originale: dispositivo 109,90 €, charm 19,90 €.
+- Prezzi: dispositivo 149,99 €, charm 20 € l’uno, spedizione standard gratuita (decisi da Jacopo il 28/11/2026; nel sito originale erano 109,90 € e 19,90 €).
 - Pagine richieste: home, negozio, 4 schede prodotto (azzurro, fucsia, giallo, lime), charm, configuratore, come funziona, chi siamo, campagna, carrello, checkout, pagamento, aiuto, contatti, privacy, termini, cookie, 404.
 - Componenti del dispositivo: schermo tondo e interfaccia, rotella/tasto di selezione, pulsante touch per registrare, microfono, speaker, accelerometro MPU6050, motore di vibrazione, sensori di sudorazione GSR/EDA, sensore battito MAX30102.
 - Il modello 3D vero deve seguire il cursore e restare interattivo anche con il movimento ridotto.

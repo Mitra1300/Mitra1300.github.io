@@ -65,5 +65,5 @@ export function numeroPezzi(righe = leggi()) { return righe.reduce((n, r) => n +
 export function subtotale(righe = leggi()) { return righe.reduce((s, r) => s + prezzoRiga(r), 0); }
 export function costoSpedizione(metodo: keyof typeof SPEDIZIONE, righe = leggi()) {
   if (!righe.length) return 0;
-  return metodo === 'standard' && subtotale(righe) >= PREZZI.spedizioneGratisDa ? 0 : SPEDIZIONE[metodo].prezzo;
+  return SPEDIZIONE[metodo].prezzo; // la standard è sempre gratuita (prezzo 0), l'express ha il suo prezzo
 }

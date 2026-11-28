@@ -46,10 +46,6 @@ import Icona from '../components/Icona.astro';
           <div><dt>Spedizione standard</dt><dd class="prezzo" data-carrello-spedizione></dd></div>
           <div class="conto-totale"><dt>Totale</dt><dd class="prezzo" data-carrello-totale></dd></div>
         </dl>
-        <div class="carrello-soglia">
-          <p class="piccolo" data-carrello-soglia-testo></p>
-          <div class="carrello-soglia-barra" aria-hidden="true"><span data-carrello-soglia-barra></span></div>
-        </div>
         <a class="pulsante pulsante--blocco" href="/checkout">Vai al checkout <span class="freccia"><Icona nome="freccia" /></span></a>
         <p class="nota-simulata">Negozio simulato: nessun ordine parte davvero e non ti chiediamo mai i dati della carta.</p>
       </aside>
@@ -77,7 +73,7 @@ import Icona from '../components/Icona.astro';
 
 <script>
   import { leggi, impostaQuantita, togli, prezzoRiga, subtotale, costoSpedizione, numeroPezzi, type RigaCarrello } from '../scripts/carrello';
-  import { PREZZI, euro } from '../data/vera';
+  import { euro } from '../data/vera';
   import { descriviRiga, riempiMiniatura, MAX_QTA } from '../scripts/acquisto/comune';
 
   const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
@@ -135,11 +131,6 @@ import Icona from '../components/Icona.astro';
     $('[data-carrello-subtotale]').textContent = euro(s);
     $('[data-carrello-spedizione]').textContent = sped === 0 ? 'Gratuita' : euro(sped);
     $('[data-carrello-totale]').textContent = euro(s + sped);
-    const manca = PREZZI.spedizioneGratisDa - s;
-    $('[data-carrello-soglia-testo]').textContent = manca > 0
-      ? `Mancano ${euro(manca)} alla spedizione standard gratuita.`
-      : 'La spedizione standard è gratuita.';
-    $<HTMLElement>('[data-carrello-soglia-barra]').style.width = `${Math.min(100, (s / PREZZI.spedizioneGratisDa) * 100)}%`;
   }
 
   /** Dopo un ridisegno rimette il focus sul controllo equivalente della stessa riga */
@@ -261,9 +252,4 @@ import Icona from '../components/Icona.astro';
 
   .carrello-continua { margin-top: 20px; }
 
-  /* soglia della spedizione gratuita: dentro il conto, sopra il pulsante */
-  .carrello-soglia { display: grid; gap: 8px; }
-  .carrello-soglia p { margin: 0; }
-  .carrello-soglia-barra { height: 4px; border-radius: var(--pillola); background: var(--grigio-2); overflow: hidden; }
-  .carrello-soglia-barra span { display: block; height: 100%; width: 0; background: var(--nero); border-radius: inherit; transition: width 200ms var(--curva); }
 </style>

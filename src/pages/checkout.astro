@@ -88,10 +88,10 @@ const metodi = Object.values(SPEDIZIONE);
                 <input type="radio" name="spedizione" value={m.id} checked={i === 0} />
                 <span class="checkout-metodo-testo">
                   <span class="checkout-metodo-nome">{m.nome}</span>
-                  <span class="piccolo voce">{m.giorni[0]}-{m.giorni[1]} giorni lavorativi{m.id === 'standard' && `, gratuita da ${euro(PREZZI.spedizioneGratisDa)}`}</span>
+                  <span class="piccolo voce">{m.giorni[0]}-{m.giorni[1]} giorni lavorativi</span>
                   <span class="piccolo" data-data-metodo={m.id}></span>
                 </span>
-                <span class="prezzo checkout-metodo-prezzo" data-prezzo-metodo={m.id}>{euro(m.prezzo)}</span>
+                <span class="prezzo checkout-metodo-prezzo" data-prezzo-metodo={m.id}>{m.prezzo === 0 ? 'Gratuita' : euro(m.prezzo)}</span>
               </label>
             ))}
           </div>

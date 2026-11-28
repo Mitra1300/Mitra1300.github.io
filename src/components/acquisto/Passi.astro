@@ -1,15 +1,17 @@
 ---
 /**
  * I tre passaggi dell'acquisto: carrello, dati e spedizione, pagamento.
+ * Nomi visibili nel tono di VERA (28/11/2026, richiesta di Jacopo): «quasi fatto», «manca poco giuro», «per davvero».
+ * Il nome tecnico resta per i lettori di schermo (testo .sr), così si capisce dove si è.
  * I passaggi già fatti sono link per tornare indietro; quello attuale ha aria-current="step"; i successivi sono testo.
  * Stili in global.css (.passi).
  */
 interface Props { attivo: 'carrello' | 'dati' | 'pagamento' }
 const { attivo } = Astro.props;
 const voci = [
-  { id: 'carrello', nome: 'Carrello', href: '/carrello' },
-  { id: 'dati', nome: 'Dati e spedizione', href: '/checkout' },
-  { id: 'pagamento', nome: 'Pagamento', href: '/pagamento' },
+  { id: 'carrello', nome: 'quasi fatto', tecnico: 'Carrello', href: '/carrello' },
+  { id: 'dati', nome: 'manca poco giuro', tecnico: 'Dati e spedizione', href: '/checkout' },
+  { id: 'pagamento', nome: 'per davvero', tecnico: 'Pagamento', href: '/pagamento' },
 ] as const;
 const i = voci.findIndex((v) => v.id === attivo);
 ---
@@ -17,9 +19,9 @@ const i = voci.findIndex((v) => v.id === attivo);
   <ol class="passi">
     {voci.map((v, k) => (
       <li>
-        {k < i ? <a href={v.href}>{v.nome}</a>
-          : k === i ? <span aria-current="step">{v.nome}</span>
-          : <span>{v.nome}</span>}
+        {k < i ? <a href={v.href}><span class="sr">{v.tecnico}: </span>{v.nome}</a>
+          : k === i ? <span class="passo" aria-current="step"><span class="sr">{v.tecnico}: </span>{v.nome}</span>
+          : <span class="passo"><span class="sr">{v.tecnico}: </span>{v.nome}</span>}
       </li>
     ))}
   </ol>

@@ -8,7 +8,7 @@ set -u
 BASE=http://localhost:4321
 OUT=${OUT:-../consegna/screenshot}
 mkdir -p "$OUT/desktop" "$OUT/telefono"
-PAGINE="/ /negozio /vera-azzurro /vera-fucsia /vera-giallo /vera-lime /charm /configura /come-funziona /chi-siamo /campagna /carrello /checkout /pagamento /aiuto /contatti /privacy /termini /cookie /pagina-inesistente"
+PAGINE="/ /negozio /vera-azzurro /vera-fucsia /vera-giallo /vera-lime /charm /configura /come-funziona /chi-siamo /carrello /checkout /pagamento /aiuto /contatti /privacy /termini /cookie /pagina-inesistente"
 
 CONTROLLO='(async () => {
   // si scorre tutta la pagina come farebbe una persona: le immagini pigre devono partire tutte

@@ -30,8 +30,8 @@
   --r: 16px;
   --pillola: 999px;
   --testata: 76px;
-  /* altezza vera della testata, già giusta al primo disegno: sopra 860 px la navigazione è impilata (4 voci); Testata.astro la rimisura subito */
-  --testata-reale: 142px;
+  /* altezza vera della testata, già giusta al primo disegno (barra in riga: 76 px; fino a 860 px due righe: circa 100 px); Testata.astro la rimisura subito */
+  --testata-reale: 76px;
 
   --curva: cubic-bezier(0.23, 1, 0.32, 1);
   --curva-sposta: cubic-bezier(0.77, 0, 0.175, 1);
@@ -174,7 +174,7 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 .fila { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 30%); gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding-bottom: 12px; scrollbar-width: thin; }
 .fila > * { scroll-snap-align: start; }
 .fila:focus-visible { outline-offset: 6px; }
-@media (max-width: 860px) { :root { --testata-reale: 76px; } }
+@media (max-width: 860px) { :root { --testata-reale: 100px; } }
 @media (max-width: 760px) { .fila { grid-auto-columns: 80%; } }
 
 /* ---------- Fase 5: il mondo della home esteso alle pagine interne (DESIGN.md) ---------- */
@@ -190,17 +190,23 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 .testa-gigante-parola--discende { padding-bottom: 0.16em; }
 .testa-lettera { display: inline-block; animation: testa-entra 420ms var(--curva) backwards; animation-delay: calc(var(--w) * 90ms + var(--l) * 22ms + 80ms); }
 @keyframes testa-entra { 0% { opacity: 0; transform: translateY(0.14em); } }
-.testa-gigante-piede { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px 24px; align-items: end; margin-top: clamp(20px, 3vw, 40px); }
-.testa-gigante-micro { color: var(--voce); margin: 0; max-width: 32ch; }
+
+/* titoli che si scrivono (28/11/2026, richiesta di Jacopo: tutti i titoli con l'effetto della home).
+   Base.astro divide gli h2 in parole e lettere; la lettera entra quando il titolo arriva sullo schermo, una volta.
+   ECCEZIONE VOLUTA alla regola del movimento ridotto: Jacopo vuole vederlo anche col movimento ridotto (dura meno di un secondo). */
+.scrive-parola { display: inline-block; white-space: nowrap; }
+.scrive-lettera { display: inline-block; }
+.is-scrive-attesa .scrive-lettera { opacity: 0; }
+.is-scrive .scrive-lettera { animation: testa-entra 420ms var(--curva) backwards; animation-delay: var(--ritardo); }
+/* sotto la parola gigante, tutto a sinistra in una colonna larga (28/11/2026, richiesta di Jacopo: il sottotitolo sotto il titolo, non a destra).
+   Prima h1, testo e azioni; il micro-titolo segue, piccolo (sopra il titolo sarebbe un'etichetta). */
+.testa-gigante-piede { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; justify-items: start; margin-top: clamp(20px, 3vw, 40px); }
+.testa-gigante-micro { order: 2; color: var(--voce); margin: 0; max-width: 60ch; font-size: 0.9375rem; }
 .testa-gigante--colore .testa-gigante-micro { color: var(--nero); }
-.testa-gigante-azione { justify-self: end; max-width: 32rem; display: grid; gap: 12px; justify-items: start; }
-.testa-gigante-azione h1 { font-size: clamp(1.375rem, 2vw, 1.75rem); letter-spacing: -0.02em; line-height: 1.1; }
-.testa-gigante-azione p { margin: 0; color: var(--voce); }
+.testa-gigante-azione { order: 1; max-width: 46rem; display: grid; gap: 14px; justify-items: start; }
+.testa-gigante-azione h1 { font-size: clamp(1.5rem, 2.6vw, 2.25rem); letter-spacing: -0.02em; line-height: 1.08; }
+.testa-gigante-azione p { margin: 0; color: var(--voce); max-width: 60ch; font-size: clamp(1rem, 1.2vw, 1.125rem); }
 .testa-gigante--colore .testa-gigante-azione p { color: var(--nero); }
-@media (max-width: 760px) {
-  .testa-gigante-piede { grid-template-columns: minmax(0, 1fr); }
-  .testa-gigante-azione { justify-self: start; }
-}
 
 /* teca a capsula (Rifinitura, era la cornice ad arco): curva sopra e sotto come il guscio di VERA.
    Sul bianco tiene la tinta leggera del colore (altrimenti il prodotto galleggia nel vuoto) con un riflesso e un filo di luce;
@@ -248,19 +254,19 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 /* passaggi dell'acquisto (componente acquisto/Passi): la sequenza è informazione, per questo è numerata */
 .passi { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0 0 clamp(24px, 3vw, 40px); padding: 0; counter-reset: passo; }
 .passi li { counter-increment: passo; }
-.passi a, .passi span {
+.passi li > a, .passi li > .passo {
   display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px 0 8px; border-radius: var(--pillola);
   border: 1.5px solid var(--grigio-2); font-weight: 600; font-size: 0.9375rem; color: var(--voce);
   transition: border-color 160ms ease, color 160ms ease;
 }
-.passi a::before, .passi span::before {
+.passi li > a::before, .passi li > .passo::before {
   content: counter(passo); display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
   background: var(--grigio-1); color: var(--nero); font: 700 0.9375rem/1 var(--f-titoli); letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
 }
 .passi a { color: var(--nero); }
 @media (hover: hover) and (pointer: fine) { .passi a:hover { border-color: var(--nero); } }
-.passi [aria-current='step'] { background: var(--nero); border-color: var(--nero); color: var(--bianco); }
-.passi [aria-current='step']::before { background: var(--bianco); }
+.passi li > [aria-current='step'] { background: var(--nero); border-color: var(--nero); color: var(--bianco); }
+.passi li > [aria-current='step']::before { background: var(--bianco); }
 
 /* blocco di un modulo: legenda in CashMarket, campi sotto. Usare su <fieldset> */
 .blocco-modulo { margin: 0; padding: 0 0 clamp(28px, 4vw, 40px); border: 0; display: grid; gap: 16px; min-width: 0; }
@@ -376,5 +382,5 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   [data-movimento-automatico] { animation: none !important; }
-  .testa-lettera { animation: none; }
+  /* le parole giganti (.testa-lettera) e i titoli (.scrive-lettera) si scrivono anche qui: eccezione voluta da Jacopo (28/11/2026) */
 }
