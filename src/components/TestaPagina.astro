@@ -1,9 +1,9 @@
 ---
 /**
  * Testa delle pagine interne, nel mondo della home (DESIGN.md): una parola gigante in CashMarket a tutta larghezza,
- * sotto una riga con micro-titolo a sinistra e, a destra, h1 piccolo che nomina la categoria, testo e azione (slot).
+ * sotto, tutto a sinistra (28/11/2026): h1 piccolo che nomina la categoria, testo e azione (slot), poi il micro-titolo.
  * La parola gigante è decorativa (aria-hidden): il titolo vero per i lettori di schermo è l'h1.
- * Le lettere entrano una volta, parola per parola; col movimento ridotto compaiono subito.
+ * Le lettere entrano una volta, parola per parola, anche col movimento ridotto (scelta di Jacopo del 28/11/2026).
  */
 interface Props {
   /** parola gigante, corta (es. «negozio»); deve stare in una riga a ogni larghezza */
@@ -36,7 +36,7 @@ const discende = /[gjpqy]/.test(parola);
     </p>
   </div>
   <div class="wrap testa-gigante-piede">
-    {micro ? <p class="testa-gigante-micro">{micro}</p> : <span></span>}
+    {micro && <p class="testa-gigante-micro">{micro}</p>}
     <div class="testa-gigante-azione">
       <h1>{titolo}</h1>
       <slot />

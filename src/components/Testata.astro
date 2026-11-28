@@ -97,5 +97,10 @@ const mappaLati = mappa(1, 0, [[0, 'rgb(230,128,128)'], [0.07, 'rgb(128,128,128)
     .testata-etichetta { display: none; }
     .testata-logo :global(svg) { height: 24px; }
   }
+  /* schermi strettissimi (sotto 360 px): voci più vicine, così il menu resta su una riga sola */
+  @media (max-width: 359px) {
+    .testata-nav { gap: 0 14px; flex-wrap: nowrap; }
+    .testata-nav a { font-size: 0.875rem; }
+  }
 </style>
 

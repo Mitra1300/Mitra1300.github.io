@@ -3,10 +3,10 @@
  * Come funziona (Fase 5): come si usa VERA, nel mondo della home (DESIGN.md).
  * Ritmo: parola gigante «così» su azzurro → i quattro passaggi di un vocale, in una sequenza grande e numerata
  * (righe alternate con il render in una cornice ad arco; il terzo passaggio è una fascia nera con lo schermo tondo
- * in grande che scorre le schermate «in ascolto») → i quattro parametri del corpo in caratteri giganti su azzurro →
+ * in grande che scorre le schermate «in ascolto») →
  * il foglietto dello schermo (fila che scorre con le schermate vere) → i quattro parametri del corpo in caratteri giganti su azzurro →
  * i due esplosi e i componenti → le specifiche → rimando al negozio.
- * 28/11/2026 (richiesta di Jacopo): immagini in primo piano sulla parte di cui si parla (ritagli in /img/come-funziona/),
+ * 28/11/2026 (richiesta di Jacopo): immagini in primo piano sulla parte di cui si parla (ritagli in /img/come-funziona/, fatti con scripts/ritagli-come-funziona.mjs),
  * foglietto dell'interfaccia, pulsante play/pausa a icona al posto di «Ferma/Avvia l'animazione».
  * Testi: paragrafo sull'interazione e componenti da VERA_libreria/06_testi/testi.md; il resto dalla pagina precedente.
  * Dati tecnici (dita dei sensori, batteria, schermo) da confermare con il gruppo: non se ne aggiungono.
@@ -28,9 +28,9 @@ const passaggi = [
   {
     titolo: 'Appoggia le dita negli incavi',
     testo: 'I polpastrelli vanno dentro gli incavi: è lì che VERA legge il corpo, e senza le dita al loro posto non registra.',
-    img: '/img/come-funziona/dorso-giallo.webp',
-    alt: 'Il dorso di VERA giallo da vicino: la parte curva del guscio che si tiene nel palmo, sotto le dita',
-    c: 'var(--giallo)',
+    img: '/img/come-funziona/dorso-azzurro.webp',
+    alt: 'Il dorso di VERA azzurro da vicino: la parte curva del guscio che si tiene nel palmo, sotto le dita',
+    c: 'var(--azzurro)',
   },
   {
     titolo: 'Tieni premuto e parla',
@@ -115,8 +115,8 @@ const due = (n: number) => String(n).padStart(2, '0');
               <h3>{p.titolo}</h3>
               <p>{p.testo}</p>
               <p class="cf-schermo-nota"><strong>Lo schermo tondo.</strong> Sul fronte, nel foro del guscio. Mentre tieni premuto il pulsante touch, mostra «in ascolto…» e i quadrati che pulsano con la registrazione. Chi riceve il vocale legge sullo stesso schermo se parole e corpo coincidono, e lo ascolta dallo speaker.</p>
-              <!-- play/pausa: aria-pressed="true" vuol dire «animazione in corso» (l'icona mostra allora la pausa) -->
-              <button type="button" class="cf-comando" data-cf-comando aria-label="Avvia l’animazione" aria-pressed="false">
+              <!-- play/pausa: cambia solo l’etichetta per i lettori di schermo; data-in-corso="true" mostra l’icona della pausa -->
+              <button type="button" class="cf-comando" data-cf-comando aria-label="Avvia l’animazione" data-in-corso="false">
                 <svg class="cf-comando-avvia" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M8 5.2v13.6L18.6 12z" /></svg>
                 <svg class="cf-comando-ferma" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4.2" height="14" rx="1" /><rect x="13.8" y="5" width="4.2" height="14" rx="1" /></svg>
               </button>
@@ -264,7 +264,7 @@ const due = (n: number) => String(n).padStart(2, '0');
     border: 0; background: var(--bianco); color: var(--nero); cursor: pointer; transition: background-color 160ms ease;
   }
   .cf-comando svg { width: 20px; height: 20px; fill: currentColor; }
-  .cf-comando[aria-pressed='true'] .cf-comando-avvia, .cf-comando[aria-pressed='false'] .cf-comando-ferma { display: none; }
+  .cf-comando[data-in-corso='true'] .cf-comando-avvia, .cf-comando[data-in-corso='false'] .cf-comando-ferma { display: none; }
   @media (hover: hover) and (pointer: fine) { .cf-comando:hover { background: var(--lime); } }
   .cf-comando:active { background: color-mix(in srgb, var(--lime) 80%, var(--nero)); }
   .cf-comando:focus-visible { outline: 2px solid var(--bianco); outline-offset: 3px; }
@@ -355,9 +355,9 @@ const due = (n: number) => String(n).padStart(2, '0');
       if (attiva && !precaricati) { fotogrammi.forEach((src) => { const p = new Image(); p.src = src; }); precaricati = true; }
       if (attiva && timer === undefined) timer = window.setInterval(passo, 160);
       if (!attiva && timer !== undefined) { clearInterval(timer); timer = undefined; }
-      // pulsante a icona: cambiano etichetta e stato, l'SVG resta (aria-pressed vero = animazione in corso)
+      // pulsante a icona: cambia l’etichetta (un solo stato per i lettori di schermo); data-in-corso sceglie l’icona
       comando.setAttribute('aria-label', voluto ? 'Ferma l’animazione' : 'Avvia l’animazione');
-      comando.setAttribute('aria-pressed', String(voluto));
+      comando.setAttribute('data-in-corso', String(voluto));
     };
     comando.addEventListener('click', () => { voluto = !voluto; aggiorna(); });
     new IntersectionObserver(([v]) => { visibile = v.isIntersecting; aggiorna(); }).observe(img);

@@ -206,7 +206,7 @@ const fotoSituazione = FOTO_SITUAZIONE[id];
       <div class="testa-sezione">
         <h2 id="h-foto">In foto</h2>
       </div>
-      <ul class="fila scheda-foto-fila" tabindex="0" aria-label={`Foto di VERA ${c.nome}, scorri in orizzontale`}>
+      <ul class="fila scheda-foto-fila" tabindex="0" aria-label={`Foto di VERA ${c.nome} in situazione`}>
         {fotoSituazione.map((f) => (
           <li class:list={['scheda-foto', { 'scheda-foto--ritratto': f.ritratto }]}>
             <img src={f.src} srcset={f.srcset} sizes={f.srcset ? '(max-width: 760px) 80vw, 33vw' : undefined} alt={f.alt} width={f.w} height={f.h} loading="lazy" decoding="async" style={f.pos ? `object-position:${f.pos}` : undefined} />

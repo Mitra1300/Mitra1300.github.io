@@ -175,7 +175,7 @@ Bianco e nero come struttura, quattro colori saturi del dispositivo come materia
 - **Display** (CashMarket 700, `8.6cqi`, 0,95, -0,03 em): solo il pay-off della hero, dimensionato sulla larghezza del suo contenitore. Al telefono sale a `11.5cqi` e ogni riga resta intera.
 - **Headline** (CashMarket 700, `clamp(2.5rem, 6vw, 5.5rem)`, 0,95, -0,035 em): h1 delle pagine interne. In home l'h1 è volutamente piccolo (`clamp(1.375rem, 2vw, 1.75rem)`, 1,1) perché la voce grande è il pay-off.
 - **Headline di sezione** (CashMarket 700, `clamp(2rem, 4vw, 3.5rem)`, 1, -0,03 em): h2; il «what if» del collage usa `clamp(2rem, 3.6vw, 3.25rem)` con interlinea 1,02.
-- **Title** (CashMarket 700, `clamp(1.25rem, 2vw, 1.625rem)`, -0,02 em): h3, schede colore (`clamp(1.125rem, 2vw, 1.625rem)`), prezzo della fascia, frasi dei charm, pay-off del piè di pagina, voci del menu mobile.
+- **Title** (CashMarket 700, `clamp(1.25rem, 2vw, 1.625rem)`, -0,02 em): h3, schede colore (`clamp(1.125rem, 2vw, 1.625rem)`), prezzo della fascia, frasi dei charm, pay-off del piè di pagina, voci del menu in riga.
 - **Body** (Geist 400, 1rem, 1,55): testo corrente, giustezza 60-70 caratteri (`max-width` 52-65 ch). Il paragrafo del collage sale a `clamp(1.0625rem, 1.3vw, 1.25rem)`.
 - **Pensiero** (Geist 300): i «pensieri», le frasi sussurrate.
 - **Label** (Geist 600, 0.9375rem): pulsanti, etichette dei campi, voce attiva della navigazione. Testo piccolo 0.875rem/1,45.
@@ -239,7 +239,7 @@ Nero, pieno, sicuro; il clic si sente nel colore, mai nella forma.
 Il titolo visivo della fascia sono le schede stesse.
 - **Style:** pillole di 48 px con bordo nero di 2 px, testo CashMarket nero su fondo trasparente.
 - **State:** attiva = fondo nero e testo nel colore della fascia (`aria-pressed`); al passaggio, velo nero all'8%. Cambio di fondo e testo in 240 ms. Focus: anello nero di 3 px.
-- **Effetto:** una scheda cambia `--c` della fascia, le tre viste negli archi (dissolvenza di 240 ms con sfocatura di 2 px; col movimento ridotto solo dissolvenza), nome, prezzo e link del pulsante.
+- **Effetto:** una scheda cambia `--c` della fascia, il colore del modello 3D girevole nella teca (dal 28/11 al posto delle tre viste), nome, prezzo e link del pulsante.
 
 ### Teca a capsula (`.cornice-arco`)
 - **Forma:** capsula, raggio 999 px, proporzione 4:5.
@@ -260,7 +260,7 @@ Il titolo visivo della fascia sono le schede stesse.
 
 ### Vetro (Rifinitura)
 Il «liquid glass» di VERA: la regola del vetro applicata alle superfici sotto cui scorre la pagina.
-- **Dove:** barra del totale del configuratore, cassetto del carrello, menu del telefono, frecce della fila sopra la fascia colorata. **Non sulla testata**: provato e tolto il 26/11 (su Windows il vetro restava a fascia); la testata è bianca piena. Mai sui riquadri appoggiati sul bianco (riepiloghi, checkout), dove il vetro non si vede e conta la leggibilità.
+- **Dove:** barra del totale del configuratore, cassetto del carrello, teca del 3D girevole sopra la fascia, frecce della fila sopra la fascia colorata. **Non sulla testata**: provato e tolto il 26/11 (su Windows il vetro restava a fascia); la testata è bianca piena. Mai sui riquadri appoggiati sul bianco (riepiloghi, checkout), dove il vetro non si vede e conta la leggibilità.
 - **Materia** (classe `.vetro`): velo bianco al 60% con un riflesso di luce su tutta l’altezza (bianco dal 34% in alto al 6% in basso, mai tagliato a metà), sfocatura di 18 px e saturazione 2,1 di ciò che sta dietro, filo di luce sul bordo alto, filo più tenue sul basso, bordo bianco al 45%. Nessuna ombra.
 - **Rifrazione** (classe `.vetro--liquido`, solo sulla barra del configuratore): filtro SVG `#vetro-liquido` in `Testata.astro`, due mappe di spostamento che piegano ciò che passa sotto i bordi verso l'interno, come una lente. Solo su Chromium; altrove resta il vetro con il riflesso. Mai sui pannelli alti, dove la lente deformerebbe metà del contenuto.
 - **Testo secondario sul vetro** (`--vetro-testo`, #2F2F2F: grigio voce al 55% col nero): regge 4,5:1 anche quando sotto passa una sezione nera.
@@ -271,7 +271,7 @@ Il «liquid glass» di VERA: la regola del vetro applicata alle superfici sotto 
 Precisione prima dell'effetto: la stessa testa con parola gigante, ma bassa, e componenti condivisi.
 - **Testa bassa** (`<TestaPagina bassa>`): la parola gigante resta larga quanto il contenitore ma non supera il 22% dell'altezza dello schermo (`min(…, 22svh)` nel CSS, rifinito da JavaScript): il contenuto arriva subito. Su carrello, checkout, pagamento, aiuto (giallo), contatti (lime), privacy, termini, cookie.
 - **Parola con le gambe**: se la parola gigante contiene g, j, p, q o y, riceve 0,16 em di spazio sotto, così le gambe non toccano la riga dell'h1.
-- **Passaggi dell'acquisto** (`acquisto/Passi`): tre pillole numerate (carrello, dati e spedizione, pagamento); quelle fatte sono link, l'attuale è nera con `aria-current="step"`, le successive sono testo grigio. È l'unica numerazione ammessa, perché la sequenza è informazione.
+- **Passaggi dell'acquisto** (`acquisto/Passi`): tre pillole numerate con nomi del brand (dal 28/11: «quasi fatto», «manca poco giuro», «per davvero»; il nome tecnico resta per i lettori di schermo in uno `.sr`); quelle fatte sono link, l'attuale è nera con `aria-current="step"`, le successive sono testo grigio. È l'unica numerazione ammessa, perché la sequenza è informazione.
 - **Conto** (`.conto`, riepilogo del carrello e dell'ordine): riquadro grigio chiaro di raggio 16 px, fermo a lato da 860 px; voci con etichetta in grigio voce e cifre tabellari; il totale dopo un filetto nero, in CashMarket `clamp(1.75rem, 3vw, 2.25rem)` (`.totale-grande`, usato anche nella conferma dell'ordine). Al telefono sta sotto il modulo.
 - **Nota del negozio simulato** (`.nota-simulata`): testo piccolo in grigio voce con un pallino fucsia di 10 px, sempre accanto all'azione che conferma.
 - **Domande** (`.domande` / `.domanda` su `<details>`): filetto nero in testa, domanda in CashMarket con un cerchio di 32 px che passa da più a meno; si aprono senza JavaScript.
@@ -299,7 +299,7 @@ Foto vere, scontornate, in versione opaca (collezione, su bianco) e traslucida (
 - **Entrata del pay-off:** una volta sola al caricamento, lettera per lettera raggruppate per parola: ogni lettera sale di 0,18 em e compare in 420 ms con la curva d'uscita, ritardo `parola × 90 ms + lettera × 22 ms + 120 ms`. Il pay-off si chiude in meno di un secondo.
 - **Scurimento del «what if»:** le parole passano dal grigio #767676 al nero (220 ms ciascuna) in proporzione allo scorrimento, da quando il titolo entra a quando arriva poco sopra la metà dello schermo. È un cambio di colore guidato dall'utente, quindi resta attivo anche col movimento ridotto. Il testo intero resta per i lettori di schermo.
 - **Molla del 3D:** vedi VERA 3D. È guidata dall'utente, quindi resta attiva col movimento ridotto.
-- **Movimenti automatici:** l'oscillazione dei charm appesi (rotazione da -4° a 5°, cicli di 4,6 s e 5,4 s sfasati), la fluttuazione del modello 3D e l'animazione del suo schermo, l'entrata delle lettere. Tutti si spengono col movimento ridotto (`data-movimento-automatico`, classe `motion-ridotto` su `<html>`).
+- **Movimenti automatici:** l'oscillazione dei charm appesi (rotazione da -4° a 5°, cicli di 4,6 s e 5,4 s sfasati), la fluttuazione del modello 3D e l'animazione del suo schermo. Tutti si spengono col movimento ridotto (`data-movimento-automatico`, classe `motion-ridotto` su `<html>`).
 - Un solo momento costruito per pagina: in home è lo scurimento del «what if», accanto alla firma permanente del 3D che segue il cursore.
 - **Vibrazione (Rifinitura):** quando si aggiunge un prodotto, il contatore del carrello e, a cassetto aperto, la miniatura appena aggiunta danno un breve «bzz» come il dispositivo: scossa orizzontale di ±2 px con rotazione di ±1,5°, 380 ms, mai `scale` (Web Animations in `Base.astro`). Col movimento ridotto niente scossa: il contatore lampeggia di fucsia per 700 ms.
 - **Passaggio tra le pagine (Rifinitura):** View Transitions tra documenti, senza JavaScript (`@view-transition` in `global.css`). La testata resta ferma; la pagina vecchia svanisce in 160 ms, la nuova sale di 14 px e si mette a fuoco da una sfocatura di 4 px in 360 ms. Col movimento ridotto solo dissolvenza. Solo Chrome ed Edge; altrove cambio diretto.
@@ -325,7 +325,7 @@ Tutte le immagini vengono dalla libreria `../VERA_libreria/` (indice in `../VERA
 ### Don't:
 - **Don't** mettere sottolineature decorative su titoli, immagini, render, charm, poster o pulsanti, né sottolineature animate.
 - **Don't** usare `scale` o rimbalzi alla pressione.
-- **Don't** spegnere col movimento ridotto le interazioni guidate dall'utente; si spengono solo autoplay, oscillazioni, fluttuazioni, entrate, parallasse e scroll agganciato.
+- **Don't** spegnere col movimento ridotto le interazioni guidate dall'utente; si spengono solo autoplay, oscillazioni, fluttuazioni, entrate, parallasse e scroll agganciato. Unica eccezione voluta da Jacopo (28/11/2026): i titoli che si scrivono restano attivi.
 - **Don't** lasciare che il modello 3D o un charm copra un testo, a nessuna larghezza.
 - **Don't** usare fucsia, lime, giallo o azzurro come colore di pulsanti o link sul bianco.
 - **Don't** usare CashMarket con spaziatura più stretta di -0,04 em né in un peso diverso dal grassetto.

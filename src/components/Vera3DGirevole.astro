@@ -17,13 +17,14 @@ const { colore = 'fucsia', id, zona, vetro = false, class: classe = '' } = Astro
   </div>
   <div class="girevole-comandi">
     <label class="girevole-etichetta" for={`${id}-giro`}>Gira VERA</label>
-    <input class="girevole-cursore" type="range" id={`${id}-giro`} min="-180" max="180" step="1" value="0" aria-valuetext="di fronte" data-giro />
+    <input class="girevole-cursore" type="range" id={`${id}-giro`} min="-180" max="180" step="1" value="0" aria-valuetext="posizione iniziale" data-giro />
   </div>
 </div>
 
 <style>
   .girevole { display: grid; justify-items: center; gap: clamp(16px, 2vw, 24px); }
   .girevole-teca { width: min(100%, 460px); padding: 6% 4%; }
+  .girevole-comandi[hidden] { display: none; }
   .girevole-comandi { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; width: min(100%, 460px); }
   .girevole-etichetta { font: 700 clamp(1.125rem, 1.6vw, 1.375rem)/1 var(--f-titoli); letter-spacing: -0.02em; white-space: nowrap; }
   /* cursore: binario nero sottile, pomello nero di 28 px con anello bianco; area da toccare alta 44 px */
@@ -41,17 +42,28 @@ const { colore = 'fucsia', id, zona, vetro = false, class: classe = '' } = Astro
   // il cursore gira il modello: valore in gradi → radianti; il testo per i lettori di schermo dice da che parte si guarda
   const descrivi = (g: number) => {
     const a = Math.abs(g);
-    if (a < 15) return 'di fronte';
-    if (a > 165) return 'da dietro';
+    if (a < 15) return 'posizione iniziale';
+    if (a > 165) return 'girata dall’altra parte';
     return `girata di ${a} gradi verso ${g > 0 ? 'destra' : 'sinistra'}`;
   };
   document.querySelectorAll<HTMLElement>('[data-girevole]').forEach((g) => {
     const cursore = g.querySelector<HTMLInputElement>('[data-giro]')!;
     const el = g.querySelector('[data-vera3d]') as (HTMLElement & { visore?: { impostaGiro(r: number): void } }) | null;
-    cursore.addEventListener('input', () => {
+    const comandi = g.querySelector<HTMLElement>('.girevole-comandi');
+    const applica = () => {
       const gradi = Number(cursore.value);
       cursore.setAttribute('aria-valuetext', descrivi(gradi));
       el?.visore?.impostaGiro((gradi * Math.PI) / 180);
-    });
+    };
+    cursore.addEventListener('input', applica);
+    // quando il visore è pronto: se il browser ha ripristinato il cursore (indietro/avanti) il modello si allinea;
+    // se WebGL manca o si rompe (.is-error) il cursore non servirebbe a nulla e si nasconde
+    let tentativi = 0;
+    const attendi = window.setInterval(() => {
+      tentativi++;
+      if (el?.classList.contains('is-error') && comandi) { comandi.hidden = true; }
+      if (el?.visore) { applica(); }
+      if (el?.visore || el?.classList.contains('is-error') || tentativi > 40) window.clearInterval(attendi);
+    }, 250);
   });
 </script>

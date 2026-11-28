@@ -67,23 +67,15 @@ const { titolo, descrizione, attiva, noindex = false } = Astro.props;
       import { euro } from '../data/vera';
       import { descriviRiga } from '../scripts/acquisto/comune';
 
-      // ---- finestre: menu mobile e cassetto ----
-      const menu = document.getElementById('menu-mobile') as HTMLDialogElement | null;
+      // ---- finestre: cassetto del carrello ----
       const cassetto = document.getElementById('cassetto-carrello') as HTMLDialogElement | null;
       document.addEventListener('click', (e) => {
         const t = e.target as HTMLElement;
-        if (t.closest('[data-apri-menu]')) { menu?.showModal(); document.querySelectorAll('[data-apri-menu]').forEach((b) => b.setAttribute('aria-expanded', 'true')); }
         if (t.closest('[data-apri-carrello]') && cassetto) { e.preventDefault(); disegna(); cassetto.showModal(); }
         const chiudi = t.closest('[data-chiudi]'); if (chiudi) chiudi.closest('dialog')?.close();
       });
       document.querySelectorAll('dialog').forEach((d) => {
         d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); // clic sullo sfondo
-        d.addEventListener('close', () => {
-          if (d.id !== 'menu-mobile') return;
-          document.querySelectorAll<HTMLElement>('[data-apri-menu]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
-          // il focus torna al pulsante che ha aperto il menu (se è visibile)
-          const b = document.querySelector<HTMLElement>('[data-apri-menu]'); if (b && b.offsetParent !== null) b.focus();
-        });
       });
       window.addEventListener('vera:apri-carrello', () => {
         disegna(); cassetto?.showModal();
@@ -153,14 +145,13 @@ const { titolo, descrizione, attiva, noindex = false } = Astro.props;
       // esposto per le pagine che vogliono cambiare la quantità
       (window as unknown as { veraCarrello: object }).veraCarrello = { impostaQuantita };
 
-      // ---- titoli che si scrivono: ogni h2 del contenuto entra lettera per lettera, parola per parola, una volta ----
-      // Come il pay-off della home. Il nome per i lettori di schermo resta il titolo intero (aria-label).
+      // ---- titoli che si scrivono: ogni h1 e h2 del contenuto entra lettera per lettera, parola per parola, una volta ----
+      // Come il pay-off della home. I lettori di schermo leggono una copia intera del titolo (.sr); le lettere sono aria-hidden.
       // Durata con un tetto: oltre ~1 s il ritmo per lettera si accorcia. Vale anche col movimento ridotto (scelta di Jacopo).
       function preparaTitolo(h: HTMLElement) {
         const testo = (h.textContent ?? '').replace(/\s+/g, ' ').trim();
         if (!testo || h.dataset.scritto) return;
         h.dataset.scritto = '1';
-        h.setAttribute('aria-label', testo);
         const lettere = testo.replace(/\s/g, '').length;
         const parole = testo.split(' ').length;
         const passoLettera = Math.min(22, 650 / Math.max(lettere, 1));
@@ -188,8 +179,10 @@ const { titolo, descrizione, attiva, noindex = false } = Astro.props;
           });
         };
         dividi(h);
+        const copia = document.createElement('span'); copia.className = 'sr'; copia.textContent = testo;
+        h.prepend(copia);
       }
-      const titoli = [...document.querySelectorAll<HTMLElement>('main h2:not(.sr):not([data-senza-scrittura])')];
+      const titoli = [...document.querySelectorAll<HTMLElement>('main :is(h1, h2):not(.sr):not([data-senza-scrittura])')];
       if ('IntersectionObserver' in window && titoli.length) {
         const osserva = new IntersectionObserver((voci) => voci.forEach((v) => {
           if (!v.isIntersecting) return;
