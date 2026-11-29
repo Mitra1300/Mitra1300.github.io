@@ -3,7 +3,7 @@
  * Home. Revisione del 28/11/2026 (richieste di Jacopo):
  * - hero: VERA in 3D in alto, sotto il pay-off grande, centrato, su due righe intere (niente parole divise ai lati);
  * - fascia colori: il 3D che si gira con un cursore al posto delle tre viste;
- * - i ritratti delle persone con VERA in una fila che scorre (arrivano da chi siamo);
+ * - i ritratti delle persone con VERA in un giro continuo, foto attaccate (arrivano da chi siamo; giro chiesto da Jacopo il 29/11/2026);
  * - la pagina finisce con la filosofia di VERA e la campagna (collage con il logo gigante): niente più collezione dei charm.
  * Regole: il modello 3D non copre mai il testo (sta in una riga sua), niente sottolineature decorative, niente rimbalzo;
  * il pay-off si scrive anche col movimento ridotto (eccezione voluta da Jacopo), i charm oscillano solo col movimento attivo.
@@ -84,22 +84,32 @@ const RITRATTI: [string, number, string][] = [
     </div>
   </section>
 
-  <!-- 3. Le persone con VERA: i ritratti della campagna in una fila che scorre (dito, rotella, frecce) -->
-  <section class="sezione persone" aria-labelledby="h-persone">
+  <!-- 3. Le persone con VERA: i ritratti girano da soli in cerchio, foto attaccate senza spazi (29/11/2026).
+       Due copie della fila; la seconda è solo visiva (aria-hidden). Gira anche col movimento ridotto (scelta di Jacopo);
+       si ferma al passaggio del mouse, col Tab e col pulsante di pausa. -->
+  <section class="persone" aria-labelledby="h-persone" data-giro>
     <h2 id="h-persone" class="sr">Persone con VERA in mano</h2>
-    <div class="wrap">
-      <ul class="fila persone-fila" tabindex="0" aria-label="Ritratti della campagna con VERA in mano, scorri in orizzontale">
-        {RITRATTI.map(([f, h480, alt]) => (
-          <li>
-            <img
-              src={`/img/persone/ritratto-${f}-480.webp`}
-              srcset={`/img/persone/ritratto-${f}-480.webp 480w, /img/persone/ritratto-${f}-800.webp 800w`}
-              sizes="(max-width: 760px) 70vw, 300px"
-              alt={alt} width="480" height={h480} loading="lazy" decoding="async"
-            />
-          </li>
+    <div class="persone-giro">
+      <div class="persone-nastro">
+        {[0, 1].map((copia) => (
+          <ul class="persone-fila" aria-hidden={copia === 1 ? 'true' : undefined}>
+            {RITRATTI.map(([f, h480, alt]) => (
+              <li>
+                <img
+                  src={`/img/persone/ritratto-${f}-480.webp`}
+                  srcset={`/img/persone/ritratto-${f}-480.webp 480w, /img/persone/ritratto-${f}-800.webp 800w`}
+                  sizes="(max-width: 760px) 50vw, 20vw"
+                  alt={copia === 1 ? '' : alt} width="480" height={h480} decoding="async"
+                />
+              </li>
+            ))}
+          </ul>
         ))}
-      </ul>
+      </div>
+      <button type="button" class="persone-pausa" data-giro-comando aria-label="Ferma i ritratti" data-in-corso="true">
+        <svg class="persone-pausa-avvia" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M8 5.2v13.6L18.6 12z" /></svg>
+        <svg class="persone-pausa-ferma" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4.2" height="14" rx="1" /><rect x="13.8" y="5" width="4.2" height="14" rx="1" /></svg>
+      </button>
     </div>
   </section>
 
@@ -162,9 +172,27 @@ const RITRATTI: [string, number, string][] = [
   .fascia-prezzo { margin: 0; font-family: var(--f-titoli); font-weight: 700; font-size: clamp(1.25rem, 2vw, 1.75rem); letter-spacing: -0.02em; }
 
   /* ---------- 3. persone ---------- */
-  .persone-fila { grid-auto-columns: minmax(220px, 23%); gap: clamp(12px, 2vw, 24px); }
-  .persone-fila img { width: 100%; aspect-ratio: 4 / 5; object-fit: contain; object-position: center bottom; }
-  @media (max-width: 760px) { .persone-fila { grid-auto-columns: 70%; } }
+  /* giro continuo: il nastro contiene due copie identiche e scorre di metà della sua larghezza, poi riparte da capo
+     senza scatto. Foto attaccate, a tutta larghezza dello schermo. Niente barra: la fila non si scorre a mano. */
+  .persone { padding-block: clamp(48px, 7vw, 96px); overflow: hidden; }
+  .persone-giro { position: relative; }
+  .persone-nastro { display: flex; width: max-content; animation: persone-giro var(--giro-durata, 60s) linear infinite; }
+  .persone-fila { display: flex; list-style: none; margin: 0; padding: 0; }
+  .persone-fila li { flex: none; width: clamp(180px, 20vw, 320px); }
+  .persone-fila img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center bottom; }
+  @keyframes persone-giro { to { transform: translateX(-50%); } }
+  /* si ferma quando ci si passa sopra, quando ha il focus o con il pulsante */
+  .persone-giro:hover .persone-nastro, .persone-giro:focus-within .persone-nastro,
+  .persone[data-fermo] .persone-nastro { animation-play-state: paused; }
+  .persone-pausa {
+    position: absolute; right: var(--margine, 20px); bottom: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%;
+    display: grid; place-items: center; background: var(--nero); color: var(--bianco); cursor: pointer;
+    transition: background-color 160ms ease;
+  }
+  .persone-pausa:hover { background: #3a3a3a; }
+  .persone-pausa:focus-visible { outline: 2px solid var(--nero); outline-offset: 3px; }
+  .persone-pausa svg { width: 20px; height: 20px; fill: currentColor; }
+  .persone-pausa[data-in-corso='true'] .persone-pausa-avvia, .persone-pausa[data-in-corso='false'] .persone-pausa-ferma { display: none; }
 
   /* ---------- 4. collage: filosofia e campagna ---------- */
   .collage { padding-top: 0; }
@@ -196,6 +224,16 @@ const RITRATTI: [string, number, string][] = [
 </style>
 
 <script>
+  // ---- ritratti: pulsante di pausa del giro continuo ----
+  document.querySelectorAll<HTMLElement>('[data-giro]').forEach((sez) => {
+    const b = sez.querySelector<HTMLButtonElement>('[data-giro-comando]');
+    b?.addEventListener('click', () => {
+      const fermo = sez.toggleAttribute('data-fermo');
+      b.dataset.inCorso = String(!fermo);
+      b.setAttribute('aria-label', fermo ? 'Fai girare i ritratti' : 'Ferma i ritratti');
+    });
+  });
+
   // ---- fascia colore: le schede cambiano colore della fascia, del modello 3D, nome e link ----
   const fascia = document.querySelector<HTMLElement>('[data-fascia]');
   type ConVisore = HTMLElement & { visore?: { impostaColore(n: string): void } };

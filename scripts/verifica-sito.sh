@@ -15,7 +15,8 @@ CONTROLLO='(async () => {
   for (let y = 0; y < document.body.scrollHeight; y += Math.round(innerHeight * 0.6)) { scrollTo(0, y); await new Promise(r => setTimeout(r, 120)); }
   await new Promise(r => setTimeout(r, 1500)); scrollTo(0, 0);
   const d = document.documentElement;
-  const inf = document.getAnimations().filter(a => a.playState === "running" && a.effect && a.effect.getTiming().iterations === Infinity);
+  const inf = document.getAnimations().filter(a => a.playState === "running" && a.effect && a.effect.getTiming().iterations === Infinity && !(a.effect.target && a.effect.target.closest && a.effect.target.closest("[data-giro]")));
+  // escluso il giro dei ritratti della home: gira anche col movimento ridotto per scelta di Jacopo (29/11/2026)
   const visibile = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden"; };
   return JSON.stringify({
     sborda: d.scrollWidth > d.clientWidth + 1,
