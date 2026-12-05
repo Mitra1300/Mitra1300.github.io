@@ -27,8 +27,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-        env:
-          SITO_BASE: ${{ vars.SITO_BASE }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
