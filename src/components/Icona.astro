@@ -1,6 +1,6 @@
 ---
 /** Icone di interfaccia a tratto (stile Solar, linea 1.5). Decorative: il testo accanto o aria-label sul controllo le nomina. */
-interface Props { nome: 'freccia' | 'borsa' | 'menu' | 'chiudi' | 'piu' | 'meno' | 'freccia-sx' | 'freccia-dx'; class?: string }
+interface Props { nome: 'freccia' | 'borsa' | 'menu' | 'chiudi' | 'piu' | 'meno' | 'freccia-sx' | 'freccia-dx' | 'persona'; class?: string }
 const { nome, class: classe = '' } = Astro.props;
 const tracciati: Record<Props['nome'], string> = {
   freccia: '<path d="M4 12h15M13 6l6 6-6 6"/>',
@@ -11,6 +11,7 @@ const tracciati: Record<Props['nome'], string> = {
   chiudi: '<path d="M19 5 5 19M19 19 5 5"/>',
   piu: '<path d="M12 5v14M5 12h14"/>',
   meno: '<path d="M5 12h14"/>',
+  persona: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.4 4-5 7.5-5s6.3 1.6 7.5 5"/>',
 };
 ---
 <svg class={classe} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false" set:html={tracciati[nome]} />

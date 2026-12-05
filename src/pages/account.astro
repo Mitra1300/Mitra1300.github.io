@@ -1,0 +1,562 @@
+---
+/**
+ * Il mio account (05/12/2026): area personale dopo l'accesso.
+ * Ritmo: testa bassa fucsia → tessera col codice amico (da copiare o condividere) → rubrica delle persone
+ * (cerca, aggiungi con il codice amico, foto e nome scelti da te come nella rubrica del telefono) → profilo → uscita.
+ * La scheda della persona si apre in un <dialog>: foto ritagliata a cerchio (trascina e ingrandisci), nome, colore delle
+ * iniziali, preferita, anteprima sullo schermo tondo di VERA. Tutto resta nel browser (src/scripts/account.ts).
+ * Chi non è dentro viene mandato a /accedi.
+ */
+import Base from '../layouts/Base.astro';
+import TestaPagina from '../components/TestaPagina.astro';
+import Icona from '../components/Icona.astro';
+import { COLORI } from '../data/vera';
+---
+<Base titolo="Il mio account VERA: codice amico e rubrica" descrizione="Gestisci il tuo account VERA: codice amico, rubrica delle persone con foto e nomi, profilo." noindex>
+  <TestaPagina parola="ciao!" titolo="Il mio account VERA" colore="var(--fucsia)" bassa>
+    <p data-saluto>La tua rubrica e il tuo codice amico.</p>
+  </TestaPagina>
+
+  <div class="wrap account" data-account hidden>
+    <!-- codice amico -->
+    <section class="account-blocco codice" aria-labelledby="h-codice">
+      <div>
+        <h2 id="h-codice">Il tuo codice amico</h2>
+        <p class="account-sotto">Dallo a chi vuoi in rubrica: con questo codice ti trova e ti aggiunge al suo VERA.</p>
+      </div>
+      <div class="codice-tessera">
+        <p class="codice-valore num" data-codice>VERA-····-····</p>
+        <div class="fila-pulsanti">
+          <button class="pulsante" type="button" data-copia>Copia il codice</button>
+          <button class="pulsante pulsante--secondario" type="button" data-condividi hidden>Condividi</button>
+        </div>
+        <p class="codice-esito" role="status" data-copia-esito></p>
+      </div>
+    </section>
+
+    <!-- rubrica -->
+    <section class="account-blocco" aria-labelledby="h-rubrica">
+      <div class="testa-sezione">
+        <div>
+          <h2 id="h-rubrica">Rubrica</h2>
+          <p class="account-sotto" data-conteggio>Nessuna persona, per ora.</p>
+        </div>
+        <button class="pulsante" type="button" data-aggiungi>
+          <span>Aggiungi una persona</span><span class="freccia"><Icona nome="piu" /></span>
+        </button>
+      </div>
+      <div class="campo rubrica-cerca" data-cerca-campo hidden>
+        <label for="r-cerca" class="sr">Cerca in rubrica</label>
+        <input id="r-cerca" type="search" placeholder="Cerca per nome o codice" autocomplete="off" data-cerca />
+      </div>
+      <ul class="rubrica" data-rubrica></ul>
+      <p class="rubrica-vuota" data-vuota>Chiedi il codice amico a qualcuno e aggiungilo: potrai dargli il nome e la foto che vuoi tu.</p>
+      <template id="t-persona">
+        <li class="persona">
+          <button type="button" class="persona-apri" data-apri>
+            <span class="avatar" data-avatar></span>
+            <span class="persona-testi">
+              <span class="persona-nome" data-nome></span>
+              <span class="persona-codice num" data-cod></span>
+            </span>
+            <span class="persona-stella" data-stella aria-label="preferita" hidden>★</span>
+          </button>
+        </li>
+      </template>
+    </section>
+
+    <!-- profilo -->
+    <section class="account-blocco" aria-labelledby="h-profilo">
+      <h2 id="h-profilo">Profilo</h2>
+      <form class="profilo" data-profilo novalidate>
+        <div class="campo" data-campo="nome">
+          <label for="p-nome">Nome</label>
+          <input id="p-nome" name="nome" type="text" autocomplete="given-name" required aria-describedby="p-nome-errore" />
+          <p class="errore" id="p-nome-errore">Scrivi il tuo nome.</p>
+        </div>
+        <div class="campo">
+          <label for="p-email">Email</label>
+          <input id="p-email" type="email" readonly data-email />
+        </div>
+        <fieldset class="campo profilo-colore">
+          <legend class="etichetta">Il colore del tuo VERA</legend>
+          <div class="campioni">
+            {COLORI.map((c) => (
+              <label class="campione-scelta" style={`--c:${c.hex}`}>
+                <input type="radio" name="colore" value={c.id} />
+                <span class="sr">{c.nome}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div class="fila-pulsanti">
+          <button class="pulsante" type="submit">Salva il profilo</button>
+          <p class="codice-esito" role="status" data-profilo-esito></p>
+        </div>
+      </form>
+    </section>
+
+    <section class="account-blocco account-fine" aria-labelledby="h-fine">
+      <h2 id="h-fine" class="sr">Uscita e dati</h2>
+      <div class="fila-pulsanti">
+        <button class="pulsante pulsante--secondario" type="button" data-esci>Esci dall’account</button>
+        <button class="link-pericolo" type="button" data-cancella>Cancella account e rubrica</button>
+      </div>
+      <p class="nota-simulata">Account e rubrica esistono solo in questo browser: niente parte verso un server, e le foto restano sul tuo computer.</p>
+    </section>
+  </div>
+
+  <!-- scheda della persona -->
+  <dialog class="scheda-persona" data-scheda aria-labelledby="h-scheda">
+    <form method="dialog" class="scheda-modulo" data-scheda-modulo novalidate>
+      <div class="scheda-testa">
+        <h2 id="h-scheda" data-scheda-titolo>Aggiungi una persona</h2>
+        <button type="button" class="pulsante-icona" data-chiudi-scheda aria-label="Chiudi"><Icona nome="chiudi" /></button>
+      </div>
+
+      <div class="scheda-foto">
+        <div class="ritaglio" data-ritaglio>
+          <canvas width="480" height="480" data-tela aria-hidden="true"></canvas>
+          <span class="avatar avatar--grande" data-anteprima-iniziali></span>
+        </div>
+        <div class="ritaglio-comandi" data-zoom-campo hidden>
+          <label for="s-zoom">Ingrandisci</label>
+          <input id="s-zoom" type="range" min="1" max="3" step="0.01" value="1" data-zoom />
+          <p class="aiuto">Trascina la foto per centrarla.</p>
+        </div>
+        <div class="fila-pulsanti">
+          <label class="pulsante pulsante--secondario scegli-foto">
+            <span data-foto-etichetta>Scegli una foto</span>
+            <input type="file" accept="image/*" class="sr" data-file />
+          </label>
+          <button type="button" class="link-pericolo" data-togli-foto hidden>Togli la foto</button>
+        </div>
+      </div>
+
+      <div class="campo" data-campo="codice">
+        <label for="s-codice">Codice amico VERA</label>
+        <input id="s-codice" name="codice" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="VERA-XXXX-XXXX" required aria-describedby="s-codice-aiuto s-codice-errore" />
+        <p class="aiuto" id="s-codice-aiuto">Te lo dà la persona: lo trova nel suo account.</p>
+        <p class="errore" id="s-codice-errore" data-codice-errore>Il codice ha 8 caratteri dopo «VERA», come VERA-K7MD-3QXA.</p>
+      </div>
+      <div class="campo" data-campo="nome">
+        <label for="s-nome">Nome in rubrica</label>
+        <input id="s-nome" name="nome" type="text" autocomplete="off" required aria-describedby="s-nome-aiuto s-nome-errore" />
+        <p class="aiuto" id="s-nome-aiuto">Lo scegli tu: «Mamma», «Giulia del corso», quello che vuoi.</p>
+        <p class="errore" id="s-nome-errore">Scrivi un nome.</p>
+      </div>
+      <fieldset class="campo">
+        <legend class="etichetta">Colore delle iniziali</legend>
+        <div class="campioni">
+          {COLORI.map((c) => (
+            <label class="campione-scelta" style={`--c:${c.hex}`}>
+              <input type="radio" name="colore" value={c.id} />
+              <span class="sr">{c.nome}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <label class="scelta">
+        <input type="checkbox" name="preferita" />
+        <span>Tra le preferite (in cima alla rubrica)</span>
+      </label>
+
+      <figure class="schermo-vera" aria-hidden="true">
+        <div class="schermo-tondo">
+          <span class="avatar avatar--schermo" data-schermo-avatar></span>
+          <span class="schermo-nome" data-schermo-nome>Nome</span>
+        </div>
+        <figcaption>Così compare sullo schermo di VERA</figcaption>
+      </figure>
+
+      <p class="accedi-esito" role="alert" data-scheda-esito></p>
+      <div class="fila-pulsanti scheda-azioni">
+        <button class="pulsante" type="submit" data-salva>Aggiungi alla rubrica</button>
+        <button type="button" class="link-pericolo" data-elimina hidden>Togli dalla rubrica</button>
+      </div>
+    </form>
+  </dialog>
+</Base>
+
+<style>
+  .account { display: grid; gap: 0; padding-top: clamp(32px, 5vw, 56px); }
+  .account[hidden] { display: none; }
+  .account-blocco { padding-block: clamp(32px, 5vw, 56px); border-top: 1px solid var(--grigio-2); display: grid; gap: 20px; }
+  .account-blocco:first-child { border-top: 0; padding-top: 0; }
+  .account-blocco h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+  .account-sotto { color: var(--voce); margin-top: 6px; max-width: 52ch; }
+
+  .codice { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 24px 48px; }
+  .codice-tessera { display: grid; gap: 16px; padding: clamp(20px, 3vw, 32px); border-radius: var(--r); background: var(--nero); color: var(--bianco); }
+  .codice-valore { font: 700 clamp(1.75rem, 4vw, 2.75rem)/1 var(--f-titoli); letter-spacing: 0.02em; color: var(--lime); margin: 0; }
+  .codice-tessera .pulsante { background: var(--bianco); color: var(--nero); border-color: var(--bianco); }
+  .codice-tessera .pulsante--secondario { background: transparent; color: var(--bianco); }
+  @media (hover: hover) and (pointer: fine) {
+    .codice-tessera .pulsante:hover { background: var(--lime); border-color: var(--lime); color: var(--nero); }
+  }
+  .codice-esito { margin: 0; font-size: 0.875rem; font-weight: 600; min-height: 1.3em; }
+  @media (max-width: 760px) { .codice { grid-template-columns: 1fr; } }
+
+  .testa-sezione { margin-bottom: 0; }
+  .rubrica-cerca { max-width: 420px; }
+  .rubrica-cerca[hidden] { display: none; }
+  .rubrica { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+  .persona-apri {
+    width: 100%; min-height: 76px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px;
+    padding: 12px 16px 12px 12px; border: 1px solid var(--grigio-2); border-radius: var(--r); background: var(--bianco);
+    text-align: left; cursor: pointer; font: inherit; color: inherit; transition: background-color 160ms ease, border-color 160ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) { .persona-apri:hover { background: var(--grigio-1); } }
+  .persona-apri:active { background: var(--grigio-2); }
+  .persona-apri:focus-visible { outline: 2px solid var(--nero); outline-offset: 2px; }
+  .persona-testi { display: grid; gap: 2px; min-width: 0; }
+  .persona-nome { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .persona-codice { font-size: 0.8125rem; color: var(--voce); }
+  .persona-stella { color: var(--fucsia); font-size: 1.125rem; }
+  .rubrica-vuota { color: var(--voce); max-width: 52ch; margin: 0; }
+  .rubrica-vuota[hidden] { display: none; }
+
+  /* avatar tondo: foto oppure iniziali sul colore, come la rubrica del telefono */
+  .avatar {
+    --c: var(--fucsia);
+    width: 52px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; overflow: hidden; flex: none;
+    background: var(--c) center / cover no-repeat; color: var(--nero);
+    font: 700 1.125rem/1 var(--f-titoli); letter-spacing: 0.02em;
+  }
+  .avatar--grande { width: 100%; font-size: clamp(3rem, 12vw, 5rem); }
+  .avatar--schermo { width: 46%; font-size: 2rem; }
+
+  .profilo { display: grid; gap: 18px; max-width: 480px; }
+  .profilo input[readonly] { background: var(--grigio-1); color: var(--voce); }
+  .profilo-colore, .scheda-modulo fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .campione-scelta {
+    display: block; width: 44px; height: 44px; border-radius: 50%; background: var(--c); cursor: pointer; position: relative;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+  }
+  .campione-scelta input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .campione-scelta:has(input:checked) { outline: 3px solid var(--nero); outline-offset: 3px; }
+  .campione-scelta:has(input:focus-visible) { outline: 3px solid var(--nero); outline-offset: 3px; }
+
+  .account-fine { gap: 16px; }
+  .link-pericolo {
+    min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--errore);
+    font: 600 0.9375rem/1 var(--f-testo); cursor: pointer;
+  }
+  .link-pericolo[hidden] { display: none; }
+  .link-pericolo:focus-visible { outline: 2px solid var(--errore); outline-offset: 2px; border-radius: 6px; }
+
+  /* scheda della persona */
+  .scheda-persona {
+    width: min(100% - 24px, 520px); max-height: min(100dvh - 24px, 920px); padding: 0; border: 0; border-radius: 24px;
+    background: var(--bianco); color: var(--nero); overflow: auto; overscroll-behavior: contain;
+    opacity: 1; transition: opacity 200ms ease, display 200ms allow-discrete, overlay 200ms allow-discrete;
+  }
+  .scheda-persona:not([open]) { opacity: 0; }
+  @starting-style { .scheda-persona[open] { opacity: 0; } }
+  .scheda-persona::backdrop { background: rgb(0 0 0 / 0.45); }
+  .scheda-modulo { display: grid; gap: 18px; padding: 20px clamp(20px, 4vw, 32px) 28px; }
+  .scheda-testa { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .scheda-testa h2 { font-size: clamp(1.5rem, 4vw, 2rem); }
+  .scheda-foto { display: grid; justify-items: center; gap: 14px; }
+  .ritaglio {
+    position: relative; width: min(64vw, 240px); aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+    background: var(--grigio-1); touch-action: none; outline: 1px solid rgb(0 0 0 / 0.14); outline-offset: -1px;
+  }
+  .ritaglio canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; cursor: grab; }
+  .ritaglio.ha-foto canvas { display: block; }
+  .ritaglio.ha-foto [data-anteprima-iniziali] { display: none; }
+  .ritaglio canvas:active { cursor: grabbing; }
+  .ritaglio-comandi { width: min(100%, 280px); display: grid; gap: 4px; font-size: 0.875rem; font-weight: 600; }
+  .ritaglio-comandi[hidden] { display: none; }
+  .ritaglio-comandi input { width: 100%; accent-color: var(--nero); }
+  .ritaglio-comandi .aiuto { font-weight: 400; color: var(--voce); font-size: 0.8125rem; margin: 0; }
+  .scegli-foto { cursor: pointer; }
+  .scegli-foto:has(input:focus-visible) { outline: 2px solid var(--nero); outline-offset: 2px; }
+
+  .schermo-vera { margin: 4px 0 0; display: grid; justify-items: center; gap: 8px; }
+  .schermo-tondo {
+    width: 168px; aspect-ratio: 1; border-radius: 50%; background: var(--nero); display: grid; place-content: center; justify-items: center; gap: 8px;
+    box-shadow: 0 0 0 10px var(--grigio-1);
+  }
+  .schermo-tondo .avatar--schermo { width: 78px; }
+  .schermo-nome { color: var(--bianco); font-weight: 600; font-size: 0.875rem; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .schermo-vera figcaption { font-size: 0.8125rem; color: var(--voce); }
+  .accedi-esito { margin: 0; font-weight: 600; color: var(--errore); }
+  .accedi-esito:empty { display: none; }
+  .scheda-azioni { justify-content: space-between; }
+</style>
+
+<script>
+  import {
+    accountAttivo, aggiornaAccount, cancellaAccount, esci, iniziali, normalizzaCodice, nuovoId, rubrica, salvaRubrica,
+    type Persona,
+  } from '../scripts/account';
+
+  const io = accountAttivo();
+  if (!io) location.replace('/accedi');
+  else avvia();
+
+  function avvia() {
+    const $ = <T extends Element = HTMLElement>(s: string, dentro: ParentNode = document) => dentro.querySelector<T>(s)!;
+    let a = accountAttivo()!;
+    $('[data-account]').hidden = false;
+
+    // ---------- avatar ----------
+    function disegnaAvatar(el: HTMLElement, p: Pick<Persona, 'nome' | 'foto' | 'colore'>) {
+      el.style.setProperty('--c', `var(--${p.colore})`);
+      el.style.backgroundImage = p.foto ? `url(${p.foto})` : '';
+      el.textContent = p.foto ? '' : iniziali(p.nome);
+    }
+
+    // ---------- intestazione e codice ----------
+    const saluto = () => { $('[data-saluto]').textContent = `Ciao ${a.nome}: qui ci sono il tuo codice amico e la tua rubrica.`; };
+    saluto();
+    $('[data-codice]').textContent = a.codice;
+    const esitoCopia = $('[data-copia-esito]');
+    $('[data-copia]').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(a.codice); esitoCopia.textContent = 'Codice copiato.'; }
+      catch { esitoCopia.textContent = `Copia a mano: ${a.codice}`; }
+    });
+    const condividi = $<HTMLButtonElement>('[data-condividi]');
+    if ('share' in navigator) {
+      condividi.hidden = false;
+      condividi.addEventListener('click', () => {
+        navigator.share({ title: 'Il mio codice amico VERA', text: `Aggiungimi su VERA: ${a.codice}` }).catch(() => {});
+      });
+    }
+
+    // ---------- rubrica ----------
+    let persone = rubrica();
+    const lista = $('[data-rubrica]');
+    const modello = $<HTMLTemplateElement>('#t-persona');
+    const cerca = $<HTMLInputElement>('[data-cerca]');
+    const ordina = (x: Persona[]) => [...x].sort((p, q) => Number(q.preferita) - Number(p.preferita) || p.nome.localeCompare(q.nome, 'it'));
+
+    function mostraRubrica() {
+      const q = cerca.value.trim().toLowerCase();
+      const visibili = ordina(persone).filter((p) => !q || p.nome.toLowerCase().includes(q) || p.codice.toLowerCase().includes(q));
+      lista.replaceChildren(...visibili.map((p) => {
+        const li = modello.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
+        disegnaAvatar($('[data-avatar]', li), p);
+        $('[data-nome]', li).textContent = p.nome;
+        $('[data-cod]', li).textContent = p.codice;
+        $('[data-stella]', li).hidden = !p.preferita;
+        $('[data-apri]', li).setAttribute('aria-label', `${p.nome}${p.preferita ? ', preferita' : ''}: apri la scheda`);
+        $('[data-apri]', li).addEventListener('click', () => apriScheda(p));
+        return li;
+      }));
+      const n = persone.length;
+      $('[data-conteggio]').textContent = n === 0 ? 'Nessuna persona, per ora.' : n === 1 ? 'Una persona.' : `${n} persone.`;
+      $('[data-vuota]').hidden = n > 0;
+      $('[data-cerca-campo]').hidden = n < 4;
+      if (n > 0 && visibili.length === 0) {
+        const li = document.createElement('li');
+        li.className = 'rubrica-vuota';
+        li.textContent = 'Nessuno con questo nome o codice.';
+        lista.append(li);
+      }
+    }
+    cerca.addEventListener('input', mostraRubrica);
+    mostraRubrica();
+
+    // ---------- scheda della persona ----------
+    const scheda = $<HTMLDialogElement>('[data-scheda]');
+    const modulo = $<HTMLFormElement>('[data-scheda-modulo]');
+    const campoCodice = $<HTMLInputElement>('#s-codice');
+    const campoNome = $<HTMLInputElement>('#s-nome');
+    const ritaglio = $('[data-ritaglio]');
+    const tela = $<HTMLCanvasElement>('[data-tela]');
+    const ctx = tela.getContext('2d')!;
+    const zoom = $<HTMLInputElement>('[data-zoom]');
+    const esitoScheda = $('[data-scheda-esito]');
+    let aperta: Persona | null = null;
+    let immagine: HTMLImageElement | null = null;
+    let fotoSalvata = '';
+    let pos = { x: 0, y: 0 };
+
+    const colorePresoDa = () => (new FormData(modulo).get('colore') as Persona['colore']) ?? 'fucsia';
+
+    /** Disegna la foto nel cerchio: lato corto = cerchio a zoom 1, spostamento limitato perché il cerchio resti pieno */
+    function disegnaTela() {
+      if (!immagine) return;
+      const L = tela.width;
+      const s = (L / Math.min(immagine.width, immagine.height)) * Number(zoom.value);
+      const w = immagine.width * s, h = immagine.height * s;
+      pos.x = Math.min(0, Math.max(L - w, pos.x));
+      pos.y = Math.min(0, Math.max(L - h, pos.y));
+      ctx.fillStyle = '#f2f2f2';
+      ctx.fillRect(0, 0, L, L);
+      ctx.drawImage(immagine, pos.x, pos.y, w, h);
+    }
+    function centra() {
+      if (!immagine) return;
+      const L = tela.width;
+      const s = (L / Math.min(immagine.width, immagine.height)) * Number(zoom.value);
+      pos = { x: (L - immagine.width * s) / 2, y: (L - immagine.height * s) / 2 };
+    }
+
+    function aggiornaAnteprime() {
+      const nome = campoNome.value.trim() || 'Nome';
+      const foto = immagine ? tela.toDataURL('image/jpeg', 0.6) : '';
+      const dati = { nome, foto, colore: colorePresoDa() };
+      disegnaAvatar($('[data-anteprima-iniziali]'), dati);
+      disegnaAvatar($('[data-schermo-avatar]'), dati);
+      $('[data-schermo-nome]').textContent = nome;
+      ritaglio.classList.toggle('ha-foto', !!immagine);
+      $('[data-zoom-campo]').hidden = !immagine;
+      $('[data-togli-foto]').hidden = !immagine;
+      $('[data-foto-etichetta]').textContent = immagine ? 'Cambia foto' : 'Scegli una foto';
+    }
+
+    function caricaImmagine(src: string, centrata = true) {
+      return new Promise<void>((ok) => {
+        const img = new Image();
+        img.onload = () => { immagine = img; if (centrata) centra(); disegnaTela(); aggiornaAnteprime(); ok(); };
+        img.onerror = () => { esitoScheda.textContent = 'Questa foto non si apre: prova con un JPG o un PNG.'; ok(); };
+        img.src = src;
+      });
+    }
+
+    function pulisciErrori() {
+      for (const c of modulo.querySelectorAll('[data-campo]')) c.classList.remove('non-valido');
+      esitoScheda.textContent = '';
+    }
+
+    function apriScheda(p: Persona | null) {
+      aperta = p;
+      pulisciErrori();
+      modulo.reset();
+      immagine = null;
+      zoom.value = '1';
+      fotoSalvata = p?.foto ?? '';
+      campoCodice.value = p?.codice ?? '';
+      campoNome.value = p?.nome ?? '';
+      (modulo.querySelector<HTMLInputElement>(`input[name="colore"][value="${p?.colore ?? ['azzurro', 'fucsia', 'giallo', 'lime'][persone.length % 4]}"]`)!).checked = true;
+      modulo.querySelector<HTMLInputElement>('input[name="preferita"]')!.checked = !!p?.preferita;
+      $('[data-scheda-titolo]').textContent = p ? p.nome : 'Aggiungi una persona';
+      $('[data-salva]').textContent = p ? 'Salva le modifiche' : 'Aggiungi alla rubrica';
+      $('[data-elimina]').hidden = !p;
+      aggiornaAnteprime();
+      if (fotoSalvata) caricaImmagine(fotoSalvata);
+      scheda.showModal();
+      (p ? campoNome : campoCodice).focus();
+    }
+
+    $('[data-aggiungi]').addEventListener('click', () => apriScheda(null));
+    $('[data-chiudi-scheda]').addEventListener('click', () => scheda.close());
+    scheda.addEventListener('click', (e) => { if (e.target === scheda) scheda.close(); });
+
+    // foto: scelta, ingrandimento, trascinamento, rimozione
+    const file = $<HTMLInputElement>('[data-file]');
+    file.addEventListener('change', () => {
+      const f = file.files?.[0];
+      if (!f) return;
+      if (!f.type.startsWith('image/')) { esitoScheda.textContent = 'Scegli un file immagine.'; return; }
+      zoom.value = '1';
+      const url = URL.createObjectURL(f);
+      caricaImmagine(url).then(() => URL.revokeObjectURL(url));
+      file.value = '';
+    });
+    zoom.addEventListener('input', () => {
+      if (!immagine) return;
+      // ingrandisce attorno al centro del cerchio
+      const L = tela.width, prima = (L / Math.min(immagine.width, immagine.height)) * Number(zoom.dataset.prima ?? 1);
+      const dopo = (L / Math.min(immagine.width, immagine.height)) * Number(zoom.value);
+      pos.x = L / 2 - ((L / 2 - pos.x) * dopo) / prima;
+      pos.y = L / 2 - ((L / 2 - pos.y) * dopo) / prima;
+      zoom.dataset.prima = zoom.value;
+      disegnaTela(); aggiornaAnteprime();
+    });
+    zoom.addEventListener('pointerdown', () => { zoom.dataset.prima = zoom.value; });
+    zoom.addEventListener('focus', () => { zoom.dataset.prima = zoom.value; });
+    let presa: { x: number; y: number; px: number; py: number } | null = null;
+    tela.addEventListener('pointerdown', (e) => {
+      if (!immagine) return;
+      tela.setPointerCapture(e.pointerId);
+      presa = { x: e.clientX, y: e.clientY, px: pos.x, py: pos.y };
+    });
+    tela.addEventListener('pointermove', (e) => {
+      if (!presa) return;
+      const k = tela.width / tela.getBoundingClientRect().width;
+      pos.x = presa.px + (e.clientX - presa.x) * k;
+      pos.y = presa.py + (e.clientY - presa.y) * k;
+      disegnaTela();
+    });
+    const lascia = () => { if (presa) { presa = null; aggiornaAnteprime(); } };
+    tela.addEventListener('pointerup', lascia);
+    tela.addEventListener('pointercancel', lascia);
+    $('[data-togli-foto]').addEventListener('click', () => { immagine = null; aggiornaAnteprime(); });
+    campoNome.addEventListener('input', aggiornaAnteprime);
+    for (const r of modulo.querySelectorAll('input[name="colore"]')) r.addEventListener('change', aggiornaAnteprime);
+
+    /** Foto finale: 256 px, JPEG, così la rubrica resta leggera nella memoria del browser */
+    function fotoFinale(): string {
+      if (!immagine) return '';
+      const c = document.createElement('canvas');
+      c.width = c.height = 256;
+      c.getContext('2d')!.drawImage(tela, 0, 0, 256, 256);
+      return c.toDataURL('image/jpeg', 0.82);
+    }
+
+    modulo.addEventListener('submit', (e) => {
+      e.preventDefault();
+      pulisciErrori();
+      const codice = normalizzaCodice(campoCodice.value);
+      const nome = campoNome.value.trim();
+      let errore = false;
+      const erroreCodice = $('[data-codice-errore]');
+      erroreCodice.textContent = 'Il codice ha 8 caratteri dopo «VERA», come VERA-K7MD-3QXA.';
+      if (!codice) errore = true;
+      else if (codice === a.codice) { erroreCodice.textContent = 'Questo è il tuo codice: serve quello dell’altra persona.'; errore = true; }
+      else if (persone.some((p) => p.codice === codice && p.id !== aperta?.id)) {
+        erroreCodice.textContent = `Questo codice è già in rubrica come «${persone.find((p) => p.codice === codice)!.nome}».`; errore = true;
+      }
+      if (errore) $('[data-campo="codice"]', modulo).classList.add('non-valido');
+      if (!nome) { $('[data-campo="nome"]', modulo).classList.add('non-valido'); }
+      if (errore || !nome) { (errore ? campoCodice : campoNome).focus(); return; }
+
+      const dati: Persona = {
+        id: aperta?.id ?? nuovoId(), codice: codice!, nome, foto: fotoFinale(), colore: colorePresoDa(),
+        preferita: modulo.querySelector<HTMLInputElement>('input[name="preferita"]')!.checked,
+        aggiunta: aperta?.aggiunta ?? new Date().toISOString(),
+      };
+      const nuove = aperta ? persone.map((p) => (p.id === dati.id ? dati : p)) : [...persone, dati];
+      if (!salvaRubrica(nuove)) { esitoScheda.textContent = 'La memoria del browser è piena: prova con meno foto.'; return; }
+      persone = nuove;
+      scheda.close();
+      mostraRubrica();
+    });
+
+    $('[data-elimina]').addEventListener('click', () => {
+      if (!aperta || !confirm(`Togliere «${aperta.nome}» dalla rubrica?`)) return;
+      persone = persone.filter((p) => p.id !== aperta!.id);
+      salvaRubrica(persone);
+      scheda.close();
+      mostraRubrica();
+    });
+
+    // ---------- profilo ----------
+    const profilo = $<HTMLFormElement>('[data-profilo]');
+    const pNome = $<HTMLInputElement>('#p-nome');
+    pNome.value = a.nome;
+    $<HTMLInputElement>('[data-email]').value = a.email;
+    profilo.querySelector<HTMLInputElement>(`input[name="colore"][value="${a.colore}"]`)!.checked = true;
+    profilo.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nome = pNome.value.trim();
+      $('[data-campo="nome"]', profilo).classList.toggle('non-valido', !nome);
+      if (!nome) { pNome.focus(); return; }
+      a = aggiornaAccount({ nome, colore: new FormData(profilo).get('colore') as Persona['colore'] }) ?? a;
+      saluto();
+      $('[data-profilo-esito]').textContent = 'Profilo salvato.';
+    });
+
+    // ---------- uscita ----------
+    $('[data-esci]').addEventListener('click', () => { esci(); location.assign('/accedi'); });
+    $('[data-cancella]').addEventListener('click', () => {
+      if (!confirm('Cancellare account e rubrica da questo browser? Non si possono recuperare.')) return;
+      cancellaAccount();
+      location.assign('/accedi');
+    });
+  }
+</script>

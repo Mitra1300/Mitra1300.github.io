@@ -67,15 +67,22 @@ const { titolo, descrizione, attiva, noindex = false } = Astro.props;
       import { euro } from '../data/vera';
       import { descriviRiga } from '../scripts/acquisto/comune';
 
-      // ---- finestre: cassetto del carrello ----
+      // ---- finestre: menu principale e cassetto del carrello ----
+      const menu = document.getElementById('menu-principale') as HTMLDialogElement | null;
       const cassetto = document.getElementById('cassetto-carrello') as HTMLDialogElement | null;
       document.addEventListener('click', (e) => {
         const t = e.target as HTMLElement;
+        if (t.closest('[data-apri-menu]') && menu) { menu.showModal(); document.querySelectorAll('[data-apri-menu]').forEach((b) => b.setAttribute('aria-expanded', 'true')); }
         if (t.closest('[data-apri-carrello]') && cassetto) { e.preventDefault(); disegna(); cassetto.showModal(); }
         const chiudi = t.closest('[data-chiudi]'); if (chiudi) chiudi.closest('dialog')?.close();
       });
       document.querySelectorAll('dialog').forEach((d) => {
         d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); // clic sullo sfondo
+        d.addEventListener('close', () => {
+          if (d !== menu) return;
+          const b = document.querySelector<HTMLElement>('[data-apri-menu]');
+          b?.setAttribute('aria-expanded', 'false'); b?.focus();
+        });
       });
       window.addEventListener('vera:apri-carrello', () => {
         disegna(); cassetto?.showModal();
@@ -145,56 +152,17 @@ const { titolo, descrizione, attiva, noindex = false } = Astro.props;
       // esposto per le pagine che vogliono cambiare la quantità
       (window as unknown as { veraCarrello: object }).veraCarrello = { impostaQuantita };
 
-      // ---- titoli che si scrivono: ogni h1 e h2 del contenuto entra lettera per lettera, parola per parola, una volta ----
-      // Come il pay-off della home. I lettori di schermo leggono una copia intera del titolo (.sr); le lettere sono aria-hidden.
-      // Durata con un tetto: oltre ~1 s il ritmo per lettera si accorcia. Vale anche col movimento ridotto (scelta di Jacopo).
-      function preparaTitolo(h: HTMLElement) {
-        const testo = (h.textContent ?? '').replace(/\s+/g, ' ').trim();
-        if (!testo || h.dataset.scritto) return;
-        h.dataset.scritto = '1';
-        const lettere = testo.replace(/\s/g, '').length;
-        const parole = testo.split(' ').length;
-        const passoLettera = Math.min(22, 650 / Math.max(lettere, 1));
-        const passoParola = Math.min(90, 300 / Math.max(parole, 1));
-        let iParola = 0; let iLettera = 0;
-        const dividi = (nodo: Node) => {
-          [...nodo.childNodes].forEach((figlio) => {
-            if (figlio.nodeType === Node.TEXT_NODE) {
-              const frammento = document.createDocumentFragment();
-              (figlio.textContent ?? '').split(/(\s+)/).forEach((pezzo) => {
-                if (!pezzo) return;
-                if (/^\s+$/.test(pezzo)) { frammento.append(' '); iParola++; return; }
-                const parola = document.createElement('span');
-                parola.className = 'scrive-parola'; parola.setAttribute('aria-hidden', 'true');
-                [...pezzo].forEach((l) => {
-                  const s = document.createElement('span');
-                  s.className = 'scrive-lettera'; s.textContent = l;
-                  s.style.setProperty('--ritardo', `${Math.round(iParola * passoParola + iLettera * passoLettera + 60)}ms`);
-                  iLettera++; parola.append(s);
-                });
-                frammento.append(parola);
-              });
-              figlio.replaceWith(frammento);
-            } else if (figlio.nodeType === Node.ELEMENT_NODE && (figlio as Element).tagName !== 'BR') dividi(figlio);
-          });
-        };
-        dividi(h);
-        const copia = document.createElement('span'); copia.className = 'sr'; copia.textContent = testo;
-        h.prepend(copia);
-      }
-      const titoli = [...document.querySelectorAll<HTMLElement>('main :is(h1, h2):not(.sr):not([data-senza-scrittura])')];
-      if ('IntersectionObserver' in window && titoli.length) {
-        const osserva = new IntersectionObserver((voci) => voci.forEach((v) => {
+      // ---- dissolvenza leggera dei blocchi (05/12/2026): niente effetti sulle scritte, solo il blocco intero
+      // che passa da trasparente a pieno quando arriva sullo schermo, una volta. Quelli già visibili restano fermi e pieni.
+      const blocchi = [...document.querySelectorAll<HTMLElement>('main > section, main > div > section')];
+      if ('IntersectionObserver' in window && blocchi.length) {
+        const osservaBlocchi = new IntersectionObserver((voci) => voci.forEach((v) => {
           if (!v.isIntersecting) return;
-          const h = v.target as HTMLElement;
-          h.classList.remove('is-scrive-attesa'); h.classList.add('is-scrive'); osserva.unobserve(h);
-        }), { rootMargin: '0px 0px -8% 0px' });
-        titoli.forEach((h) => {
-          preparaTitolo(h);
-          // in attesa (lettere nascoste) solo se il titolo è ancora sotto lo schermo; quelli già visibili si scrivono subito
-          const r = h.getBoundingClientRect();
-          if (r.top > innerHeight) h.classList.add('is-scrive-attesa'); else h.classList.add('is-scrive');
-          if (h.classList.contains('is-scrive-attesa')) osserva.observe(h);
+          const el = v.target as HTMLElement;
+          el.classList.add('is-dissolvi'); el.classList.remove('is-dissolvi-attesa'); osservaBlocchi.unobserve(el);
+        }), { rootMargin: '0px 0px -6% 0px' });
+        blocchi.forEach((el) => {
+          if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('is-dissolvi-attesa'); osservaBlocchi.observe(el); }
         });
       }
     </script>

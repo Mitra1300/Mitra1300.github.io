@@ -174,7 +174,7 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 .fila { list-style: none; margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 30%); gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding-bottom: 12px; scrollbar-width: thin; }
 .fila > * { scroll-snap-align: start; }
 .fila:focus-visible { outline-offset: 6px; }
-@media (max-width: 860px) { :root { --testata-reale: 100px; } }
+@media (max-width: 860px) { :root { --testata-reale: 68px; } }
 @media (max-width: 760px) { .fila { grid-auto-columns: 80%; } }
 
 /* ---------- Fase 5: il mondo della home esteso alle pagine interne (DESIGN.md) ---------- */
@@ -188,16 +188,13 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
   font-size: calc(100cqi / (var(--n) * 0.6)); white-space: nowrap; width: max-content; max-width: none; margin-inline: 0; /* a sinistra, come titolo e testo sotto (28/11/2026) */
 }
 .testa-gigante-parola--discende { padding-bottom: 0.16em; }
-.testa-lettera { display: inline-block; animation: testa-entra 420ms var(--curva) backwards; animation-delay: calc(var(--w) * 90ms + var(--l) * 22ms + 80ms); }
-@keyframes testa-entra { 0% { opacity: 0; transform: translateY(0.14em); } }
+.testa-lettera { display: inline; }
 
-/* titoli che si scrivono (28/11/2026, richiesta di Jacopo: tutti i titoli con l'effetto della home).
-   Base.astro divide gli h2 in parole e lettere; la lettera entra quando il titolo arriva sullo schermo, una volta.
-   ECCEZIONE VOLUTA alla regola del movimento ridotto: Jacopo vuole vederlo anche col movimento ridotto (dura meno di un secondo). */
-.scrive-parola { display: inline-block; white-space: nowrap; }
-.scrive-lettera { display: inline-block; }
-.is-scrive-attesa .scrive-lettera { opacity: 0; }
-.is-scrive .scrive-lettera { animation: testa-entra 420ms var(--curva) backwards; animation-delay: var(--ritardo); }
+/* niente effetti sulle scritte (05/12/2026, richiesta di Jacopo): al massimo una dissolvenza leggerissima
+   dell'intero blocco quando arriva sullo schermo. Solo opacità, nessun movimento, una volta sola.
+   Base.astro mette .is-dissolvi-attesa solo sui blocchi ancora sotto lo schermo: senza script si vede tutto. */
+.is-dissolvi-attesa { opacity: 0; }
+.is-dissolvi { opacity: 1; transition: opacity 600ms ease; }
 /* sotto la parola gigante, tutto a sinistra in una colonna larga (28/11/2026, richiesta di Jacopo: il sottotitolo sotto il titolo, non a destra).
    Prima h1, testo e azioni; il micro-titolo segue, piccolo (sopra il titolo sarebbe un'etichetta). */
 .testa-gigante-piede { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; justify-items: start; margin-top: clamp(20px, 3vw, 40px); }
@@ -382,5 +379,5 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   [data-movimento-automatico] { animation: none !important; }
-  /* le parole giganti (.testa-lettera) e i titoli (.scrive-lettera) si scrivono anche qui: eccezione voluta da Jacopo (28/11/2026) */
+  /* la dissolvenza dei blocchi resta (solo opacità, nessun movimento) */
 }

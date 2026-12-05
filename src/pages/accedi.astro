@@ -1,0 +1,175 @@
+---
+/**
+ * Accedi (05/12/2026): entrata nell'area personale (account e rubrica dei contatti).
+ * Due modi nello stesso riquadro, scelti con le linguette: «Accedi» e «Crea account».
+ * Simulato: l'account vive solo in questo browser (src/scripts/account.ts), la password è salvata come impronta SHA-256.
+ * Chi è già dentro viene mandato subito a /account.
+ */
+import Base from '../layouts/Base.astro';
+import TestaPagina from '../components/TestaPagina.astro';
+import Icona from '../components/Icona.astro';
+---
+<Base titolo="Accedi al tuo account VERA" descrizione="Entra nel tuo account VERA per gestire il profilo, il codice amico e la rubrica delle persone." noindex>
+  <TestaPagina parola="entra" titolo="Accedi al tuo account VERA" colore="var(--azzurro)" bassa>
+    <p>Dentro trovi il tuo codice amico e la rubrica delle persone con cui usi VERA.</p>
+  </TestaPagina>
+
+  <div class="wrap accedi">
+    <div class="accedi-riquadro">
+      <div class="linguette" role="tablist" aria-label="Accedi o crea un account">
+        <button type="button" role="tab" id="t-accedi" aria-controls="p-accedi" aria-selected="true" data-linguetta="accedi">Accedi</button>
+        <button type="button" role="tab" id="t-crea" aria-controls="p-crea" aria-selected="false" tabindex="-1" data-linguetta="crea">Crea account</button>
+      </div>
+
+      <form class="accedi-modulo" id="p-accedi" role="tabpanel" aria-labelledby="t-accedi" novalidate data-modulo="accedi">
+        <div class="campo" data-campo="email">
+          <label for="a-email">Email</label>
+          <input id="a-email" name="email" type="email" autocomplete="username" inputmode="email" spellcheck="false" required aria-describedby="a-email-errore" />
+          <p class="errore" id="a-email-errore">Scrivi un’email completa, come nome@dominio.it.</p>
+        </div>
+        <div class="campo" data-campo="password">
+          <label for="a-password">Password</label>
+          <div class="campo-password">
+            <input id="a-password" name="password" type="password" autocomplete="current-password" required aria-describedby="a-password-errore" />
+            <button type="button" class="mostra-password" data-mostra aria-pressed="false">Mostra</button>
+          </div>
+          <p class="errore" id="a-password-errore">Scrivi la password.</p>
+        </div>
+        <p class="accedi-esito" role="alert" data-esito></p>
+        <button class="pulsante pulsante--blocco" type="submit">
+          <span>Accedi</span><span class="freccia"><Icona nome="freccia" /></span>
+        </button>
+      </form>
+
+      <form class="accedi-modulo" id="p-crea" role="tabpanel" aria-labelledby="t-crea" novalidate data-modulo="crea" hidden>
+        <div class="campo" data-campo="nome">
+          <label for="c-nome">Come ti chiami</label>
+          <input id="c-nome" name="nome" type="text" autocomplete="given-name" required aria-describedby="c-nome-aiuto c-nome-errore" />
+          <p class="aiuto" id="c-nome-aiuto">Lo vedono le persone che ti aggiungono in rubrica.</p>
+          <p class="errore" id="c-nome-errore">Scrivi il tuo nome.</p>
+        </div>
+        <div class="campo" data-campo="email">
+          <label for="c-email">Email</label>
+          <input id="c-email" name="email" type="email" autocomplete="username" inputmode="email" spellcheck="false" required aria-describedby="c-email-errore" />
+          <p class="errore" id="c-email-errore">Scrivi un’email completa, come nome@dominio.it.</p>
+        </div>
+        <div class="campo" data-campo="password">
+          <label for="c-password">Password</label>
+          <div class="campo-password">
+            <input id="c-password" name="password" type="password" autocomplete="new-password" required minlength="8" aria-describedby="c-password-aiuto c-password-errore" />
+            <button type="button" class="mostra-password" data-mostra aria-pressed="false">Mostra</button>
+          </div>
+          <p class="aiuto" id="c-password-aiuto">Almeno 8 caratteri. Non usare una password vera: è un sito di prova.</p>
+          <p class="errore" id="c-password-errore">Servono almeno 8 caratteri.</p>
+        </div>
+        <p class="accedi-esito" role="alert" data-esito></p>
+        <button class="pulsante pulsante--blocco" type="submit">
+          <span>Crea l’account</span><span class="freccia"><Icona nome="freccia" /></span>
+        </button>
+      </form>
+
+      <p class="nota-simulata accedi-nota">L’account esiste solo in questo browser: nessun dato parte verso un server e la password non viene salvata in chiaro. Se cancelli i dati del sito, l’account sparisce.</p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .accedi { display: grid; justify-items: start; }
+  .accedi-riquadro { width: min(100%, 480px); display: grid; gap: 24px; }
+  .linguette { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: var(--pillola); background: var(--grigio-1); }
+  .linguette button {
+    min-height: 44px; border: 0; border-radius: var(--pillola); background: transparent; color: var(--voce);
+    font: 600 0.9375rem/1 var(--f-testo); cursor: pointer; transition: background-color 160ms ease, color 160ms ease;
+  }
+  .linguette button[aria-selected='true'] { background: var(--nero); color: var(--bianco); }
+  .linguette button:focus-visible { outline: 2px solid var(--nero); outline-offset: 2px; }
+  .accedi-modulo { display: grid; gap: 18px; }
+  .accedi-modulo[hidden] { display: none; }
+  .campo-password { position: relative; display: grid; }
+  .campo-password input { padding-right: 88px; }
+  .mostra-password {
+    position: absolute; right: 6px; top: 50%; translate: 0 -50%; min-height: 36px; padding: 0 12px;
+    border: 0; border-radius: var(--pillola); background: var(--grigio-1); font: 600 0.8125rem/1 var(--f-testo); cursor: pointer;
+  }
+  .mostra-password:active { background: var(--grigio-2); }
+  .accedi-esito { margin: 0; font-weight: 600; color: var(--errore); }
+  .accedi-esito:empty { display: none; }
+  .accedi-nota { max-width: 48ch; }
+</style>
+
+<script>
+  import { accedi, accountAttivo, creaAccount } from '../scripts/account';
+
+  if (accountAttivo()) location.replace('/account');
+
+  // linguette: frecce sinistra/destra, attivazione al clic
+  const linguette = [...document.querySelectorAll<HTMLButtonElement>('[data-linguetta]')];
+  function scegli(nome: string, fuoco = false) {
+    for (const t of linguette) {
+      const sì = t.dataset.linguetta === nome;
+      t.setAttribute('aria-selected', String(sì));
+      t.tabIndex = sì ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !sì;
+      if (sì && fuoco) t.focus();
+    }
+  }
+  for (const t of linguette) {
+    t.addEventListener('click', () => scegli(t.dataset.linguetta!));
+    t.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const i = linguette.indexOf(t);
+      scegli(linguette[(i + (e.key === 'ArrowRight' ? 1 : -1) + linguette.length) % linguette.length].dataset.linguetta!, true);
+    });
+  }
+  if (location.hash === '#crea') scegli('crea');
+
+  // mostra o nascondi la password
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-mostra]')) {
+    b.addEventListener('click', () => {
+      const input = b.previousElementSibling as HTMLInputElement;
+      const vedi = input.type === 'password';
+      input.type = vedi ? 'text' : 'password';
+      b.textContent = vedi ? 'Nascondi' : 'Mostra';
+      b.setAttribute('aria-pressed', String(vedi));
+    });
+  }
+
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  function controlla(form: HTMLFormElement): boolean {
+    let primo: HTMLInputElement | null = null;
+    for (const campo of form.querySelectorAll<HTMLElement>('[data-campo]')) {
+      const input = campo.querySelector('input')!;
+      const v = input.value.trim();
+      const ok = input.name === 'email' ? EMAIL.test(v)
+        : input.name === 'password' && input.minLength > 0 ? input.value.length >= input.minLength
+        : v.length > 0;
+      campo.classList.toggle('non-valido', !ok);
+      input.setAttribute('aria-invalid', String(!ok));
+      if (!ok && !primo) primo = input;
+    }
+    primo?.focus();
+    return !primo;
+  }
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-modulo]')) {
+    const esito = form.querySelector<HTMLElement>('[data-esito]')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      esito.textContent = '';
+      if (!controlla(form)) return;
+      const d = new FormData(form);
+      const email = String(d.get('email'));
+      const password = String(d.get('password'));
+      if (form.dataset.modulo === 'accedi') {
+        const a = await accedi(email, password);
+        if (a) location.assign('/account');
+        else esito.textContent = 'Email o password non tornano. Se non hai ancora un account, crealo dalla linguetta accanto.';
+      } else {
+        const r = await creaAccount(String(d.get('nome')), email, password);
+        if (r === 'esiste') esito.textContent = 'Con questa email c’è già un account: accedi dalla linguetta accanto.';
+        else if (r === 'memoria') esito.textContent = 'Il browser non lascia salvare dati: controlla che la memoria del sito sia attiva.';
+        else location.assign('/account');
+      }
+    });
+  }
+</script>

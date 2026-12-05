@@ -6,7 +6,7 @@
  * - i ritratti delle persone con VERA in un giro continuo, foto attaccate (arrivano da chi siamo; giro chiesto da Jacopo il 29/11/2026);
  * - la pagina finisce con la filosofia di VERA e la campagna (collage con il logo gigante): niente più collezione dei charm.
  * Regole: il modello 3D non copre mai il testo (sta in una riga sua), niente sottolineature decorative, niente rimbalzo;
- * il pay-off si scrive anche col movimento ridotto (eccezione voluta da Jacopo), i charm oscillano solo col movimento attivo.
+ * nessun effetto sulle scritte (05/12/2026), i charm oscillano solo col movimento attivo.
  */
 import Base from '../layouts/Base.astro';
 import Vera3D from '../components/Vera3D.astro';
@@ -117,7 +117,7 @@ const RITRATTI: [string, number, string][] = [
   <section class="sezione collage" aria-labelledby="h-cosa">
     <div class="wrap griglia">
       <div class="collage-testo">
-        <h2 id="h-cosa" class="collage-titolo" data-scurisci data-senza-scrittura>{WHAT_IF}</h2>
+        <h2 id="h-cosa" class="collage-titolo">{WHAT_IF}</h2>
         <p class="collage-par">{INTERAZIONE}</p>
         <a class="pulsante pulsante--secondario" href="/come-funziona">Leggi come funziona</a>
       </div>
@@ -145,10 +145,7 @@ const RITRATTI: [string, number, string][] = [
     font-size: min(calc(100cqi / (var(--n) * 0.6)), 9.5rem);
   }
   .riga { display: block; white-space: nowrap; }
-  /* entrata unica delle lettere al caricamento (nel video le lettere compaiono una alla volta) */
-  .lettera { display: inline-block; animation: lettera-entra 420ms var(--curva) backwards; animation-delay: calc(var(--w) * 90ms + var(--l) * 22ms + 120ms); }
-  @keyframes lettera-entra { 0% { opacity: 0; transform: translateY(0.18em); } }
-  /* il pay-off si scrive anche col movimento ridotto: eccezione voluta da Jacopo (28/11/2026) */
+  /* il pay-off è fermo: niente lettere che entrano (05/12/2026) */
   .hero-piede { display: grid; justify-items: center; text-align: center; gap: 14px; margin-top: clamp(24px, 3.5vw, 44px); }
   .hero-piede h1 { font-size: clamp(1.375rem, 2.2vw, 1.875rem); letter-spacing: -0.02em; line-height: 1.1; max-width: 22ch; }
   .hero-piede .voce { max-width: 46ch; margin: 0 0 6px; }
@@ -197,12 +194,9 @@ const RITRATTI: [string, number, string][] = [
   /* ---------- 4. collage: filosofia e campagna ---------- */
   .collage { padding-top: 0; }
   .collage-testo { grid-column: 1 / span 6; display: grid; gap: 24px; align-content: start; }
-  .collage-titolo .parole-visive { display: inline; }
   .collage-titolo { font-size: clamp(2rem, 3.6vw, 3.25rem); line-height: 1.02; }
   .collage-par { font-size: clamp(1.0625rem, 1.3vw, 1.25rem); line-height: 1.5; max-width: 52ch; margin: 0; }
   /* parole che si scuriscono: il grigio iniziale è già leggibile (4,5:1), mai testo nascosto */
-  :global(.parola-scura) { color: #767676; transition: color 220ms ease; }
-  :global(.parola-scura.letta) { color: var(--nero); }
   .collage-testo .pulsante { justify-self: start; }
   .collage-immagini { grid-column: 7 / span 6; align-self: start; }
   .collage-foto { width: 100%; height: auto; border-radius: var(--r); }
@@ -253,32 +247,4 @@ const RITRATTI: [string, number, string][] = [
     });
   });
 
-  // ---- il «what if» si scurisce parola per parola mentre attraversa lo schermo (il momento della pagina) ----
-  // È un cambio di colore guidato dallo scorrimento, non un movimento: resta attivo anche col movimento ridotto.
-  const titolo = document.querySelector<HTMLElement>('[data-scurisci]');
-  const parole: HTMLElement[] = [];
-  if (titolo) {
-    const testo = titolo.textContent ?? '';
-    // il testo intero resta per i lettori di schermo; le parole visive sono nascoste a loro
-    titolo.innerHTML = `<span class="sr">${testo}</span><span class="parole-visive" aria-hidden="true">${testo.split(/(\s+)/).map((p) => (/\s+/.test(p) ? p : `<span class="parola-scura">${p}</span>`)).join('')}</span>`;
-    parole.push(...titolo.querySelectorAll<HTMLElement>('.parola-scura'));
-  }
-  function aggiorna() {
-    if (!titolo) return;
-    const r = titolo.getBoundingClientRect();
-    // da quando il titolo entra dal basso a quando arriva a poco sopra la metà dello schermo
-    const inizio = innerHeight * 0.9, arrivo = innerHeight * 0.4;
-    const p = Math.min(1, Math.max(0, (inizio - r.top) / (inizio - arrivo + r.height)));
-    const n = Math.round(p * parole.length);
-    parole.forEach((w, i) => w.classList.toggle('letta', i < n));
-  }
-  let attesa = 0;
-  const allo = () => { if (!attesa) attesa = requestAnimationFrame(() => { attesa = 0; aggiorna(); }); };
-  // l'ascoltatore dello scorrimento vive solo mentre il titolo è vicino allo schermo
-  if (titolo) new IntersectionObserver(([v]) => {
-    if (v.isIntersecting) { addEventListener('scroll', allo, { passive: true }); aggiorna(); }
-    else { removeEventListener('scroll', allo); aggiorna(); }
-  }, { rootMargin: '20% 0px' }).observe(titolo);
-  addEventListener('resize', aggiorna);
-  aggiorna();
 </script>
