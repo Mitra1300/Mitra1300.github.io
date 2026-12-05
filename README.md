@@ -16,5 +16,5 @@ Da questa cartella:
 ## Regole e materiali
 
 - Piano di lavoro: `../VERA_libreria/WORKFLOW.md`.
-- Regole del progetto: `../CLAUDE.md` e `../LEZIONI.md`.
+- Indice e regole del progetto: `../AGENTS.md` e `../LEZIONI.md`.
 - Asset e testi: solo da `../VERA_libreria/`. Quando un asset entra nel sito si copia in `public/` o `src/assets/` e se ne annota l'origine.
