@@ -41,7 +41,10 @@ const { titolo, descrizione, attiva, noindex = false } = Astro.props;
       addEventListener('pagereveal', function (e) {
         if (!e.viewTransition) return;
         var h = document.documentElement; h.classList.add('is-transizione');
-        e.viewTransition.finished.finally(function () { h.classList.remove('is-transizione'); });
+        var fine = function () { h.classList.remove('is-transizione'); };
+        // se si cambia pagina in fretta il browser salta il passaggio: non è un errore da mostrare
+        e.viewTransition.ready.catch(function () {});
+        e.viewTransition.finished.then(fine, fine);
       });
       // tornando indietro dalla cache la pagina vecchia non deve restare con i nomi
       addEventListener('pageshow', function (e) { if (e.persisted) document.documentElement.classList.remove('is-transizione'); });

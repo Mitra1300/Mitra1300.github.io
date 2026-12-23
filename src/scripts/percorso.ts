@@ -140,7 +140,7 @@ $$('.pc-prova').forEach((s) => {
   };
   const passo = (t: number) => {
     if (aperta) { raf = 0; return; }
-    const d = limita(t - prima, 0, 40); prima = t;
+    const d = limita(t - prima, 0, 120); prima = t; // anche a pochi fotogrammi al secondo resta circa 1,1 secondi
     p = limita(p + (premuto ? d / 1100 : -d / 350));
     if (premuto && p >= 1) { navigator.vibrate?.(40); apri(); raf = 0; return; }
     disegna();
