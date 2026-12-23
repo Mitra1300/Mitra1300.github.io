@@ -336,7 +336,7 @@ const indice = [
   .pc-mondo img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
   .pc-mondo img:is(:first-child, :last-child) { grid-column: 1 / -1; }
 
-  .percorso video { width: 100%; height: auto; aspect-ratio: 16 / 9; margin-top: 36px; border-radius: var(--r); background: var(--nero); }
+  .percorso video { width: 100%; height: auto; aspect-ratio: 16 / 9; max-height: calc(100svh - var(--testa) - 24px); scroll-margin-top: calc(var(--testa) + 12px); margin-top: 36px; border-radius: var(--r); background: var(--nero); }
 
   .percorso .pc-nota-film { margin-top: 16px; }
 

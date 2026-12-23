@@ -12,7 +12,7 @@
 import { CHARM, PREZZI, colore, euro } from '../../data/vera';
 interface Props { nome?: string; legenda?: string; iniziale?: string }
 const { nome = 'charm', legenda = 'Charm', iniziale = '' } = Astro.props;
-// solo per questi esiste una foto vera (larghezza in pixel, altezza 900)
+// solo per questi esiste una foto vera (larghezza in pixel, altezza 718)
 const FOTO: Record<string, number> = { 'charm-1': 625, 'charm-2': 623, 'charm-3': 613 };
 const CON_FOTO = new Set(Object.keys(FOTO));
 ---
@@ -27,7 +27,7 @@ const CON_FOTO = new Set(Object.keys(FOTO));
       <label class="sc-voce">
         <input type="radio" name={nome} value={c.id} checked={iniziale === c.id} data-frase={c.frase} />
         {CON_FOTO.has(c.id)
-          ? <img src={`/img/charm-vere/${c.id}-opaco.webp`} alt="" width={FOTO[c.id]} height="900" loading="lazy" decoding="async" />
+          ? <img src={`/img/charm-vere/${c.id}-opaco.webp`} alt="" width={FOTO[c.id]} height="718" loading="lazy" decoding="async" />
           : <span class="charm-frase-grande sc-tessera" style={`--c:${colore(c.faccina).hex}`} aria-hidden="true">{c.frase}</span>}
         <span class="sr">Charm «{c.frase}»</span>
       </label>

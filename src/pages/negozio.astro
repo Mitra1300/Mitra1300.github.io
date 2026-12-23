@@ -17,7 +17,7 @@ import { COLORI, CHARM, PREZZI, euro } from '../data/vera';
 
 const charmVeri = CHARM.slice(0, 3); // fotografati nella slide 41 della presentazione
 const charmFrase = CHARM.slice(3); // senza foto vera: la frase diventa l'immagine
-const DIM_CHARM: Record<string, [number, number]> = { 'charm-1': [625, 900], 'charm-2': [623, 900], 'charm-3': [613, 900] };
+const DIM_CHARM: Record<string, [number, number]> = { 'charm-1': [625, 718], 'charm-2': [623, 718], 'charm-3': [613, 718] };
 const COLORE_FASCIA = COLORI.find((c) => c.id === 'fucsia')!;
 ---
 <Base
@@ -119,7 +119,7 @@ const COLORE_FASCIA = COLORI.find((c) => c.id === 'fucsia')!;
         <p class="voce">Scegli il colore, aggancia un charm e guarda il modello cambiare colore mentre decidi.</p>
         <a class="pulsante" href="/configura">Configura la tua VERA<span class="freccia"><Icona nome="freccia" /></span></a>
       </div>
-      <img class="insieme-charm" src="/img/charm-vere/charm-2-traslucido.webp" alt="Charm traslucido con la faccina gialla che fa l’occhiolino e la frase «Chiudi gli occhi e ascolta»" width="623" height="900" loading="lazy" decoding="async" />
+      <img class="insieme-charm" src="/img/charm-vere/charm-2-traslucido.webp" alt="Charm traslucido con la faccina gialla che fa l’occhiolino e la frase «Chiudi gli occhi e ascolta»" width="623" height="718" loading="lazy" decoding="async" />
     </div>
   </section>
 </Base>

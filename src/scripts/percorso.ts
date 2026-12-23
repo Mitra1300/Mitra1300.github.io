@@ -70,7 +70,13 @@ function mostra(img: HTMLImageElement, colore: string, passo: number) {
   comando.addEventListener('click', () => { fermo = !fermo; velocita = 0; segna(); });
   segna();
   // «Guarda il film» porta al film e lo avvia
-  $('[data-pc-film]', apertura).addEventListener('click', () => { $<HTMLVideoElement>('#film video').play().catch(() => {}); });
+  $('[data-pc-film]', apertura).addEventListener('click', (e) => {
+    e.preventDefault();
+    const film = $<HTMLVideoElement>('#film video');
+    film.scrollIntoView({ block: 'start', behavior: 'instant' }); // il video intero, non solo il titolo
+    film.focus({ preventScroll: true });
+    film.play().catch(() => {});
+  });
 }
 
 // ---- indice: segna la sezione in cui si è ----

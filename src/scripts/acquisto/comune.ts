@@ -36,7 +36,7 @@ export function descriviRiga(r: RigaCarrello): { titolo: string; sotto: string; 
 /** Mette in un <img> di riga la foto, oppure (senza foto) lo svuota e lo colora come tessera */
 export function riempiMiniatura(img: HTMLImageElement, x: ReturnType<typeof descriviRiga>) {
   if (x.img) { img.src = x.img; img.style.background = ''; }
-  else { img.removeAttribute('src'); img.style.background = x.tinta ?? 'var(--grigio-1)'; }
+  else { img.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='; /* trasparente: senza src Chrome disegna l'icona di immagine rotta */ img.style.background = x.tinta ?? 'var(--grigio-1)'; }
 }
 
 // ---------- dati del checkout ----------
