@@ -1,0 +1,322 @@
+---
+/**
+ * Il percorso (24/12/2026, richiesta di Jacopo): il racconto di come il Gruppo 08 è arrivato a VERA,
+ * portato nel sito dal racconto del 22/12. Ritmo: dispositivo che gira su giallo → board dei post-it →
+ * sette frasi messe alla prova («tieni premuto») → macchina del tempo → logo che si compone → schermo →
+ * quattro colori → campagna e negozio → film → muro delle slide.
+ * Testi e date: src/data/percorso.ts e materiali del gruppo. Le note di revisione sono riportate senza nomi.
+ * Immagini, fotogrammi e film stanno in public/percorso/.
+ */
+import Base from '../layouts/Base.astro';
+import Icona from '../components/Icona.astro';
+import { POSTIT, PROVE } from '../data/percorso';
+
+// tracciati del logo ufficiale: la «r» e la «v» entrano, la «e» girata di 180° diventa la «a»
+const V = 'M619.6 509.94C634.97 540.39 683.64 550.95 707.79 526.42C741.55 492.02 799.08 395.8 799.08 114.82C799.08 51.41 850.26 .08 913.46 .08H952.07C1015.28 .08 1066.45 51.49 1066.45 114.82V434.84C1066.45 1071.37 915.51 1070.08 489.93 1070.08H114.38C51.17 1070.08 0 1018.66 0 955.33V114.75C0 51.41 51.25 0 114.38 0H490C553.21 0 604.38 51.41 604.38 114.75C604.38 426.63 604.16 479.49 619.52 509.94H619.6Z';
+const E = 'M1713.84 621.57C1683.48 636.99 1672.96 685.82 1697.41 710.04C1731.7 743.91 1827.61 801.63 2107.7 801.63C2170.91 801.63 2222.08 852.96 2222.08 916.37V955.1C2222.08 1018.51 2170.84 1069.85 2107.7 1069.85H1788.7C1154.19 1069.85 1155.48 918.42 1155.48 491.48V114.82C1155.48 51.41 1206.73 .07 1269.86 .07H2107.63C2170.84 .07 2222.01 51.49 2222.01 114.82V491.64C2222.01 555.05 2170.76 606.38 2107.63 606.38C1796.73 606.38 1744.04 606.15 1713.69 621.57Z';
+const R = 'M2839.79 955.18C2839.79 1018.59 2788.54 1069.92 2725.4 1069.92H2425.86C2362.65 1069.92 2311.48 1018.51 2311.48 955.18V578.36C2311.4 151.43 2310.19 0 2944.7 0H3263.7C3326.91 0 3378.08 51.41 3378.08 114.75V153.48C3378.08 216.81 3326.91 268.22 3263.85 268.22C3179.68 268.22 3110.94 273.39 3054.92 281.59C2931.08 299.74 2839.71 406.97 2839.71 532.49V955.1Z';
+
+const interfaccia = ['Scegli a chi parlare', 'Parla o ascolta', 'Appoggia le dita', 'Registra il vocale'];
+const mondo = [
+  ['f53', 'Manifesto in metropolitana: Tutto bene, grazie!'],
+  ['f55', 'Campagna di lancio'],
+  ['f56', 'Manifesto con treno: Cinque minuti e arrivo!'],
+  ['f66', 'Interno del negozio'],
+  ['f68', 'Negozio e magliette'],
+  ['f65', 'Vetrina del negozio VERA'],
+];
+---
+<Base titolo="Il percorso: come siamo arrivati a VERA" descrizione="Dai post-it di settembre al dispositivo di dicembre 2026: le domande, le note di revisione, le forme e i loghi del Gruppo 08, con il film." attiva="percorso">
+  <div class="percorso">
+    <header class="pc-apertura" data-pc-apertura>
+      <canvas aria-hidden="true"></canvas>
+      <img class="pc-giro" src="/percorso/giro/giallo-00.webp" alt="Il dispositivo VERA giallo che ruota" width="760" height="760" draggable="false" />
+      <h1 class="pc-pill">Davvero davvero?</h1>
+      <p class="pc-sotto">Il percorso di VERA, dai post-it al dispositivo.</p>
+      <a class="pulsante pc-vai" href="#film">Guarda il film<span class="freccia"><Icona nome="freccia" /></span></a>
+    </header>
+
+    <section class="pc-sez">
+      <h2>Una domanda per volta</h2>
+      <p class="pc-intro">VERA legge dai polpastrelli battito, sudorazione, pressione e tremori mentre registri un vocale. Per arrivarci abbiamo fatto lo stesso con le nostre idee: a ogni revisione, una frase detta con sicurezza veniva messa alla prova.</p>
+    </section>
+
+    <!-- 1. La board del primo giorno, ridisegnata dai testi originali -->
+    <section>
+      <div class="pc-sez pc-sez--attaccata">
+        <h2>Era già lì</h2>
+        <p class="pc-intro">Settembre, primo giorno: 85 post-it attorno a una parola. Trascina la bacheca, oppure vai dritto a quelli che contano.</p>
+        <div class="pc-fila">
+          <button type="button" class="pc-pill pc-lime" data-pc-vai="linguaggio">Linguaggio, espressione</button>
+          <button type="button" class="pc-pill pc-giallo" data-pc-vai="linguistica">Linguistica</button>
+          <button type="button" class="pc-pill pc-azzurro" data-pc-vai="emozioni">Emozioni ed emotività</button>
+        </div>
+      </div>
+      <div class="pc-scorri pc-board" tabindex="0" role="region" aria-label="Bacheca dei post-it">
+        <div>
+          <b>SOVRANITÀ</b>
+          {POSTIT.map((p) => (
+            <p id={p.id && `pc-${p.id}`} class:list={{ 'pc-scelto': p.id }} style={`left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px;background:${p.c};font-size:${p.f}px`}>{p.t}</p>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Le frasi messe alla prova -->
+    <section class="pc-sez">
+      <h2>Sette volte in cui eravamo sicuri</h2>
+      <p class="pc-intro">Tieni premuto, come sul dispositivo, e leggi la risposta.</p>
+    </section>
+    {PROVE.map((p) => (
+      <section class="pc-prova">
+        <div>
+          <p class="pc-data">{p.data}</p>
+          <h3><span class={`pc-pill pc-${p.colore}`}>{p.frase}</span></h3>
+        </div>
+        <figure><img src={p.img} alt={p.alt} width={p.w} height={p.h} loading="lazy" decoding="async" /></figure>
+        <div class="pc-nero" aria-hidden="true">
+          <div>
+            <p class="pc-nota">{p.nota}</p>
+            <p class="pc-fonte">{p.fonte}</p>
+            <p class="pc-poi">{p.poi}</p>
+          </div>
+        </div>
+        <button type="button" class="pc-tieni" aria-expanded="false" aria-label="Davvero davvero? Mostra la nota della revisione"><i></i><span>Tieni premuto</span></button>
+      </section>
+    ))}
+
+    <!-- 3. Macchina del tempo: il contenuto di ogni passo è nello script -->
+    <section class="pc-sez pc-macchina">
+      <h2>La macchina del tempo</h2>
+      <div class="pc-schede">
+        {['L’oggetto', 'Il logo', 'La domanda', 'La campagna', 'Il sito'].map((s, i) => (
+          <button type="button" class="pc-pill" aria-pressed={i === 0 ? 'true' : 'false'}>{s}</button>
+        ))}
+      </div>
+      <div class="pc-tempo">
+        <div class="pc-tempo-testo">
+          <div class="pc-quando"></div>
+          <div class="pc-cosa" aria-live="polite"></div>
+        </div>
+        <div class="pc-quadro"></div>
+      </div>
+      <input type="range" id="pc-tempo" min="0" value="0" step="1" aria-label="Scorri nel tempo" />
+    </section>
+
+    <!-- 4. Il logo -->
+    <section class="pc-sez pc-logo">
+      <h2>Due virgolette, una si gira</h2>
+      <svg viewBox="-60 -60 4630 1190" role="img" aria-label="Il logo si compone">
+        <path data-l="v" d={V} />
+        <g data-l="e"><path d={E} /></g>
+        <path data-l="r" d={R} />
+        <g data-l="a"><path d={E} /></g>
+      </svg>
+      <p class="pc-logo-testo"></p>
+      <input type="range" id="pc-logo" min="0" max="1000" value="0" aria-label="Componi il logo" />
+    </section>
+
+    <!-- 5. Lo schermo -->
+    <section class="pc-sez pc-schermo su-scuro">
+      <h2>26 novembre: lo schermo resta nero</h2>
+      <p class="pc-intro">Intanto l’interfaccia prende forma, dal contatto al vocale.</p>
+      <ol class="pc-interfaccia">
+        {interfaccia.map((t, i) => (
+          <li><img src={`/percorso/img/int${i + 1}.jpg`} alt="" width="700" height="700" loading="lazy" decoding="async" /><span>{t}</span></li>
+        ))}
+      </ol>
+      <div class="pc-prova-schermo">
+        <div class="pc-disco" aria-live="polite">Che presa! Mica scappo</div>
+        <div>
+          <h2>Quello che dici, quello che senti</h2>
+          <p class="pc-intro">Chi ascolta vede quanto coincidono. Prova a spostare i due cursori.</p>
+          <code>corrispondenza = 100.0f - fabsf(intenzione - stato);</code>
+          <label>Intenzione <input type="range" id="pc-intenzione" min="0" max="100" value="90" /></label>
+          <label>Stato del corpo <input type="range" id="pc-stato" min="0" max="100" value="35" /></label>
+          <div class="pc-fila pc-sensori">
+            <button type="button" class="pc-pill pc-lime">pressione</button>
+            <button type="button" class="pc-pill pc-azzurro">sudorazione</button>
+            <button type="button" class="pc-pill pc-giallo">movimenti</button>
+            <button type="button" class="pc-pill pc-fucsia">battito</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. I quattro colori: il dispositivo gira con lo scorrimento della pagina -->
+    <section class="pc-colori">
+      <div>
+        <img src="/percorso/giro/lime-00.webp" alt="Il dispositivo nei quattro colori" width="760" height="760" loading="lazy" />
+        <h2>23 passaggi sul modello 3D</h2>
+      </div>
+    </section>
+
+    <section class="pc-mondo" aria-label="La campagna e il negozio">
+      {mondo.map(([f, alt]) => <img src={`/percorso/img/${f}.jpg`} alt={alt} width="1500" height="844" loading="lazy" decoding="async" />)}
+    </section>
+
+    <!-- 7. Il film -->
+    <section class="pc-sez" id="film">
+      <h2>Il film</h2>
+      <video controls playsinline preload="none" poster="/percorso/img/poster.jpg" src="/percorso/film.mp4" width="1280" height="720" aria-label="Il film del percorso, 5 minuti e mezzo"></video>
+    </section>
+
+    <!-- 8. Il muro delle slide -->
+    <section>
+      <div class="pc-sez pc-sez--attaccata">
+        <h2>368 slide</h2>
+        <p class="pc-intro">Il muro ne raccoglie 332, in ordine di tempo. Trascinalo.</p>
+      </div>
+      <div class="pc-scorri pc-muro" tabindex="0" role="region" aria-label="Muro delle slide">
+        <img src="/percorso/img/muro.jpg" alt="332 slide in ordine cronologico" width="4600" height="1509" loading="lazy" decoding="async" draggable="false" />
+      </div>
+    </section>
+
+    <section class="pc-sez pc-fine">
+      <p class="pc-payoff">Non per dire, ma per davvero</p>
+      <a class="pulsante" href="/come-funziona">Scopri come funziona VERA<span class="freccia"><Icona nome="freccia" /></span></a>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import '../scripts/percorso';
+</script>
+
+<style is:global>
+  /* Tutto sta sotto .percorso e con prefisso pc-: niente esce nelle altre pagine. */
+  .percorso {
+    /* filo della griglia del sito, ma con fondi a tutta larghezza */
+    --m: max(var(--margine), calc((100% - var(--larghezza)) / 2));
+    font-size: 1.125rem; line-height: 1.45;
+  }
+  .percorso :is(h2, h3, p, figure) { margin: 0; }
+  .percorso h2 { font-size: clamp(2.25rem, 5.4vw, 5.5rem); line-height: 1.02; }
+  .percorso button { border: 0; touch-action: manipulation; }
+
+  .pc-pill { display: inline-block; padding: 0.16em 0.36em 0.24em; border-radius: 0.32em; color: var(--nero); font-family: var(--f-titoli); font-weight: 700; line-height: 1.06; letter-spacing: -0.02em; }
+  .pc-giallo { background: var(--giallo); }
+  .pc-lime { background: var(--lime); }
+  .pc-fucsia { background: var(--fucsia); }
+  .pc-azzurro { background: var(--azzurro); }
+
+  .pc-sez { padding: clamp(72px, 10vw, 144px) var(--m); }
+  .pc-sez--attaccata { padding-top: 0; padding-bottom: 36px; }
+  .percorso .pc-intro { max-width: 46ch; margin-top: 1.2em; font-size: clamp(1.125rem, 1.6vw, 1.5rem); }
+  .pc-fila { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+  .pc-fila button { min-height: 44px; font-size: clamp(1.1875rem, 1.9vw, 1.75rem); }
+
+  /* ---------- apertura ---------- */
+  .pc-apertura { position: relative; height: calc(100svh - var(--testata-reale)); min-height: 480px; overflow: hidden; background: var(--giallo); touch-action: pan-y; cursor: grab; }
+  .pc-apertura canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* riga riservata: il dispositivo sta sopra, il titolo sotto non lo copre mai */
+  .pc-giro { position: absolute; left: 50%; top: 0; width: min(100vw, calc(100svh - var(--testata-reale) - clamp(230px, 24vw, 310px)), 860px); min-width: 280px; height: auto; transform: translateX(-50%); user-select: none; -webkit-user-drag: none; }
+  .percorso h1 { position: absolute; left: var(--m); bottom: clamp(92px, 13vh, 130px); z-index: 1; background: var(--nero); color: var(--bianco); font-size: clamp(2.5rem, min(8.6vw, 15svh), 9rem); }
+  .pc-sotto { position: absolute; left: var(--m); bottom: 34px; z-index: 1; max-width: 34ch; font-weight: 500; }
+  .pc-vai { position: absolute; right: var(--m); bottom: 26px; z-index: 1; }
+
+  /* ---------- superfici da trascinare ---------- */
+  .pc-scorri { overflow: auto; overscroll-behavior-x: contain; cursor: grab; scrollbar-width: thin; scrollbar-color: var(--nero) var(--bianco); }
+  .pc-scorri:active { cursor: grabbing; }
+  .pc-board { height: min(82svh, 820px); border-block: 1.5px solid var(--nero); }
+  .pc-board > div { position: relative; width: 2960px; height: 1860px; }
+  .pc-board p { position: absolute; padding: 8px; overflow: hidden; overflow-wrap: anywhere; white-space: pre-line; font-weight: 500; line-height: 1.12; text-wrap: wrap; }
+  .pc-board .pc-scelto { z-index: 1; outline: 6px solid var(--nero); }
+  .pc-board b { position: absolute; left: 960px; top: 735px; font-size: 122px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+  .pc-muro { height: min(80svh, 760px); background: var(--nero); }
+  .pc-muro img { width: 4600px; max-width: none; user-select: none; -webkit-user-drag: none; }
+
+  /* ---------- frasi messe alla prova ---------- */
+  .pc-prova { position: relative; min-height: calc(100svh - var(--testata-reale)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 70px); align-items: center; padding: 90px var(--m) 140px; overflow: hidden; border-top: 1.5px solid var(--nero); }
+  .percorso .pc-data { margin-bottom: 20px; font-weight: 500; }
+  .pc-prova h3 { font-size: clamp(2.125rem, 4.8vw, 5rem); }
+  .pc-prova figure img { width: 100%; max-height: 66svh; object-fit: contain; }
+  .pc-nero { position: absolute; inset: 0; display: grid; align-items: center; padding: 90px var(--m) 150px; background: var(--nero); color: var(--bianco); clip-path: circle(0 at 50% calc(100% - 70px)); }
+  .pc-nota { max-width: 20ch; font-weight: 300; font-size: clamp(2rem, 4.8vw, 5rem); line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance; }
+  .percorso .pc-fonte { margin-top: 28px; font-size: 1rem; font-weight: 500; }
+  .percorso .pc-poi { max-width: 26ch; margin-top: clamp(26px, 5vh, 56px); color: var(--lime); font: 700 clamp(1.4375rem, 2.5vw, 2.5rem)/1.1 var(--f-titoli); letter-spacing: -0.02em; }
+  .pc-nota, .pc-fonte, .pc-poi { opacity: 0; transition: opacity 250ms ease; }
+  .pc-prova.is-aperta :is(.pc-nota, .pc-fonte, .pc-poi) { opacity: 1; }
+  .pc-prova.is-aperta .pc-fonte { transition-delay: 350ms; }
+  .pc-prova.is-aperta .pc-poi { transition-delay: 900ms; }
+  .pc-tieni { position: absolute; left: 50%; bottom: 36px; z-index: 2; transform: translateX(-50%); padding: 0.6em 0.95em 0.72em; overflow: hidden; border-radius: 0.5em; background: var(--lime); color: var(--nero); font: 700 clamp(1.375rem, 2.2vw, 2.125rem)/1 var(--f-titoli); letter-spacing: -0.02em; white-space: nowrap; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .percorso .pc-tieni { touch-action: none; }
+  .pc-prova.is-aperta .pc-tieni:focus-visible { outline-color: var(--bianco); }
+  .pc-tieni i { position: absolute; inset: 0; background: var(--fucsia); transform: scaleX(var(--p, 0)); transform-origin: 0 0; }
+  .pc-tieni span { position: relative; }
+
+  /* ---------- cursori ---------- */
+  .percorso input[type='range'] { --pista: var(--nero); --pomello: var(--nero); appearance: none; width: 100%; height: 56px; margin: 20px 0 0; background: none; cursor: grab; }
+  .percorso input::-webkit-slider-runnable-track { height: 8px; border-radius: 9px; background: var(--pista); }
+  .percorso input::-moz-range-track { height: 8px; border-radius: 9px; background: var(--pista); }
+  .percorso input::-webkit-slider-thumb { appearance: none; width: 64px; height: 48px; margin-top: -20px; border: 0; border-radius: 18px; background: var(--pomello); }
+  .percorso input::-moz-range-thumb { width: 64px; height: 48px; border: 0; border-radius: 18px; background: var(--pomello); }
+
+  /* ---------- macchina del tempo ---------- */
+  .pc-macchina { padding-block: clamp(50px, 5vw, 80px); background: var(--lime); }
+  .pc-schede { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0; }
+  .pc-schede button { min-height: 44px; background: var(--bianco); font-size: clamp(1.1875rem, 2vw, 1.75rem); }
+  .pc-schede [aria-pressed='true'] { background: var(--nero); color: var(--bianco); }
+  .pc-tempo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr); gap: 28px; align-items: stretch; }
+  .pc-tempo-testo { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+  .pc-quando { font: 700 clamp(2.75rem, 6vw, 6rem)/1 var(--f-titoli); letter-spacing: -0.03em; }
+  .pc-cosa { min-height: 2.2em; font: 700 clamp(1.4375rem, 2.3vw, 2.25rem)/1.08 var(--f-titoli); letter-spacing: -0.02em; }
+  .pc-quadro { height: min(54svh, 640px); display: grid; place-items: center; overflow: hidden; border-radius: var(--r); background: var(--bianco); }
+  .pc-quadro img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+  .pc-quadro p { padding: 6%; font: 700 clamp(1.75rem, 4.2vw, 4.5rem)/1.06 var(--f-titoli); letter-spacing: -0.03em; }
+
+  /* ---------- logo ---------- */
+  .pc-logo { text-align: center; }
+  .pc-logo svg { width: 100%; margin: clamp(30px, 6vw, 90px) auto; overflow: visible; }
+  .pc-logo-testo { min-height: 1.2em; font: 700 clamp(1.625rem, 3.6vw, 3.5rem)/1.1 var(--f-titoli); letter-spacing: -0.03em; }
+
+  /* ---------- schermo ---------- */
+  .pc-schermo { background: var(--nero); color: var(--bianco); }
+  .pc-interfaccia { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 2.4vw, 40px); margin-top: 48px; list-style: none; }
+  .pc-interfaccia img { width: 100%; border-radius: 50%; outline: 2px solid #333; }
+  .pc-interfaccia span { display: block; margin-top: 16px; text-align: center; font-weight: 500; }
+  .pc-prova-schermo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(30px, 6vw, 110px); align-items: center; margin-top: clamp(72px, 10vw, 144px); }
+  .percorso .pc-prova-schermo h2 { font-size: clamp(2rem, 4vw, 3.5rem); }
+  .pc-disco { width: min(100%, 560px); aspect-ratio: 1; margin: auto; padding: 12%; display: grid; place-items: center; align-content: center; border-radius: 50%; background: var(--c, var(--lime)); color: var(--nero); text-align: center; font: 700 clamp(1.75rem, 3.4vw, 3.25rem)/1.05 var(--f-titoli); letter-spacing: -0.02em; transition: background-color 300ms ease; }
+  .pc-disco span { font-size: 2.1em; }
+  .pc-disco small { margin-top: 14px; font: 500 1rem/1.2 var(--f-testo); letter-spacing: 0; }
+  .pc-schermo label { display: block; margin-top: 26px; font-weight: 500; }
+  .percorso .pc-schermo input[type='range'] { --pista: var(--bianco); --pomello: var(--lime); }
+  .pc-schermo code { display: block; margin-top: 30px; color: var(--lime); font: 500 clamp(0.875rem, 1.3vw, 1.125rem)/1.5 ui-monospace, monospace; overflow-wrap: anywhere; }
+
+  /* ---------- quattro colori ---------- */
+  .pc-colori { position: relative; height: 320svh; }
+  .pc-colori > div { position: sticky; top: var(--testata-reale); height: calc(100svh - var(--testata-reale)); display: grid; place-items: center; overflow: hidden; background: var(--fucsia); transition: background-color 350ms ease; }
+  .pc-colori img { width: min(76vmin, 860px); height: auto; margin-bottom: 13vh; }
+  .percorso .pc-colori h2 { position: absolute; left: var(--m); bottom: 32px; }
+
+  .pc-mondo { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .pc-mondo img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .pc-mondo img:is(:first-child, :last-child) { grid-column: 1 / -1; }
+
+  .percorso video { width: 100%; height: auto; aspect-ratio: 16 / 9; margin-top: 36px; border-radius: var(--r); background: var(--nero); }
+
+  .pc-fine { display: grid; gap: 32px; justify-items: start; padding-bottom: 0; }
+  .pc-payoff { font: 700 clamp(2.25rem, 6vw, 5.5rem)/1 var(--f-titoli); letter-spacing: -0.035em; }
+
+  @media (max-width: 760px) {
+    .pc-giro { width: min(100vw, calc(100svh - var(--testata-reale) - 270px)); min-width: 0; }
+    .percorso h1 { width: min-content; bottom: 172px; font-size: clamp(2.25rem, 11.4vw, 4.5rem); }
+    .pc-sotto { bottom: 96px; max-width: 24ch; }
+    .pc-vai { left: var(--m); right: auto; }
+    .pc-board { height: 62svh; }
+    .pc-muro { height: auto; overflow-y: hidden; }
+    .pc-muro img { width: 1900px; }
+    .pc-prova, .pc-tempo, .pc-prova-schermo { grid-template-columns: minmax(0, 1fr); }
+    .pc-prova { align-content: center; padding-top: 60px; }
+    .pc-prova figure img { max-height: 42svh; }
+    .pc-quadro { height: 46svh; }
+    .pc-cosa { min-height: 2.2em; }
+    .pc-interfaccia { grid-template-columns: 1fr 1fr; }
+    .pc-prova-schermo { align-items: start; }
+    /* il disco resta in vista mentre si muovono i cursori */
+    .pc-disco { position: sticky; top: calc(var(--testata-reale) + 12px); z-index: 1; width: min(56vw, 220px); padding: 7%; font-size: 1.375rem; }
+    .pc-colori img { width: 96vmin; margin-bottom: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .percorso * { transition: none !important; } }
+</style>
