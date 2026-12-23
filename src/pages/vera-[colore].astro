@@ -269,7 +269,7 @@ const fotoSituazione = FOTO_SITUAZIONE[id];
   .fila-quantita { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
   .passo { display: flex; align-items: center; gap: 8px; }
   .passo input {
-    width: 64px; min-height: 44px; text-align: center; border: 1.5px solid #bdbdbd; border-radius: 10px;
+    width: 64px; min-height: 44px; text-align: center; border: 1.5px solid var(--bordo-campo); border-radius: 10px;
     font-size: 1rem; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield;
   }
   .passo input::-webkit-inner-spin-button, .passo input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
@@ -347,6 +347,18 @@ const fotoSituazione = FOTO_SITUAZIONE[id];
     });
     form.addEventListener('change', () => { campoQta.value = String(qta()); aggiorna(); });
     form.addEventListener('input', aggiorna);
+
+    // cambiando colore si tengono charm e quantità già scelti: passano nell'indirizzo dell'altra scheda
+    const arrivo = new URLSearchParams(location.search);
+    const scelto = [...form.querySelectorAll<HTMLInputElement>('input[name="charm-scheda"]')].find((r) => r.value && r.value === arrivo.get('charm'));
+    if (scelto) { scelto.checked = true; scelto.dispatchEvent(new Event('change', { bubbles: true })); }
+    if (arrivo.has('qta')) campoQta.value = String(Math.min(9, Math.max(1, Math.round(Number(arrivo.get('qta'))) || 1)));
+    form.querySelectorAll<HTMLAnchorElement>('a.scheda-colore').forEach((a) => a.addEventListener('click', () => {
+      const p = new URLSearchParams();
+      if (charm()) p.set('charm', charm());
+      if (qta() > 1) p.set('qta', String(qta()));
+      a.search = p.toString();
+    }));
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();

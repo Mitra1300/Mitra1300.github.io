@@ -7,6 +7,7 @@ const radice = document.querySelector<HTMLElement>('.percorso')!;
 const $ = <T extends Element = HTMLElement>(s: string, da: ParentNode = radice) => da.querySelector<T>(s)!;
 const $$ = <T extends Element = HTMLElement>(s: string) => [...radice.querySelectorAll<T>(s)];
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const scorri = (sotto: boolean): ScrollBehavior => (calmo || !sotto ? 'instant' : 'smooth');
 const limita = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const dolce = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
 
@@ -32,6 +33,7 @@ function mostra(img: HTMLImageElement, colore: string, passo: number) {
   const tela = $<HTMLCanvasElement>('canvas', apertura);
   const cx = tela.getContext('2d')!;
   const img = $<HTMLImageElement>('.pc-giro', apertura);
+  let fermo = calmo, tempo = 0; // col movimento ridotto parte fermo, ma si può avviare
   let angolo = -7, velocita = 0, presa: number | null = null, visibile = false, prima = 0, raf = 0;
 
   const anelli = (t: number) => {
@@ -46,21 +48,49 @@ function mostra(img: HTMLImageElement, colore: string, passo: number) {
   };
   const passo = (t: number) => {
     const dt = Math.min(50, t - prima); prima = t;
-    if (presa === null) { angolo += dt * (calmo ? 0 : 0.0045) + velocita * dt; velocita *= 0.94; }
+    if (presa === null) { angolo += dt * (fermo ? 0 : 0.0045) + velocita * dt; velocita *= 0.94; }
     mostra(img, 'giallo', angolo);
-    anelli(calmo ? 0 : (t / 900) % 18);
+    if (!fermo) tempo += dt;
+    anelli((tempo / 900) % 18);
     raf = visibile ? requestAnimationFrame(passo) : 0;
   };
   // fuori dallo schermo non si disegna niente
   new IntersectionObserver((e) => { visibile = e[0].isIntersecting; if (visibile && !raf) raf = requestAnimationFrame(passo); }).observe(apertura);
 
-  apertura.addEventListener('pointerdown', (e) => { if (!(e.target as Element).closest('a')) presa = e.clientX; });
+  apertura.addEventListener('pointerdown', (e) => { if (!(e.target as Element).closest('a, button')) presa = e.clientX; });
   addEventListener('pointermove', (e) => {
     if (presa === null) return;
     const d = e.clientX - presa;
     angolo += d / 14; velocita = d / 560; presa = e.clientX;
   });
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { presa = null; });
+
+  const comando = $('[data-pc-comando]', apertura);
+  const segna = () => { comando.dataset.inCorso = String(!fermo); comando.setAttribute('aria-label', fermo ? 'Avvia l’animazione' : 'Ferma l’animazione'); };
+  comando.addEventListener('click', () => { fermo = !fermo; velocita = 0; segna(); });
+  segna();
+  // «Guarda il film» porta al film e lo avvia
+  $('[data-pc-film]', apertura).addEventListener('click', () => { $<HTMLVideoElement>('#film video').play().catch(() => {}); });
+}
+
+// ---- indice: segna la sezione in cui si è ----
+{
+  const barra = $('.pc-indice ul'), voci = $$<HTMLAnchorElement>('.pc-indice a');
+  const sezioni = voci.map((a) => $(a.hash));
+  let attuale = -2, attesa = 0;
+  const segna = () => {
+    attesa = 0;
+    const soglia = innerHeight * 0.4;
+    let i = -1;
+    sezioni.forEach((s, k) => { if (s.getBoundingClientRect().top <= soglia) i = k; });
+    if (i === attuale) return;
+    attuale = i;
+    voci.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    const a = voci[i];
+    if (a) barra.scrollTo({ left: a.offsetLeft - (barra.clientWidth - a.offsetWidth) / 2, behavior: scorri(true) });
+  };
+  addEventListener('scroll', () => { attesa ||= requestAnimationFrame(segna); }, { passive: true });
+  segna();
 }
 
 // ---- superfici da trascinare col mouse (dito e rotella scorrono già da soli) ----
@@ -76,38 +106,55 @@ $$('.pc-scorri').forEach((s) => {
   centra(1330, 800, 'instant');
   $$('[data-pc-vai]').forEach((b) => b.addEventListener('click', () => {
     const p = $(`#pc-${b.dataset.pcVai}`);
-    centra(p.offsetLeft + p.offsetWidth / 2, p.offsetTop + p.offsetHeight / 2, calmo ? 'instant' : 'smooth');
+    centra(p.offsetLeft + p.offsetWidth / 2, p.offsetTop + p.offsetHeight / 2, scorri(true));
+  }));
+  // le frecce su e giù spostano la bacheca anche dove in verticale non scorre da sola
+  $$('.pc-scorri').forEach((s) => s.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    const prima = s.scrollTop;
+    s.scrollTop += e.key === 'ArrowDown' ? 80 : -80;
+    if (s.scrollTop !== prima) e.preventDefault();
   }));
 }
 
-// ---- tieni premuto: 1,1 secondi, come sul dispositivo; un altro tocco richiude ----
+// ---- tieni premuto: 1,1 secondi, come sul dispositivo; un altro tocco richiude.
+// Chi non riesce a tenere premuto: due tocchi brevi aprono lo stesso; da tastiera e lettori di schermo basta una volta ----
 $$('.pc-prova').forEach((s) => {
-  const b = $<HTMLButtonElement>('.pc-tieni', s), nero = $('.pc-nero', s), testo = $('span', b);
+  const b = $<HTMLButtonElement>('.pc-tieni', s), nero = $('.pc-nero', s), testo = $('span', b), oltre = $('.sr', b);
+  let tocco = 0, provato = false;
   let p = 0, premuto = false, aperta = false, raf = 0, prima = 0;
   const disegna = () => {
     b.style.setProperty('--p', String(aperta ? 0 : p));
     nero.style.clipPath = `circle(${dolce(p) * 150}vmax at 50% calc(100% - 70px))`;
-    testo.textContent = aperta ? 'Torna indietro' : p > 0.02 ? 'Davvero davvero?' : 'Tieni premuto';
+    testo.textContent = aperta ? 'Torna indietro' : premuto && p > 0.02 ? 'Davvero davvero?' : provato ? 'O tocca ancora' : 'Tieni premuto';
+    oltre.textContent = aperta ? '' : ': la nota della revisione';
     s.classList.toggle('is-aperta', aperta);
     nero.setAttribute('aria-hidden', String(!aperta));
     b.setAttribute('aria-expanded', String(aperta));
-    b.setAttribute('aria-label', aperta ? 'Torna indietro' : 'Davvero davvero? Mostra la nota della revisione');
   };
   const passo = (t: number) => {
+    if (aperta) { raf = 0; return; }
     const d = limita(t - prima, 0, 40); prima = t;
     p = limita(p + (premuto ? d / 1100 : -d / 350));
-    if (premuto && p >= 1) { aperta = true; premuto = false; navigator.vibrate?.(40); disegna(); raf = 0; return; }
+    if (premuto && p >= 1) { navigator.vibrate?.(40); apri(); raf = 0; return; }
     disegna();
     raf = premuto || p > 0 ? requestAnimationFrame(passo) : 0;
   };
   const avvia = () => { if (!raf) { prima = performance.now(); raf = requestAnimationFrame(passo); } };
-  const giu = () => { if (aperta) aperta = false; else premuto = true; avvia(); };
-  const su = () => { premuto = false; };
+  const apri = () => { aperta = true; premuto = false; provato = false; p = 1; disegna(); };
+  const chiudi = () => { aperta = false; provato = false; avvia(); };
+  const giu = () => { tocco = performance.now(); if (aperta) chiudi(); else { premuto = true; avvia(); } };
+  const su = () => {
+    if (!premuto) return;
+    premuto = false;
+    if (performance.now() - tocco > 500) return; // ha tenuto premuto e poi lasciato: ci riprova
+    if (provato) apri(); else provato = true;
+  };
   b.addEventListener('pointerdown', (e) => { b.setPointerCapture(e.pointerId); giu(); });
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) b.addEventListener(n, su);
   b.addEventListener('contextmenu', (e) => e.preventDefault());
-  b.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) giu(); } });
-  b.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') su(); });
+  b.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) { if (aperta) { aperta = false; p = 0; disegna(); } else apri(); } } });
+  b.addEventListener('keyup', (e) => { if (e.key === ' ') e.preventDefault(); }); // Firefox farebbe anche un clic
   // clic senza pressione (lettori di schermo): apre e chiude subito
   b.addEventListener('click', (e) => { if (e.detail === 0 && !premuto && !raf) { aperta = !aperta; p = aperta ? 1 : 0; disegna(); } });
 });
@@ -149,24 +196,29 @@ const TEMPO: Passo[][] = [
     const r = TEMPO[scheda][Number(cursore.value)];
     $('.pc-quando').textContent = r.quando;
     $('.pc-cosa').textContent = r.cosa;
+    const n = Number(cursore.value), ultimo = TEMPO[scheda].length - 1;
+    conto.textContent = `${n + 1} di ${ultimo + 1}`;
+    passi.forEach((b) => b.setAttribute('aria-disabled', String(b.dataset.pcPasso === '1' ? n === ultimo : n === 0)));
     cursore.setAttribute('aria-valuetext', `${r.quando} ${r.frase ?? r.cosa}`);
     quadro.style.background = r.colore ? `var(--${r.colore})` : '';
     if (r.frase) { const p = document.createElement('p'); p.textContent = r.frase; quadro.replaceChildren(p); }
     else { const m = new Image(); m.src = r.img!; m.alt = r.cosa; quadro.replaceChildren(m); }
   };
+  const passi = $$('[data-pc-passo]'), conto = $('.pc-conto');
   const scegli = (i: number) => {
     scheda = i;
+    TEMPO[i].forEach((r) => { if (r.img) new Image().src = r.img; }); // solo la scheda aperta, così il cursore non aspetta
     schede.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
     cursore.max = String(TEMPO[i].length - 1); cursore.value = '0';
     disegna();
   };
   schede.forEach((b, i) => b.addEventListener('click', () => scegli(i)));
   cursore.addEventListener('input', disegna);
+  passi.forEach((b) => b.addEventListener('click', () => { cursore.value = String(Number(cursore.value) + Number(b.dataset.pcPasso)); disegna(); }));
   // le immagini partono poco prima che la sezione arrivi, così il cursore non aspetta
   new IntersectionObserver((e, o) => {
     if (!e[0].isIntersecting) return;
     o.disconnect(); scegli(0);
-    TEMPO.flat().forEach((r) => { if (r.img) new Image().src = r.img; });
   }, { rootMargin: '800px' }).observe(quadro);
 }
 
@@ -182,7 +234,9 @@ const TEMPO: Passo[][] = [
     v.setAttribute('transform', `translate(${(1 - entra) * -1700} 0)`);
     r.setAttribute('transform', `translate(0 ${(1 - entra) * 1500})`);
     v.style.opacity = r.style.opacity = String(entra);
-    $('.pc-logo-testo').textContent = u < 0.08 ? 'Due virgolette.' : u < 0.5 ? 'Una si gira.' : u < 0.95 ? 'Entrano le altre lettere.' : 'Non per dire, ma per davvero';
+    const detto = u < 0.08 ? 'Due virgolette.' : u < 0.5 ? 'Una si gira.' : u < 0.95 ? 'Entrano le altre lettere.' : 'Non per dire, ma per davvero';
+    $('.pc-logo-testo').textContent = detto;
+    cursore.setAttribute('aria-valuetext', detto);
   };
   cursore.addEventListener('input', disegna);
   disegna();
@@ -219,16 +273,24 @@ const TEMPO: Passo[][] = [
   const sezione = $('.pc-colori'), fondo = $('div', sezione), img = $<HTMLImageElement>('img', sezione);
   const COPPIE = [['lime', 'fucsia'], ['azzurro', 'giallo'], ['fucsia', 'lime'], ['giallo', 'azzurro']];
   let vicina = false;
+  // un colore alla volta, più il successivo: 160 fotogrammi insieme pesavano sul telefono
+  const pronti = new Set<string>();
+  const prepara = (k: number) => {
+    const c = COPPIE[k]?.[0];
+    if (!c || pronti.has(c)) return;
+    pronti.add(c); carica(c).forEach((m) => m.addEventListener('load', disegna, { once: true }));
+  };
   const disegna = () => {
     if (!vicina) return;
     const r = sezione.getBoundingClientRect();
     const u = limita(-r.top / Math.max(1, r.height - innerHeight)), k = Math.min(3, Math.floor(u * 4));
     fondo.style.background = `var(--${COPPIE[k][1]})`;
+    prepara(k); prepara(k + 1);
     mostra(img, COPPIE[k][0], u * 80);
   };
   new IntersectionObserver((e) => {
     vicina = e[0].isIntersecting;
-    if (vicina) { COPPIE.forEach(([c]) => carica(c).forEach((m) => m.addEventListener('load', disegna, { once: true }))); disegna(); }
+    disegna();
   }, { rootMargin: '1200px' }).observe(sezione);
   addEventListener('scroll', disegna, { passive: true });
 }

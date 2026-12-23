@@ -15,6 +15,7 @@
   --grigio-1: #f2f2f2;
   --grigio-2: #e3e3e3;
   --voce: #555555;
+  --bordo-campo: #8a8a8a; /* 3,45:1 sul bianco: il minimo per i bordi dei campi è 3:1 */
   --fucsia: #f82dbb;
   --lime: #9af51b;
   --giallo: #ffee00;
@@ -154,7 +155,7 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 .campo .aiuto { font-size: 0.8125rem; color: var(--voce); }
 .campo input, .campo select, .campo textarea {
   width: 100%; min-height: 52px; padding: 13px 16px; font-size: 1rem;
-  border-radius: 10px; border: 1.5px solid #bdbdbd; background: var(--bianco);
+  border-radius: 10px; border: 1.5px solid var(--bordo-campo); background: var(--bianco);
   transition: border-color 160ms ease;
 }
 .campo textarea { min-height: 150px; resize: vertical; }
@@ -252,7 +253,7 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 .passi { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0 0 clamp(24px, 3vw, 40px); padding: 0; counter-reset: passo; }
 .passi li { counter-increment: passo; }
 .passi li > a, .passi li > .passo {
-  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px 0 8px; border-radius: var(--pillola);
+  display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 20px 6px 10px; line-height: 1.15; border-radius: var(--pillola);
   border: 1.5px solid var(--grigio-2); font-weight: 600; font-size: 0.9375rem; color: var(--voce);
   transition: border-color 160ms ease, color 160ms ease;
 }
@@ -260,6 +261,7 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
   content: counter(passo); display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
   background: var(--grigio-1); color: var(--nero); font: 700 0.9375rem/1 var(--f-titoli); letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
 }
+.passi small { display: block; margin-top: 2px; font-size: 0.8125rem; font-weight: 400; }
 .passi a { color: var(--nero); }
 @media (hover: hover) and (pointer: fine) { .passi a:hover { border-color: var(--nero); } }
 .passi li > [aria-current='step'] { background: var(--nero); border-color: var(--nero); color: var(--bianco); }
@@ -269,7 +271,7 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 .blocco-modulo { margin: 0; padding: 0 0 clamp(28px, 4vw, 40px); border: 0; display: grid; gap: 16px; min-width: 0; }
 .blocco-modulo + .blocco-modulo { padding-top: clamp(28px, 4vw, 40px); border-top: 1px solid var(--grigio-2); }
 .blocco-modulo > legend { float: left; width: 100%; padding: 0; margin-bottom: 4px; font: 700 clamp(1.5rem, 2.4vw, 2rem)/1.05 var(--f-titoli); letter-spacing: -0.02em; }
-.coppia-campi { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.coppia-campi { display: grid; align-items: start; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
 @media (hover: hover) and (pointer: fine) { .campo input:hover:not(:focus), .campo select:hover:not(:focus), .campo textarea:hover:not(:focus) { border-color: var(--voce); } }
 
 /* scelta a scheda (metodo di spedizione, di pagamento): tutta la scheda è cliccabile, la selezionata ha il bordo nero */

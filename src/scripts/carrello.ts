@@ -30,6 +30,21 @@ export function leggi(): RigaCarrello[] {
   }
 }
 
+// l'ultima riga tolta, per «Annulla»: vale finché il carrello non cambia ancora o si cambia pagina
+let tolta: { indice: number; riga: RigaCarrello } | null = null;
+export const ultimaTolta = () => tolta?.riga ?? null;
+/** Rimette la riga al suo posto e ne restituisce l'indice */
+export function annullaTogli(): number | null {
+  if (!tolta) return null;
+  const { riga } = tolta;
+  const righe = leggi();
+  const indice = Math.min(tolta.indice, righe.length);
+  righe.splice(indice, 0, riga);
+  tolta = null;
+  salva(righe);
+  return indice;
+}
+
 function salva(righe: RigaCarrello[]) {
   try { localStorage.setItem(CHIAVE, JSON.stringify(righe)); } catch { /* memoria piena o disattivata: il carrello vive solo in questa pagina */ }
   window.dispatchEvent(new CustomEvent('vera:carrello', { detail: righe }));
@@ -39,6 +54,7 @@ const stessa = (a: RigaCarrello, b: RigaCarrello) =>
   a.tipo === b.tipo && (a.tipo === 'dispositivo' && b.tipo === 'dispositivo' ? a.colore === b.colore && a.charm === b.charm : a.tipo === 'charm' && b.tipo === 'charm' && a.charm === b.charm);
 
 export function aggiungi(nuova: RigaCarrello) {
+  tolta = null;
   const righe = leggi();
   const esistente = righe.find((r) => stessa(r, nuova));
   if (esistente) esistente.qta = Math.min(MAX_QTA, esistente.qta + nuova.qta);
@@ -49,13 +65,14 @@ export function aggiungi(nuova: RigaCarrello) {
 export function impostaQuantita(indice: number, qta: number) {
   const righe = leggi();
   if (!righe[indice]) return;
+  tolta = qta <= 0 ? { indice, riga: righe[indice] } : null;
   if (qta <= 0) righe.splice(indice, 1);
   else righe[indice].qta = Math.min(MAX_QTA, Math.round(qta));
   salva(righe);
 }
 
 export function togli(indice: number) { impostaQuantita(indice, 0); }
-export function svuota() { salva([]); }
+export function svuota() { tolta = null; salva([]); }
 
 export function prezzoRiga(r: RigaCarrello) {
   const unita = r.tipo === 'dispositivo' ? PREZZI.dispositivo + (r.charm ? PREZZI.charm : 0) : PREZZI.charm;

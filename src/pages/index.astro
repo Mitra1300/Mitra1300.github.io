@@ -149,6 +149,14 @@ const RITRATTI: [string, number, string][] = [
   .hero-piede { display: grid; justify-items: center; text-align: center; gap: 14px; margin-top: clamp(24px, 3.5vw, 44px); }
   .hero-piede h1 { font-size: clamp(1.375rem, 2.2vw, 1.875rem); letter-spacing: -0.02em; line-height: 1.1; max-width: 22ch; }
   .hero-piede .voce { max-width: 46ch; margin: 0 0 6px; }
+  /* da computer titolo e pulsante devono stare nel primo schermo: modello e pay-off si misurano sull'altezza */
+  @media (min-width: 761px) {
+    .hero-modello { height: min(31svh, 440px); }
+    .hero-parole { font-size: min(calc(100cqi / (var(--n) * 0.6)), 13.5svh, 9.5rem); }
+    .hero-piede { margin-top: clamp(16px, 2.6svh, 36px); gap: 12px; }
+    .hero-piede h1 { max-width: none; }
+    .hero-piede .voce { max-width: 72ch; }
+  }
   @media (max-width: 760px) {
     .hero-modello { height: min(40svh, 340px); }
   }

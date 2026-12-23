@@ -72,14 +72,26 @@ export function cancellaCheckout() {
 }
 
 // ---------- consegna stimata in giorni lavorativi ----------
-/** Aggiunge n giorni lavorativi (lunedì-venerdì; le festività non sono considerate) */
+/** Festività nazionali fisse, «mese-giorno» (il 4 ottobre lo è dal 2026) */
+const FESTE = new Set(['1-1', '1-6', '4-25', '5-1', '6-2', '8-15', '10-4', '11-1', '12-8', '12-25', '12-26']);
+/** Lunedì dell'Angelo: il giorno dopo la Pasqua gregoriana */
+function pasquetta(anno: number) {
+  const a = anno % 19, b = Math.floor(anno / 100), c = anno % 100;
+  const h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+  return new Date(anno, Math.floor(n / 31) - 1, (n % 31) + 2);
+}
+const festivo = (d: Date) => FESTE.has(`${d.getMonth() + 1}-${d.getDate()}`) || pasquetta(d.getFullYear()).toDateString() === d.toDateString();
+
+/** Aggiunge n giorni lavorativi: lunedì-venerdì, senza le festività nazionali */
 function aggiungiGiorniLavorativi(da: Date, n: number) {
   const d = new Date(da);
   let aggiunti = 0;
   while (aggiunti < n) {
     d.setDate(d.getDate() + 1);
     const g = d.getDay();
-    if (g !== 0 && g !== 6) aggiunti++;
+    if (g !== 0 && g !== 6 && !festivo(d)) aggiunti++;
   }
   return d;
 }

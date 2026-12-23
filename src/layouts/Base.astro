@@ -63,9 +63,17 @@ const { titolo, descrizione, attiva, noindex = false } = Astro.props;
     <CassettoCarrello />
 
     <script>
-      import { leggi, numeroPezzi, subtotale, prezzoRiga, togli, impostaQuantita } from '../scripts/carrello';
+      import { leggi, numeroPezzi, subtotale, prezzoRiga, togli, impostaQuantita, ultimaTolta, annullaTogli } from '../scripts/carrello';
       import { euro } from '../data/vera';
       import { descriviRiga } from '../scripts/acquisto/comune';
+      import { accountAttivo } from '../scripts/account';
+
+      // ---- icona dell'account: si vede (e si sente) se si è dentro ----
+      const chi = accountAttivo();
+      document.querySelectorAll('[data-link-account]').forEach((a) => {
+        a.classList.toggle('is-dentro', !!chi);
+        a.setAttribute('aria-label', chi ? `Il mio account, sei dentro come ${chi.nome}` : 'Accedi');
+      });
 
       // ---- finestre: menu principale e cassetto del carrello ----
       const menu = document.getElementById('menu-principale') as HTMLDialogElement | null;
@@ -118,7 +126,7 @@ const { titolo, descrizione, attiva, noindex = false } = Astro.props;
       function disegna() {
         const righe = leggi();
         const n = numeroPezzi(righe);
-        document.querySelectorAll('[data-contatore]').forEach((el) => (el.textContent = String(n)));
+        document.querySelectorAll('[data-contatore]').forEach((el) => { el.textContent = String(n); (el as HTMLElement).hidden = !n; });
         // se i pezzi sono aumentati (non al primo disegno della pagina): il contatore dà un colpo e si ricorda quale riga è cambiata
         const chiavi = righe.map((r) => `${r.tipo}|${r.tipo === 'dispositivo' ? r.colore : ''}|${r.charm ?? ''}`);
         if (pezziPrima !== null && n > pezziPrima) {
@@ -130,11 +138,14 @@ const { titolo, descrizione, attiva, noindex = false } = Astro.props;
         document.querySelectorAll('[data-etichetta-carrello]').forEach((el) => el.setAttribute('aria-label', n ? `Carrello, ${n} ${n === 1 ? 'prodotto' : 'prodotti'}` : 'Carrello, vuoto'));
         const box = document.querySelector('[data-righe-carrello]'); const piede = document.querySelector<HTMLElement>('[data-piede-carrello]');
         if (!box || !piede) return;
+        // l'ultima riga tolta si può rimettere finché il carrello non cambia ancora
+        const t = ultimaTolta();
+        const tolta = t ? `<p class="riga-tolta"><span>Hai tolto ${nomeRiga(t).titolo}.</span><button type="button" class="pulsante-icona" data-annulla-togli>Annulla</button></p>` : '';
         if (!righe.length) {
-          box.innerHTML = `<div class="carrello-vuoto"><p>Il carrello è vuoto.</p><a class="pulsante" href="/negozio">Vai al negozio</a></div>`;
+          box.innerHTML = `${tolta}<div class="carrello-vuoto"><p>Il carrello è vuoto.</p><a class="pulsante" href="/negozio">Acquista</a></div>`;
           piede.hidden = true; return;
         }
-        box.innerHTML = righe.map((r, i) => { const x = nomeRiga(r); return `
+        box.innerHTML = tolta + righe.map((r, i) => { const x = nomeRiga(r); return `
           <div class="riga-carrello">
             ${x.img ? `<img src="${x.img}" alt="" width="72" height="88" decoding="async">` : `<span class="riga-tessera" style="background:${x.tinta}" aria-hidden="true"></span>`}
             <div><b>${x.titolo}</b><small>${x.sotto} · quantità ${r.qta}</small></div>
@@ -145,7 +156,13 @@ const { titolo, descrizione, attiva, noindex = false } = Astro.props;
         piede.querySelector('[data-subtotale]')!.textContent = euro(s);
         piede.querySelector('[data-nota-spedizione]')!.textContent = 'Spedizione standard gratuita.';
       }
-      document.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-togli]'); if (b) togli(Number(b.dataset.togli)); });
+      document.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-togli]'); if (b) { togli(Number(b.dataset.togli)); document.querySelector<HTMLElement>('[data-righe-carrello] [data-annulla-togli]')?.focus(); }
+        if (!(e.target as HTMLElement).closest('[data-annulla-togli]')) return;
+        const i = annullaTogli();
+        if (i === null) return;
+        const nel = cassetto?.open ? `[data-togli="${i}"]` : `[data-indice="${i}"] [data-azione="togli"]`;
+        document.querySelector<HTMLElement>(nel)?.focus();
+      });
       window.addEventListener('vera:carrello', disegna);
       window.addEventListener('storage', (e) => { if (e.key === 'vera-carrello-v1') disegna(); }); // altre schede aperte
       disegna();

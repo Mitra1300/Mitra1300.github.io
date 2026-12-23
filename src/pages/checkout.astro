@@ -17,7 +17,7 @@ const PROVINCE = 'AG AL AN AO AP AQ AR AT AV BA BG BI BL BN BO BR BS BT BZ CA CB
 const metodi = Object.values(SPEDIZIONE);
 ---
 <Base titolo="Checkout: contatti e spedizione" descrizione="Inserisci email, indirizzo e tipo di spedizione per l’ordine simulato di VERA." noindex>
-  <TestaPagina parola="checkout" titolo="Checkout" bassa>
+  <TestaPagina parola="checkout" titolo="Contatti e spedizione" bassa>
     <p>Negozio simulato: puoi usare dati di prova. Restano solo in questa scheda del browser e nessun ordine parte davvero.</p>
   </TestaPagina>
 
@@ -113,6 +113,8 @@ const metodi = Object.values(SPEDIZIONE);
   import { euro } from '../data/vera';
   import { consegnaStimata, disegnaRiepilogo, leggiCheckout, salvaCheckout, type DatiCheckout, type MetodoSpedizione } from '../scripts/acquisto/comune';
 
+  import { accountAttivo } from '../scripts/account';
+
   const righe = leggi();
   // carrello vuoto: non c'è nulla da comprare
   if (!righe.length) location.replace('/negozio');
@@ -174,6 +176,9 @@ const metodi = Object.values(SPEDIZIONE);
     const radio = modulo.querySelector<HTMLInputElement>(`input[name="spedizione"][value="${salvati.spedizione}"]`);
     if (radio) radio.checked = true;
   }
+  // chi ha fatto l'accesso trova già email e nome
+  const account = salvati ? null : accountAttivo();
+  if (account) { controllo('email').value = account.email; controllo('nome').value = account.nome; }
   aggiornaSpedizione();
   modulo.addEventListener('change', (e) => { if ((e.target as HTMLInputElement).name === 'spedizione') aggiornaSpedizione(); });
 

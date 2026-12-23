@@ -15,7 +15,7 @@ const ARGOMENTI = ['Il progetto', 'Un ordine di prova', 'La campagna', 'Altro'];
 ---
 <Base titolo="Contatti: scrivi al gruppo di VERA" descrizione="Domande sul progetto VERA, su un ordine di prova o sulla campagna: compila il modulo e prepara l’email in un clic." attiva="contatti">
   <TestaPagina parola="contatti" titolo="Scrivi al gruppo di VERA" colore="var(--lime)" bassa>
-    <p>Domande sul progetto, su un ordine di prova o sulla campagna: scrivici qui.</p>
+    <p>Domande sul progetto, su un ordine di prova o sulla campagna. Anche i contatti fanno parte della simulazione: l’indirizzo è finto e non riceve posta.</p>
   </TestaPagina>
 
   <div class="wrap contatti">
@@ -33,8 +33,7 @@ const ARGOMENTI = ['Il progetto', 'Un ordine di prova', 'La campagna', 'Altro'];
 
           <div class="campo" data-campo="email">
             <label for="c-email">Email</label>
-            <input id="c-email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required aria-describedby="c-email-aiuto c-email-errore" />
-            <p class="aiuto" id="c-email-aiuto">La usiamo solo per risponderti.</p>
+            <input id="c-email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required aria-describedby="c-email-errore" />
             <p class="errore" id="c-email-errore">Scrivi un’email completa, come nome@dominio.it.</p>
           </div>
         </div>
@@ -69,7 +68,7 @@ const ARGOMENTI = ['Il progetto', 'Un ordine di prova', 'La campagna', 'Altro'];
 
       <!-- l'azione: nota sempre visibile accanto al pulsante, poi l'esito -->
       <div class="contatti-azione">
-        <p class="nota-simulata contatti-nota" id="c-nota">Il modulo non spedisce nulla da solo: quando lo confermi apre il tuo programma di posta con il messaggio già scritto per {EMAIL}. Lo invii tu.</p>
+        <p class="nota-simulata contatti-nota" id="c-nota">Il modulo non spedisce nulla: apre il tuo programma di posta con il messaggio già scritto per {EMAIL}, un indirizzo di prova. Se lo invii, non arriva a nessuno.</p>
 
         <div class="fila-pulsanti">
           <button class="pulsante" type="submit" data-invia aria-describedby="c-nota">
@@ -85,7 +84,7 @@ const ARGOMENTI = ['Il progetto', 'Un ordine di prova', 'La campagna', 'Altro'];
       <dl>
         <div>
           <dt>Email</dt>
-          <dd><a class="link" href={`mailto:${EMAIL}`}>{EMAIL}</a></dd>
+          <dd>{EMAIL}<br /><span class="piccolo voce">Indirizzo di prova, non riceve posta.</span></dd>
         </div>
         <div>
           <dt>Luogo</dt>
@@ -194,7 +193,7 @@ const ARGOMENTI = ['Il progetto', 'Un ordine di prova', 'La campagna', 'Altro'];
       const corpo = `${valore('messaggio')}\n\n${valore('nome')}\n${valore('email')}`;
       const indirizzo = `mailto:${email}?subject=${encodeURIComponent(oggetto)}&body=${encodeURIComponent(corpo)}`;
       esito.classList.remove('is-errore');
-      esito.textContent = `Messaggio pronto. Se il programma di posta non si è aperto, copia il testo e scrivi a ${email}.`;
+      esito.textContent = 'Messaggio pronto nel tuo programma di posta. L’indirizzo è di prova: se lo invii, non arriva a nessuno.';
       window.location.href = indirizzo;
       window.setTimeout(() => { invia.removeAttribute('aria-disabled'); etichetta.textContent = testoPulsante; }, 1500);
     });

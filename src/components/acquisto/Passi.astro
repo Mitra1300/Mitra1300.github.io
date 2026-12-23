@@ -2,7 +2,7 @@
 /**
  * I tre passaggi dell'acquisto: carrello, dati e spedizione, pagamento.
  * Nomi visibili nel tono di VERA (28/11/2026, richiesta di Jacopo): «quasi fatto», «manca poco giuro», «per davvero».
- * Il nome tecnico resta per i lettori di schermo (testo .sr), così si capisce dove si è.
+ * Sotto, piccolo, il nome comune (24/12/2026): così si capisce dove si è anche la prima volta.
  * I passaggi già fatti sono link per tornare indietro; quello attuale ha aria-current="step"; i successivi sono testo.
  * Stili in global.css (.passi).
  */
@@ -19,9 +19,9 @@ const i = voci.findIndex((v) => v.id === attivo);
   <ol class="passi">
     {voci.map((v, k) => (
       <li>
-        {k < i ? <a href={v.href}><span class="sr">{v.tecnico}: </span>{v.nome}</a>
-          : k === i ? <span class="passo" aria-current="step"><span class="sr">{v.tecnico}: </span>{v.nome}</span>
-          : <span class="passo"><span class="sr">{v.tecnico}: </span>{v.nome}</span>}
+        {k < i ? <a href={v.href}><span>{v.nome}<small>{v.tecnico}</small></span></a>
+          : k === i ? <span class="passo" aria-current="step"><span>{v.nome}<small>{v.tecnico}</small></span></span>
+          : <span class="passo"><span>{v.nome}<small>{v.tecnico}</small></span></span>}
       </li>
     ))}
   </ol>

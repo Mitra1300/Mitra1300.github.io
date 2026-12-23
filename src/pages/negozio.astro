@@ -21,12 +21,12 @@ const DIM_CHARM: Record<string, [number, number]> = { 'charm-1': [625, 900], 'ch
 const COLORE_FASCIA = COLORI.find((c) => c.id === 'fucsia')!;
 ---
 <Base
-  titolo="Negozio: VERA in quattro colori e otto charm"
+  titolo="Acquista VERA: quattro colori e otto charm"
   descrizione="Il dispositivo che legge il corpo mentre parli, in versione azzurra, fucsia, gialla o lime, più i charm in gomma da agganciare."
   attiva="negozio"
 >
-  <TestaPagina parola="dai!" titolo="VERA in quattro colori e otto charm">
-    <p>Il dispositivo in quattro colori traslucidi e otto charm in gomma da agganciare. Il negozio è simulato: nessun ordine parte davvero.</p>
+  <TestaPagina parola="dai!" titolo="VERA in quattro colori e otto charm" bassa>
+    <p>Il negozio è simulato: nessun ordine parte davvero.</p>
     <!-- 29/11/2026: tolti «Scegli il tuo colore» e «Vai ai charm», doppioni dei filtri VERA e Charm qui sotto (regola: un bottone per azione) -->
   </TestaPagina>
 
@@ -116,7 +116,7 @@ const COLORE_FASCIA = COLORI.find((c) => c.id === 'fucsia')!;
     <div class="wrap griglia insieme">
       <div class="insieme-testo">
         <h2 id="h-insieme">Il tuo colore con il tuo charm</h2>
-        <p class="voce">Scegli il colore, aggancia un charm e guarda il modello cambiare mentre decidi.</p>
+        <p class="voce">Scegli il colore, aggancia un charm e guarda il modello cambiare colore mentre decidi.</p>
         <a class="pulsante" href="/configura">Configura la tua VERA<span class="freccia"><Icona nome="freccia" /></span></a>
       </div>
       <img class="insieme-charm" src="/img/charm-vere/charm-2-traslucido.webp" alt="Charm traslucido con la faccina gialla che fa l’occhiolino e la frase «Chiudi gli occhi e ascolta»" width="623" height="900" loading="lazy" decoding="async" />

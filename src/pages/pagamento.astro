@@ -3,7 +3,7 @@
  * Pagamento simulato: si sceglie il metodo ma non si inserisce nessun dato di pagamento.
  * La conferma genera un numero d'ordine finto, mostra il riepilogo e svuota carrello e sessionStorage.
  * Fase 5c: testa bassa, passaggi dell'acquisto, metodi .scelta-scheda (global.css).
- * L'unico h1 è quello di TestaPagina; il titolo della conferma è un h2 focalizzabile (tabindex -1, id esito-titolo).
+ * L'unico h1 è quello di TestaPagina; alla conferma cambia testo e riceve il focus (tabindex -1).
  * A ordine confermato i passaggi spariscono con il solo CSS (:has), perché carrello e dati sono già stati cancellati.
  */
 import Base from '../layouts/Base.astro';
@@ -19,7 +19,7 @@ const METODI = [
 ];
 ---
 <Base titolo="Pagamento: conferma dell’ordine simulato" descrizione="Scegli come pagheresti e conferma l’ordine simulato di VERA, senza inserire alcun dato di pagamento." noindex>
-  <TestaPagina parola="pagamento" titolo="Pagamento" bassa />
+  <TestaPagina parola="pagamento" titolo="Come pagheresti" bassa />
   <p class="sr" role="status" data-pagamento-annuncio></p>
 
   <div class="wrap pagamento-pagina">
@@ -64,7 +64,7 @@ const METODI = [
         <!-- conferma -->
         <section class="pagamento-esito" data-pagamento-esito hidden aria-labelledby="esito-titolo">
           <div class="pagamento-esito-testa">
-            <h2 id="esito-titolo" tabindex="-1">Ordine simulato confermato</h2>
+            <h2 id="esito-titolo">Il tuo ordine</h2>
             <p>Numero d’ordine <strong class="num" data-e-numero></strong></p>
           </div>
           <dl class="pagamento-dettagli">
@@ -78,7 +78,7 @@ const METODI = [
             <p data-e-nota></p>
           </div>
           <div class="fila-pulsanti">
-            <a class="pulsante" href="/negozio">Torna al negozio <span class="freccia"><Icona nome="freccia" /></span></a>
+            <a class="pulsante" href="/negozio">Acquista ancora <span class="freccia"><Icona nome="freccia" /></span></a>
             <a class="pulsante pulsante--secondario" href="/come-funziona">Scopri come funziona VERA</a>
           </div>
         </section>
@@ -91,7 +91,7 @@ const METODI = [
 </Base>
 
 <script>
-  import { leggi, svuota, subtotale, costoSpedizione } from '../scripts/carrello';
+  import { leggi, prezzoRiga, svuota, subtotale, costoSpedizione } from '../scripts/carrello';
   import { SPEDIZIONE, euro } from '../data/vera';
   import { cancellaCheckout, consegnaStimata, descriviRiga, disegnaRiepilogo, leggiCheckout } from '../scripts/acquisto/comune';
 
@@ -143,17 +143,25 @@ const METODI = [
         $('[data-e-numero]').textContent = numero;
         $('[data-e-prodotti]').replaceChildren(...righe.map((r) => {
           const li = document.createElement('li');
-          li.textContent = `${descriviRiga(r).titolo} × ${r.qta}`;
+          const x = descriviRiga(r);
+          li.textContent = `${x.titolo}${r.charm && r.tipo === 'dispositivo' ? `, ${x.sotto.replace('Dispositivo ', '')}` : ''} × ${r.qta}: ${euro(prezzoRiga(r))}`;
           return li;
         }));
         $('[data-e-indirizzo]').textContent = indirizzo;
-        $('[data-e-consegna]').textContent = `Spedizione ${metodoSped.nome.toLowerCase()}, ${consegnaStimata(dati.spedizione)}`;
+        $('[data-e-consegna]').textContent = `Spedizione ${metodoSped.nome.toLowerCase()} (${sped === 0 ? 'gratuita' : euro(sped)}), ${consegnaStimata(dati.spedizione)}`;
         $('[data-e-metodo]').textContent = `${metodoPag.dataset.nome} (simulato, nessun addebito)`;
         $('[data-e-totale]').textContent = euro(s + sped);
         $('[data-e-nota]').textContent = `Nessun pacco parte davvero e non ti è stato addebitato nulla. In un negozio vero la conferma arriverebbe a ${dati.email}. Carrello e dati di prova sono stati cancellati da questo browser.`;
 
-        // il riepilogo a lato resta con la copia delle righe, senza il link al carrello ormai vuoto
-        riepilogo.querySelector<HTMLElement>('[data-riepilogo-modifica]')?.setAttribute('hidden', '');
+        // un solo riepilogo: quello della conferma, completo di charm
+        riepilogo.hidden = true;
+        const parola = $<HTMLElement>('.testa-gigante-parola'), titolo = $<HTMLElement>('.testa-gigante h1');
+        parola.textContent = 'fatto';
+        parola.classList.remove('testa-gigante-parola--discende');
+        parola.parentElement!.style.setProperty('--n', '5');
+        titolo.textContent = 'Ordine simulato confermato';
+        titolo.tabIndex = -1;
+        window.dispatchEvent(new Event('resize')); // la parola nuova si rimisura sulla larghezza
 
         svuota();
         cancellaCheckout();
@@ -162,7 +170,7 @@ const METODI = [
         $<HTMLElement>('[data-pagamento-esito]').hidden = false;
         document.title = 'Ordine simulato confermato: VERA';
         annuncio.textContent = `Ordine simulato confermato. Numero d’ordine ${numero}.`;
-        $<HTMLElement>('#esito-titolo').focus();
+        titolo.focus();
         window.scrollTo({ top: 0 });
       }, 1200);
     });
@@ -206,8 +214,8 @@ const METODI = [
   /* conferma */
   .pagamento-esito-testa { display: grid; gap: 12px; padding-bottom: clamp(24px, 3vw, 32px); }
   .pagamento-esito-testa h2 { font-size: clamp(2rem, 4vw, 3.5rem); letter-spacing: -0.03em; }
-  .pagamento-esito-testa h2:focus { outline: none; }
-  .pagamento-esito-testa h2:focus-visible { outline: 2px solid var(--nero); outline-offset: 4px; }
+  .pagamento-impianto:has([data-pagamento-esito]:not([hidden])) { grid-template-columns: minmax(0, 760px); }
+  :global(.testa-gigante h1:focus) { outline: none; }
   .pagamento-esito-testa p { margin: 0; font-size: 1.125rem; }
   .pagamento-dettagli { margin: 0 0 28px; border-top: 1.5px solid var(--nero); }
   .pagamento-dettagli > div { display: grid; gap: 4px 24px; padding: 16px 0; border-bottom: 1px solid var(--grigio-2); }

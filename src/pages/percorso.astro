@@ -18,12 +18,17 @@ const R = 'M2839.79 955.18C2839.79 1018.59 2788.54 1069.92 2725.4 1069.92H2425.8
 
 const interfaccia = ['Scegli a chi parlare', 'Parla o ascolta', 'Appoggia le dita', 'Registra il vocale'];
 const mondo = [
-  ['f53', 'Manifesto in metropolitana: Tutto bene, grazie!'],
-  ['f55', 'Campagna di lancio'],
-  ['f56', 'Manifesto con treno: Cinque minuti e arrivo!'],
-  ['f66', 'Interno del negozio'],
-  ['f68', 'Negozio e magliette'],
-  ['f65', 'Vetrina del negozio VERA'],
+  ['f53', 'Manifesto verde sopra le sedie di una sala d’attesa: una ragazza preoccupata con VERA all’orecchio e la frase «Tutto bene, grazie!»'],
+  ['f55', 'Schermo azzurro su un autobus: un uomo con una ciambella in bocca e VERA in mano, e la frase «Lunedì inizio sul serio!»'],
+  ['f56', 'Manifesto giallo sulla banchina della metropolitana: una ragazza che si lava i denti e la frase «Cinque minuti e arrivo!»'],
+  ['f66', 'Interno del negozio VERA con i charm sugli espositori e, accanto, la borsa bianca con il logo'],
+  ['f68', 'Le cabine per le foto e i tavoli rotondi del negozio; sotto, le magliette bianche con il logo nei quattro colori'],
+  ['f65', 'La vetrina del negozio VERA vista dalla strada, di sera'],
+];
+// indice fermo sotto la testata: la pagina è lunga oltre venti schermate, da qui si salta e si vede dove si è
+const indice = [
+  ['bacheca', 'Era già lì'], ['prove', 'Sette volte'], ['tempo', 'La macchina del tempo'], ['logo', 'Il logo'], ['schermo', 'Lo schermo'],
+  ['colori', 'Il modello 3D'], ['campagna', 'La campagna e il negozio'], ['film', 'Il film'], ['muro', '368 slide'],
 ];
 ---
 <Base titolo="Il percorso: come siamo arrivati a VERA" descrizione="Dai post-it di settembre al dispositivo di dicembre 2026: le domande, le note di revisione, le forme e i loghi del Gruppo 08, con il film." attiva="percorso">
@@ -31,20 +36,28 @@ const mondo = [
     <header class="pc-apertura" data-pc-apertura>
       <canvas aria-hidden="true"></canvas>
       <img class="pc-giro" src="/percorso/giro/giallo-00.webp" alt="Il dispositivo VERA giallo che ruota" width="760" height="760" draggable="false" />
-      <h1 class="pc-pill">Davvero davvero?</h1>
+      <h1 class="pc-pill"><span class="sr">Il percorso di VERA: </span>Davvero davvero?</h1>
       <p class="pc-sotto">Il percorso di VERA, dai post-it al dispositivo.</p>
-      <a class="pulsante pc-vai" href="#film">Guarda il film<span class="freccia"><Icona nome="freccia" /></span></a>
+      <a class="pulsante pc-vai" href="#film" data-pc-film>Guarda il film<span class="freccia"><Icona nome="freccia" /></span></a>
+      <button type="button" class="pc-comando" data-pc-comando aria-label="Ferma l’animazione" data-in-corso="true">
+        <svg class="pc-comando-avvia" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.2v13.6L18.6 12z" /></svg>
+        <svg class="pc-comando-ferma" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4.2" height="14" rx="1" /><rect x="13.8" y="5" width="4.2" height="14" rx="1" /></svg>
+      </button>
     </header>
 
-    <section class="pc-sez">
-      <h2>Una domanda per volta</h2>
+    <nav class="pc-indice" aria-label="Sezioni della pagina">
+      <ul>{indice.map(([id, nome]) => <li><a href={`#${id}`}>{nome}</a></li>)}</ul>
+    </nav>
+
+    <section class="pc-sez" aria-labelledby="pc-h-domanda">
+      <h2 id="pc-h-domanda">Una domanda per volta</h2>
       <p class="pc-intro">VERA legge dai polpastrelli battito, sudorazione, pressione e tremori mentre registri un vocale. Per arrivarci abbiamo fatto lo stesso con le nostre idee: a ogni revisione, una frase detta con sicurezza veniva messa alla prova.</p>
     </section>
 
     <!-- 1. La board del primo giorno, ridisegnata dai testi originali -->
-    <section>
+    <section id="bacheca" aria-labelledby="pc-h-bacheca">
       <div class="pc-sez pc-sez--attaccata">
-        <h2>Era già lì</h2>
+        <h2 id="pc-h-bacheca">Era già lì</h2>
         <p class="pc-intro">Settembre, primo giorno: 85 post-it attorno a una parola. Trascina la bacheca, oppure vai dritto a quelli che contano.</p>
         <div class="pc-fila">
           <button type="button" class="pc-pill pc-lime" data-pc-vai="linguaggio">Linguaggio, espressione</button>
@@ -63,8 +76,8 @@ const mondo = [
     </section>
 
     <!-- 2. Le frasi messe alla prova -->
-    <section class="pc-sez">
-      <h2>Sette volte in cui eravamo sicuri</h2>
+    <section class="pc-sez" id="prove" aria-labelledby="pc-h-prove">
+      <h2 id="pc-h-prove">Sette volte in cui eravamo sicuri</h2>
       <p class="pc-intro">Tieni premuto, come sul dispositivo, e leggi la risposta.</p>
     </section>
     {PROVE.map((p) => (
@@ -81,13 +94,13 @@ const mondo = [
             <p class="pc-poi">{p.poi}</p>
           </div>
         </div>
-        <button type="button" class="pc-tieni" aria-expanded="false" aria-label="Davvero davvero? Mostra la nota della revisione"><i></i><span>Tieni premuto</span></button>
+        <button type="button" class="pc-tieni" aria-expanded="false"><i></i><span>Tieni premuto</span><span class="sr">: la nota della revisione</span></button>
       </section>
     ))}
 
-    <!-- 3. Macchina del tempo: il contenuto di ogni passo è nello script -->
-    <section class="pc-sez pc-macchina">
-      <h2>La macchina del tempo</h2>
+    <!-- 3. Macchina del tempo: il primo passo è qui, gli altri nello script -->
+    <section class="pc-sez pc-macchina" id="tempo" aria-labelledby="pc-h-tempo">
+      <h2 id="pc-h-tempo">La macchina del tempo</h2>
       <div class="pc-schede">
         {['L’oggetto', 'Il logo', 'La domanda', 'La campagna', 'Il sito'].map((s, i) => (
           <button type="button" class="pc-pill" aria-pressed={i === 0 ? 'true' : 'false'}>{s}</button>
@@ -95,17 +108,22 @@ const mondo = [
       </div>
       <div class="pc-tempo">
         <div class="pc-tempo-testo">
-          <div class="pc-quando"></div>
-          <div class="pc-cosa" aria-live="polite"></div>
+          <div class="pc-quando">6.10</div>
+          <div class="pc-cosa" aria-live="polite">Quattro posti per le dita</div>
         </div>
-        <div class="pc-quadro"></div>
+        <div class="pc-quadro"><img src="/percorso/img/foglio.jpg" alt="Quattro posti per le dita" loading="lazy" decoding="async" /></div>
       </div>
-      <input type="range" id="pc-tempo" min="0" value="0" step="1" aria-label="Scorri nel tempo" />
+      <div class="pc-passi">
+        <button type="button" class="pulsante-icona" data-pc-passo="-1" aria-label="Passo precedente"><Icona nome="freccia-sx" /></button>
+        <input type="range" id="pc-tempo" min="0" max="12" value="0" step="1" aria-label="Scorri nel tempo" />
+        <button type="button" class="pulsante-icona" data-pc-passo="1" aria-label="Passo successivo"><Icona nome="freccia-dx" /></button>
+        <span class="pc-conto num" aria-hidden="true">1 di 13</span>
+      </div>
     </section>
 
     <!-- 4. Il logo -->
-    <section class="pc-sez pc-logo">
-      <h2>Due virgolette, una si gira</h2>
+    <section class="pc-sez pc-logo" id="logo" aria-labelledby="pc-h-logo">
+      <h2 id="pc-h-logo">Due virgolette, una si gira</h2>
       <svg viewBox="-60 -60 4630 1190" role="img" aria-label="Il logo si compone">
         <path data-l="v" d={V} />
         <g data-l="e"><path d={E} /></g>
@@ -117,8 +135,8 @@ const mondo = [
     </section>
 
     <!-- 5. Lo schermo -->
-    <section class="pc-sez pc-schermo su-scuro">
-      <h2>26 novembre: lo schermo resta nero</h2>
+    <section class="pc-sez pc-schermo su-scuro" id="schermo" aria-labelledby="pc-h-schermo">
+      <h2 id="pc-h-schermo">26 novembre: lo schermo resta nero</h2>
       <p class="pc-intro">Intanto l’interfaccia prende forma, dal contatto al vocale.</p>
       <ol class="pc-interfaccia">
         {interfaccia.map((t, i) => (
@@ -128,7 +146,7 @@ const mondo = [
       <div class="pc-prova-schermo">
         <div class="pc-disco" aria-live="polite">Che presa! Mica scappo</div>
         <div>
-          <h2>Quello che dici, quello che senti</h2>
+          <h3>Quello che dici, quello che senti</h3>
           <p class="pc-intro">Chi ascolta vede quanto coincidono. Prova a spostare i due cursori.</p>
           <code>corrispondenza = 100.0f - fabsf(intenzione - stato);</code>
           <label>Intenzione <input type="range" id="pc-intenzione" min="0" max="100" value="90" /></label>
@@ -144,28 +162,29 @@ const mondo = [
     </section>
 
     <!-- 6. I quattro colori: il dispositivo gira con lo scorrimento della pagina -->
-    <section class="pc-colori">
+    <section class="pc-colori" id="colori" aria-labelledby="pc-h-colori">
       <div>
         <img src="/percorso/giro/lime-00.webp" alt="Il dispositivo nei quattro colori" width="760" height="760" loading="lazy" />
-        <h2>23 passaggi sul modello 3D</h2>
+        <h2 id="pc-h-colori">23 passaggi sul modello 3D</h2>
       </div>
     </section>
 
-    <section class="pc-mondo" aria-label="La campagna e il negozio">
+    <section class="pc-mondo" id="campagna" aria-label="La campagna e il negozio">
       {mondo.map(([f, alt]) => <img src={`/percorso/img/${f}.jpg`} alt={alt} width="1500" height="844" loading="lazy" decoding="async" />)}
     </section>
 
     <!-- 7. Il film -->
-    <section class="pc-sez" id="film">
-      <h2>Il film</h2>
+    <section class="pc-sez" id="film" aria-labelledby="pc-h-film">
+      <h2 id="pc-h-film">Il film</h2>
       <video controls playsinline preload="none" poster="/percorso/img/poster.jpg" src="/percorso/film.mp4" width="1280" height="720" aria-label="Il film del percorso, 5 minuti e mezzo"></video>
+      <p class="pc-nota-film">Dura 5 minuti e mezzo. Le tappe principali sono anche in questa pagina, da leggere.</p>
     </section>
 
     <!-- 8. Il muro delle slide -->
-    <section>
+    <section id="muro" aria-labelledby="pc-h-muro">
       <div class="pc-sez pc-sez--attaccata">
-        <h2>368 slide</h2>
-        <p class="pc-intro">Il muro ne raccoglie 332, in ordine di tempo. Trascinalo.</p>
+        <h2 id="pc-h-muro">368 slide</h2>
+        <p class="pc-intro">Il muro ne raccoglie 332, in ordine di tempo. Trascinalo, oppure <a class="link" href="/percorso/img/muro.jpg">aprilo intero</a>.</p>
       </div>
       <div class="pc-scorri pc-muro" tabindex="0" role="region" aria-label="Muro delle slide">
         <img src="/percorso/img/muro.jpg" alt="332 slide in ordine cronologico" width="4600" height="1509" loading="lazy" decoding="async" draggable="false" />
@@ -189,7 +208,19 @@ const mondo = [
     /* filo della griglia del sito, ma con fondi a tutta larghezza */
     --m: max(var(--margine), calc((100% - var(--larghezza)) / 2));
     font-size: 1.125rem; line-height: 1.45;
+    --indice: 60px;
+    /* testata più indice: ciò che resta fermo in alto */
+    --testa: calc(var(--testata-reale) + var(--indice));
   }
+  .percorso :is(section, .pc-prova)[id] { scroll-margin-top: calc(var(--indice) - 16px); }
+
+  /* ---------- indice ---------- */
+  .pc-indice { position: sticky; top: var(--testata-reale); z-index: 5; height: var(--indice); background: var(--bianco); border-bottom: 1.5px solid var(--nero); }
+  .pc-indice ul { display: flex; gap: 6px; height: 100%; align-items: center; overflow-x: auto; overscroll-behavior-x: contain; padding-inline: var(--m); list-style: none; scrollbar-width: none; }
+  .pc-indice a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--pillola); font-size: 0.9375rem; font-weight: 600; white-space: nowrap; transition: background-color 160ms ease, color 160ms ease; }
+  .pc-indice a:focus-visible { outline-offset: -3px; border-radius: var(--pillola); }
+  @media (hover: hover) and (pointer: fine) { .pc-indice a:hover { background: var(--grigio-1); } }
+  .pc-indice a[aria-current] { background: var(--nero); color: var(--bianco); }
   .percorso :is(h2, h3, p, figure) { margin: 0; }
   .percorso h2 { font-size: clamp(2.25rem, 5.4vw, 5.5rem); line-height: 1.02; }
   .percorso button { border: 0; touch-action: manipulation; }
@@ -215,10 +246,16 @@ const mondo = [
   .pc-sotto { position: absolute; left: var(--m); bottom: 34px; z-index: 1; max-width: 34ch; font-weight: 500; }
   .pc-vai { position: absolute; right: var(--m); bottom: 26px; z-index: 1; }
 
+  .pc-comando { position: absolute; right: var(--m); top: 20px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: var(--nero); color: var(--bianco); }
+  .pc-comando svg { width: 20px; height: 20px; fill: currentColor; }
+  .pc-comando[data-in-corso='true'] .pc-comando-avvia, .pc-comando[data-in-corso='false'] .pc-comando-ferma { display: none; }
+
   /* ---------- superfici da trascinare ---------- */
   .pc-scorri { overflow: auto; overscroll-behavior-x: contain; cursor: grab; scrollbar-width: thin; scrollbar-color: var(--nero) var(--bianco); }
   .pc-scorri:active { cursor: grabbing; }
   .pc-board { height: min(82svh, 820px); border-block: 1.5px solid var(--nero); }
+  /* col mouse la rotella deve far scorrere la pagina, non restare intrappolata: in verticale si trascina */
+  @media (pointer: fine) { .pc-scorri { overflow-y: hidden; } }
   .pc-board > div { position: relative; width: 2960px; height: 1860px; }
   .pc-board p { position: absolute; padding: 8px; overflow: hidden; overflow-wrap: anywhere; white-space: pre-line; font-weight: 500; line-height: 1.12; text-wrap: wrap; }
   .pc-board .pc-scelto { z-index: 1; outline: 6px solid var(--nero); }
@@ -227,7 +264,7 @@ const mondo = [
   .pc-muro img { width: 4600px; max-width: none; user-select: none; -webkit-user-drag: none; }
 
   /* ---------- frasi messe alla prova ---------- */
-  .pc-prova { position: relative; min-height: calc(100svh - var(--testata-reale)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 70px); align-items: center; padding: 90px var(--m) 140px; overflow: hidden; border-top: 1.5px solid var(--nero); }
+  .pc-prova { position: relative; min-height: calc(100svh - var(--testa)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 70px); align-items: center; padding: 90px var(--m) 140px; overflow: hidden; border-top: 1.5px solid var(--nero); }
   .percorso .pc-data { margin-bottom: 20px; font-weight: 500; }
   .pc-prova h3 { font-size: clamp(2.125rem, 4.8vw, 5rem); }
   .pc-prova figure img { width: 100%; max-height: 66svh; object-fit: contain; }
@@ -258,6 +295,11 @@ const mondo = [
   .pc-schede button { min-height: 44px; background: var(--bianco); font-size: clamp(1.1875rem, 2vw, 1.75rem); }
   .pc-schede [aria-pressed='true'] { background: var(--nero); color: var(--bianco); }
   .pc-tempo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr); gap: 28px; align-items: stretch; }
+  .pc-passi { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 14px; align-items: center; margin-top: 20px; }
+  .percorso .pc-passi input[type='range'] { margin: 0; }
+  .percorso .pc-passi .pulsante-icona { width: 48px; min-height: 48px; padding: 0; background: var(--bianco); border: 1.5px solid var(--nero); }
+  .pc-passi [aria-disabled='true'] { opacity: 0.4; cursor: not-allowed; }
+  .pc-conto { min-width: 5.2em; text-align: right; font-weight: 600; }
   .pc-tempo-testo { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
   .pc-quando { font: 700 clamp(2.75rem, 6vw, 6rem)/1 var(--f-titoli); letter-spacing: -0.03em; }
   .pc-cosa { min-height: 2.2em; font: 700 clamp(1.4375rem, 2.3vw, 2.25rem)/1.08 var(--f-titoli); letter-spacing: -0.02em; }
@@ -276,7 +318,7 @@ const mondo = [
   .pc-interfaccia img { width: 100%; border-radius: 50%; outline: 2px solid #333; }
   .pc-interfaccia span { display: block; margin-top: 16px; text-align: center; font-weight: 500; }
   .pc-prova-schermo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(30px, 6vw, 110px); align-items: center; margin-top: clamp(72px, 10vw, 144px); }
-  .percorso .pc-prova-schermo h2 { font-size: clamp(2rem, 4vw, 3.5rem); }
+  .percorso .pc-prova-schermo h3 { font-size: clamp(2rem, 4vw, 3.5rem); }
   .pc-disco { width: min(100%, 560px); aspect-ratio: 1; margin: auto; padding: 12%; display: grid; place-items: center; align-content: center; border-radius: 50%; background: var(--c, var(--lime)); color: var(--nero); text-align: center; font: 700 clamp(1.75rem, 3.4vw, 3.25rem)/1.05 var(--f-titoli); letter-spacing: -0.02em; transition: background-color 300ms ease; }
   .pc-disco span { font-size: 2.1em; }
   .pc-disco small { margin-top: 14px; font: 500 1rem/1.2 var(--f-testo); letter-spacing: 0; }
@@ -286,7 +328,7 @@ const mondo = [
 
   /* ---------- quattro colori ---------- */
   .pc-colori { position: relative; height: 320svh; }
-  .pc-colori > div { position: sticky; top: var(--testata-reale); height: calc(100svh - var(--testata-reale)); display: grid; place-items: center; overflow: hidden; background: var(--fucsia); transition: background-color 350ms ease; }
+  .pc-colori > div { position: sticky; top: var(--testa); height: calc(100svh - var(--testa)); display: grid; place-items: center; overflow: hidden; background: var(--fucsia); transition: background-color 350ms ease; }
   .pc-colori img { width: min(76vmin, 860px); height: auto; margin-bottom: 13vh; }
   .percorso .pc-colori h2 { position: absolute; left: var(--m); bottom: 32px; }
 
@@ -295,6 +337,8 @@ const mondo = [
   .pc-mondo img:is(:first-child, :last-child) { grid-column: 1 / -1; }
 
   .percorso video { width: 100%; height: auto; aspect-ratio: 16 / 9; margin-top: 36px; border-radius: var(--r); background: var(--nero); }
+
+  .percorso .pc-nota-film { margin-top: 16px; }
 
   .pc-fine { display: grid; gap: 32px; justify-items: start; padding-bottom: 0; }
   .pc-payoff { font: 700 clamp(2.25rem, 6vw, 5.5rem)/1 var(--f-titoli); letter-spacing: -0.035em; }
@@ -314,8 +358,14 @@ const mondo = [
     .pc-cosa { min-height: 2.2em; }
     .pc-interfaccia { grid-template-columns: 1fr 1fr; }
     .pc-prova-schermo { align-items: start; }
-    /* il disco resta in vista mentre si muovono i cursori */
-    .pc-disco { position: sticky; top: calc(var(--testata-reale) + 12px); z-index: 1; width: min(56vw, 220px); padding: 7%; font-size: 1.375rem; }
+    /* il disco sta subito sopra i cursori: si vedono insieme e non copre i testi (prima era fermo in alto) */
+    .pc-prova-schermo { gap: 0; }
+    .pc-prova-schermo > div:last-child { display: contents; }
+    .pc-disco { order: 1; width: min(62vw, 240px); margin-top: 32px; padding: 7%; font-size: 1.375rem; }
+    .pc-prova-schermo label { order: 2; }
+    .pc-prova-schermo .pc-sensori { order: 3; }
+    .pc-passi { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; }
+    .pc-conto { grid-column: 1 / -1; text-align: center; }
     .pc-colori img { width: 96vmin; margin-bottom: 0; }
   }
   @media (prefers-reduced-motion: reduce) { .percorso * { transition: none !important; } }

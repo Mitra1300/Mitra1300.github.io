@@ -130,9 +130,9 @@ const due = (n: number) => String(n).padStart(2, '0');
   <!-- 1b. Lo schermo passo per passo, come un foglietto illustrativo: fila che scorre in modo nativo -->
   <section class="sezione cf-foglietto-sezione" aria-labelledby="cf-h-foglietto">
     <div class="wrap">
-      <div class="testa-sezione">
-        <h2 id="cf-h-foglietto">Lo schermo, passo per passo</h2>
-      </div>
+      <!-- chiuso: ripete in breve i quattro passaggi appena raccontati, si apre per chi lo vuole tenere sott'occhio -->
+      <details class="domanda cf-dettaglio">
+      <summary><h2 id="cf-h-foglietto">Lo schermo, passo per passo</h2></summary>
       <ol class="fila cf-foglietto" tabindex="0" aria-label="Passaggi dello schermo, scorri in orizzontale">
         {foglietto.map((f, i) => (
           <li class:list={['cf-foglio', { 'cf-foglio--solo-testo': !f.img }]}>
@@ -146,6 +146,7 @@ const due = (n: number) => String(n).padStart(2, '0');
           </li>
         ))}
       </ol>
+      </details>
     </div>
   </section>
 
@@ -271,7 +272,9 @@ const due = (n: number) => String(n).padStart(2, '0');
 
   /* ---------- 1b. foglietto dello schermo: fila che scorre, un foglio per passaggio ---------- */
   .cf-foglietto-sezione { padding-top: 0; }
-  .cf-foglietto { margin: 0; padding: 0 0 12px; }
+  .cf-dettaglio { border-top: 1.5px solid var(--nero); }
+  .cf-dettaglio h2 { font-size: clamp(1.5rem, 3vw, 2.5rem); }
+  .cf-foglietto { margin: 8px 0 24px; padding: 0 0 12px; }
   .cf-foglio {
     display: grid; grid-template-rows: auto auto 1fr; gap: 16px; align-content: start;
     padding: clamp(18px, 2vw, 24px); border: 1.5px solid var(--nero); border-radius: var(--r);

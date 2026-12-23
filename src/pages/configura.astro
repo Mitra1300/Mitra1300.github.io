@@ -19,7 +19,7 @@ const idCharm = CHARM.map((c) => c.id);
 ---
 <Base
   titolo="Configura la tua VERA: colore e charm"
-  descrizione="Scegli uno dei quattro colori traslucidi, aggancia un charm in gomma se vuoi e guarda il modello cambiare mentre decidi."
+  descrizione="Scegli uno dei quattro colori traslucidi, aggancia un charm in gomma se vuoi e guarda il modello cambiare colore mentre decidi."
   attiva="negozio"
 >
   <form class="config fascia-prodotto" data-form-config style={`--c:${COLORI[0].hex}`} novalidate aria-labelledby="h1-config">
@@ -32,7 +32,7 @@ const idCharm = CHARM.map((c) => c.id);
 
       <div class="config-pannello">
         <h1 id="h1-config">Configura la tua VERA</h1>
-        <p class="intro">Scegli il colore e, se vuoi, aggancia un charm. Il modello cambia mentre scegli; muovi il cursore sopra per girarlo.</p>
+        <p class="intro">Scegli il colore e, se vuoi, aggancia un charm. Il modello prende il colore mentre scegli<span class="intro-mouse">; muovi il cursore sopra per girarlo</span>.</p>
 
         <div class="blocco">
           <p class="etichetta" id="et-colore-config">1. Colore: <b data-nome-colore>{COLORI[0].nome}</b></p>
@@ -111,6 +111,7 @@ const idCharm = CHARM.map((c) => c.id);
 
   .config-pannello h1 { font-size: clamp(2.5rem, 4.6vw, 4rem); }
   .intro { margin: 0; max-width: 46ch; }
+  @media (hover: none) { .intro-mouse { display: none; } }
   .etichetta { font-weight: 600; font-size: 0.9375rem; margin: 0 0 12px; }
   .etichetta b { font-weight: 400; }
 
@@ -152,9 +153,22 @@ const idCharm = CHARM.map((c) => c.id);
     .config-arco { height: min(52svh, (100vw - 2 * var(--margine)) * 1.25); }
   }
   @media (max-width: 640px) {
-    /* al telefono: nome e totale sulla prima riga, pulsante a tutta larghezza sotto */
-    .config-barra { grid-template-columns: minmax(0, 1fr) auto; padding: 12px; }
-    .barra-pulsante { grid-column: 1 / -1; width: 100%; }
+    /* al telefono i colori devono stare nel primo schermo, sopra la barra */
+    .config { padding-top: 12px; }
+    .config-griglia { row-gap: 16px; }
+    .config-arco { height: 30svh; padding: 10px; }
+    .config-pannello { gap: 18px; }
+    .config-pannello h1 { font-size: 2rem; }
+  }
+  @media (max-width: 640px) {
+    /* al telefono una riga sola: nome e totale a sinistra, pulsante a destra (il charm scelto è scritto sotto la scelta) */
+    .config-barra { grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; padding: 8px 8px 8px 14px; }
+    .barra-charm, .barra-dettaglio, .barra-totale .piccolo, .barra-pulsante .freccia { display: none; }
+    .barra-nome { font-size: 0.9375rem; }
+    .barra-totale { justify-items: start; }
+    .barra-pulsante { grid-column: 2; grid-row: 1 / span 2; padding: 0 16px; white-space: normal; line-height: 1.1; }
+    .esito { grid-row: 3; }
+    .esito:empty { margin: 0; }
   }
 </style>
 

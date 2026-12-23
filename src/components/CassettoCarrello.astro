@@ -49,5 +49,8 @@ import Icona from './Icona.astro';
   :global(.riga-carrello .riga-tessera) { display: block; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12); }
   :global(.riga-carrello b) { display: block; font-weight: 600; }
   :global(.riga-carrello small) { display: block; color: var(--vetro-testo); font-size: 0.8125rem; }
-.cassetto :global(.carrello-vuoto) { padding: 32px 0; display: grid; gap: 12px; justify-items: start; }
+  :global(.riga-tolta) { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 8px 0; padding: 8px 8px 8px 16px; border-radius: 12px; background: var(--nero); color: var(--bianco); font-size: 0.9375rem; }
+  :global(.riga-tolta .pulsante-icona) { background: var(--bianco); color: var(--nero); border-color: var(--bianco); }
+  :global(.riga-tolta .pulsante-icona:focus-visible) { outline-color: var(--bianco); }
+  .cassetto :global(.carrello-vuoto) { padding: 32px 0; display: grid; gap: 12px; justify-items: start; }
 </style>
