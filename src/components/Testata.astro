@@ -8,13 +8,14 @@ import Logo from './Logo.astro';
 import Icona from './Icona.astro';
 interface Props { attiva?: string }
 const { attiva } = Astro.props;
-// 24/12/2026: quattro voci grandi (Configura e Charm stanno sotto Acquista), quelle di servizio più piccole in fondo
+// 24/12/2026: cinque voci grandi («Dove siamo» è la quinta) (Configura e Charm stanno sotto Acquista), quelle di servizio più piccole in fondo
 const VOCI = [
   { href: '/negozio', etichetta: 'Acquista', id: 'negozio', sotto: [
     { href: '/configura', etichetta: 'Configura la tua VERA', id: 'configura' },
     { href: '/charm', etichetta: 'Charm', id: 'charm' },
   ] },
   { href: '/come-funziona', etichetta: 'Come funziona', id: 'come-funziona', sotto: [] },
+  { href: '/dove-siamo', etichetta: 'Dove siamo', id: 'dove-siamo', sotto: [] },
   { href: '/chi-siamo', etichetta: 'Chi siamo', id: 'chi-siamo', sotto: [] },
   { href: '/percorso', etichetta: 'Il percorso', id: 'percorso', sotto: [] },
 ];

@@ -35,7 +35,18 @@ export interface OpzioniVisore {
   onErrore?: (e: unknown) => void;
 }
 
+/** Scena legata allo scorrimento (home, 24/12/2026): il modello sta in una zona del contenitore, gira su sé stesso e si avvicina finché il suo schermo nero riempie tutto */
+export interface Scena {
+  /** Fascia libera per il modello a riposo, in pixel dentro il contenitore */
+  area(): { alto: number; altezza: number };
+  /** Avanzamento voluto, da 0 (riposo) a 1 (schermo pieno) */
+  avanzamento(): number;
+  /** Avanzamento ammorbidito, a ogni fotogramma */
+  suPasso?(avanzamento: number): void;
+}
+
 export interface Visore {
+  impostaScena(scena: Scena): void;
   impostaColore(nome: NomeColore): void;
   /** Gira il modello attorno all'asse verticale fino all'angolo dato (radianti), con la stessa molla del cursore (cursore di rotazione) */
   impostaGiro(radianti: number): void;
@@ -71,7 +82,7 @@ export function creaVisore(o: OpzioniVisore): Visore {
   controluce.position.set(-0.4, 0.2, -0.5);
   scena.add(controluce);
 
-  const camera = new THREE.PerspectiveCamera(22, 1, 0.01, 10);
+  const camera = new THREE.PerspectiveCamera(22, 1, 0.002, 10);
   const perno = new THREE.Group(); // ruota con il cursore
   const fluttua = new THREE.Group(); // fluttuazione lenta
   perno.add(fluttua);
@@ -124,6 +135,8 @@ export function creaVisore(o: OpzioniVisore): Visore {
       // centro il modello nel perno
       const box = new THREE.Box3().setFromObject(radice);
       radice.position.sub(box.getCenter(new THREE.Vector3()));
+      radice.updateMatrixWorld(true);
+      radice.traverse((n) => { if (n.name.startsWith('schermo')) { const b = new THREE.Box3().setFromObject(n); b.getCenter(centroSchermo); centroSchermo.z = b.max.z; } });
       fluttua.add(radice);
       altezzaModello = box.max.y - box.min.y;
       larghezzaModello = box.max.x - box.min.x;
@@ -154,7 +167,30 @@ export function creaVisore(o: OpzioniVisore): Visore {
     camera.position.set(0, 0, Math.max(distH, distW));
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
+    if (racconto) posa();
   }
+  // --- scena legata allo scorrimento ---------------------------------------
+  let racconto: Scena | null = null, avanz = 0;
+  const centroSchermo = new THREE.Vector3(0, 0.02, 0.032);
+  const morbido = (x: number) => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
+  function posa() {
+    if (!racconto) return;
+    const w = contenitore.clientWidth, h = contenitore.clientHeight, { alto, altezza } = racconto.area();
+    if (!w || !h || altezza <= 0) return;
+    const tan = Math.tan((camera.fov * Math.PI) / 360);
+    const riposoZ = Math.max(altezzaModello / 0.9 / (altezza / h), larghezzaModello / 0.8 / (w / h)) / 2 / tan;
+    const e = morbido((avanz - 0.06) / 0.94), verso = morbido(avanz / 0.7);
+    // la distanza dallo schermo scende in proporzione: l'avvicinamento sembra costante
+    // e si ferma appena il disco nero (raggio circa 18 mm) copre anche gli angoli: su telefono e computer il buio arriva allo stesso punto
+    const da = riposoZ - centroSchermo.z, a = 0.013 / tan / Math.hypot(1, w / h);
+    camera.position.set(centroSchermo.x * verso, centroSchermo.y * verso, centroSchermo.z + da * Math.pow(a / da, e));
+    camera.setViewOffset(w, h, 0, (h / 2 - (alto + altezza / 2)) * (1 - verso), w, h);
+    // lo schermo perde i riflessi mentre si avvicina: alla fine è nero puro
+    vetro.envMapIntensity = vetro.clearcoat = vetro.specularIntensity = 1 - verso;
+    vetro.color.setHex(0x050506).multiplyScalar(1 - verso);
+  }
+  const suScorrimento = () => sveglia();
+
   const ro = new ResizeObserver(() => { inquadra(); disegna(); });
   ro.observe(contenitore);
 
@@ -228,11 +264,22 @@ export function creaVisore(o: OpzioniVisore): Visore {
     velGiro += accGiro * dt; giro += velGiro * dt;
     movimento += Math.abs(velGiro) + Math.abs(giroBersaglio - giro);
 
-    perno.rotation.set(riposo.x + incl.y * 0.32, riposo.y + incl.x * 0.7 + trascinaY + giro, 0);
+    if (racconto) {
+      const voluto = Math.max(0, Math.min(1, racconto.avanzamento()));
+      if (avanz === 0 && voluto > 0) trascinaY -= Math.round(trascinaY / (2 * Math.PI)) * 2 * Math.PI; // riparte dal giro più vicino
+      avanz += (voluto - avanz) * (1 - Math.exp(-dt * 9));
+      if (Math.abs(voluto - avanz) < 0.0005) avanz = voluto;
+      movimento += Math.abs(voluto - avanz);
+      posa();
+      racconto.suPasso?.(avanz);
+    }
+    // nella scena il modello fa un giro intero e arriva perfettamente di fronte: cursore e trascinamento contano sempre meno
+    const libero = 1 - morbido(avanz / 0.7);
+    perno.rotation.set((riposo.x + incl.y * 0.32) * libero, (riposo.y + incl.x * 0.7 + trascinaY + giro) * libero + morbido(avanz / 0.7) * 2 * Math.PI, 0);
 
     if (!calmo) {
-      fluttua.position.y = Math.sin(t * 0.9) * 0.0018;
-      fluttua.rotation.z = Math.sin(t * 0.6) * 0.025;
+      fluttua.position.y = Math.sin(t * 0.9) * 0.0018 * libero;
+      fluttua.rotation.z = Math.sin(t * 0.6) * 0.025 * libero;
     } else {
       fluttua.position.y = 0; fluttua.rotation.z = 0;
     }
@@ -255,13 +302,23 @@ export function creaVisore(o: OpzioniVisore): Visore {
   renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); pronto = false; contenitore.classList.add('is-error'); });
 
   return {
+    impostaScena(s) {
+      racconto = s;
+      // su un campo di un altro colore la plastica trasparente si mescola col fondo (il giallo sul fucsia diventa arancio):
+      // qui la scocca resta trasparente verso l'interno ma non lascia passare il campo, così il colore è quello vero
+      guscio.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader
+        // il vuoto dietro la scocca vale mezzo grigio: lo riporto a bianco, tinto dalla plastica
+        .replace('#include <transmission_fragment>', '#include <transmission_fragment>\ntotalDiffuse += (1.0 - transmitted.a) * diffuseColor.rgb * material.transmission;')
+        .replace('#include <opaque_fragment>', 'material.transmissionAlpha = 1.0;\n#include <opaque_fragment>'); };
+      guscio.needsUpdate = true;
+      window.addEventListener('scroll', suScorrimento, { passive: true }); inquadra(); sveglia(); },
     impostaColore(nome) { coloreTarget.set(COLORI[nome]); sveglia(); },
     impostaGiro(radianti) { giroBersaglio = radianti; sveglia(); },
     stato() { return { inclinazione: { ...incl }, rotazione: { x: perno.rotation.x, y: perno.rotation.y } }; },
     distruggi() {
       cancelAnimationFrame(rafId); ro.disconnect(); io.disconnect();
       zona.removeEventListener('pointermove', suMovimento); zona.removeEventListener('pointerleave', aRiposo);
-      window.removeEventListener('blur', aRiposo); document.removeEventListener('visibilitychange', sveglia);
+      window.removeEventListener('blur', aRiposo); window.removeEventListener('scroll', suScorrimento); document.removeEventListener('visibilitychange', sveglia);
       scena.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) m.geometry.dispose(); });
       [guscio, vetro, ...circuiti].forEach((m) => m.dispose());
       pmrem.dispose(); draco.dispose(); renderer.dispose(); canvas.remove();

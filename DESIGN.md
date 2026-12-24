@@ -130,14 +130,14 @@ Rifiuti confermati: schede tutte uguali, cornici a capsula, vetro e sfocature, o
 - **Colori pieni** (fucsia, lime, giallo, azzurro): metà manifesto, fasce di testa, tessere. Il testo sopra è sempre nero.
 - **Nero**: pulsanti, barra del totale, piè di pagina, filetti di 1,5 px.
 - **Grigio foto** (`--fondo-foto`, #F1F1F1): dietro persone e oggetti scontornati. **Bianco**: dietro i disegni tecnici e nelle pagine da leggere o compilare.
-- **La regola del contatto.** Due campi dello stesso colore non si toccano mai, e un dispositivo non sta sul suo stesso colore, salvo la foto con il fondo colorato del gruppo.
+- **La regola del contatto.** Due campi dello stesso colore non si toccano mai, e un dispositivo non sta sul suo stesso colore, salvo la foto con il fondo colorato del gruppo. In home ogni VERA ha il suo campo: giallo su fucsia, fucsia su lime, lime su azzurro, azzurro su giallo.
 - **La regola dell'azione.** Sul bianco pulsanti e link sono neri. Il colore fa da pulsante solo sulla barra nera del configuratore.
 
 ## Typography
 
 - **CashMarket Bold Rounded** per titoli, prezzi, nomi; **Geist** per ciò che si legge e si usa (resta, Jacopo 24/12/2026).
 - **Titolo del manifesto**: misurato dal componente sulla parola più lunga, così nessuna parola si spezza; tetto 8rem e 13-15% dell'altezza dello schermo. Spaziatura mai sotto -0,04 em.
-- **Parola** (`.man-parola`): solo «dai!» nel negozio e «404».
+- **Parola** (`.man-parola`): «dai!» in Acquista, «ovunque!» in Dove siamo e «404». Si misura sulle lettere (`--n`).
 - I testi ufficiali non si riscrivono; tutto il resto è un'etichetta descrittiva. Mai maiuscole e minuscole mescolate nella stessa frase da manifesto.
 - Prezzi e quantità in cifre tabellari, mai a capo.
 
@@ -166,7 +166,9 @@ Campi di colore e foto: raggio 0. Pulsanti, campi, riquadri e selettori: 12 px, 
 - **SceltaCharm** e `/charm`: 72 faccine (`data/emoji.ts`, slide 44) e una frase libera fino a 40 caratteri. La frase la scrive il cliente: in pagina entra sempre come testo, mai come HTML.
 - **VideoVera**: lancio, confezione, interfaccia; muti in automatico, con pausa.
 - **Interfaccia** e **Componenti** (Come funziona): il video dentro lo schermo della foto frontale coi passaggi accanto; i nove pezzi con punto e linea sulla foto.
-- **Campagna** (home), **Confezione** e **PuntoVendita** (negozio).
+- **Scena** (home, 24/12/2026): VERA grande al centro, pay-off su due righe sotto, dato e scelta agli angoli. Scorrendo gira, si avvicina e il suo schermo nero riempie la finestra; da lì sale il film. Il testo svanisce tutto insieme prima che il modello cresca. In home non entra nulla che stia già in un'altra pagina.
+- **Luoghi**, **Persone**, **Spoiler** (Dove siamo): un luogo alla volta, foto intera, nome in una fascia col colore del manifesto che resta ferma finché passa la foto.
+- **Confezione** e **PuntoVendita** (negozio).
 - **Pulsante**: nero, rettangolare, alto almeno 52 px, senza freccia; #262626 al passaggio, #3A3A3A alla pressione, mai `scale`. Una sola azione principale per blocco.
 - **Selettore** (colori, filtro, linguette): segmenti uniti in un contorno nero, quello scelto è nero.
 - **Moduli**: etichetta sopra, bordo `--bordo-campo` di 1,5 px, errore scritto sotto il campo.
@@ -180,8 +182,8 @@ Dal 24/12/2026 il modello è la v05 (`vera-v05.glb`, Draco, 554 KB): interno, fo
 - **Curve:** uscita `cubic-bezier(.23, 1, .32, 1)`, spostamenti `cubic-bezier(.77, 0, .175, 1)`, cassetti `cubic-bezier(.32, .72, 0, 1)`.
 - **Durate:** 160 ms per gli stati (colore di pulsanti e link), 240 ms per il cambio colore della fascia, delle schede e delle viste, fino a 420 ms per cassetti ed entrate. L'uscita è più rapida dell'entrata.
 - **Molla del 3D:** vedi VERA 3D. È guidata dall'utente, quindi resta attiva col movimento ridotto.
-- **Movimenti automatici:** l'oscillazione dei charm appesi (rotazione da -4° a 5°, cicli di 4,6 s e 5,4 s sfasati) e la fluttuazione del modello 3D. Tutti si spengono col movimento ridotto (`data-movimento-automatico`, classe `motion-ridotto` su `<html>`).
-- Un solo momento costruito per pagina: in home è la firma permanente del 3D che segue il cursore; i ritratti girano da soli, con pausa, anche col movimento ridotto (Jacopo).
+- **Movimenti automatici:** la fluttuazione del modello 3D (i charm appesi della vecchia home sono stati tolti il 24/12/2026). Si spengono col movimento ridotto (`data-movimento-automatico`, classe `motion-ridotto` su `<html>`).
+- Un solo momento costruito per pagina: in home è la scena legata allo scorrimento (`impostaScena` in `vera3d.ts`), che col movimento ridotto o senza WebGL non parte e lascia modello e film uno sotto l'altro; i ritratti, in «Dove siamo», girano da soli, con pausa, anche col movimento ridotto (Jacopo).
 - **Vibrazione (Rifinitura):** quando si aggiunge un prodotto, il contatore del carrello e, a cassetto aperto, la miniatura appena aggiunta danno un breve «bzz» come il dispositivo: scossa orizzontale di ±2 px con rotazione di ±1,5°, 380 ms, mai `scale` (Web Animations in `Base.astro`). Col movimento ridotto niente scossa: il contatore lampeggia di fucsia per 700 ms.
 - **Passaggio tra le pagine (Rifinitura):** View Transitions tra documenti, senza JavaScript (`@view-transition` in `global.css`). La testata resta ferma; la pagina vecchia svanisce in 160 ms, la nuova sale di 14 px e si mette a fuoco da una sfocatura di 4 px in 360 ms. Col movimento ridotto solo dissolvenza. Solo Chrome ed Edge; altrove cambio diretto.
 - **Domande che si aprono (Rifinitura):** l'altezza della risposta passa da 0 ad auto in 320 ms con la curva d'uscita (`::details-content`, `interpolate-size`). È guidata dal clic, quindi resta col movimento ridotto; senza supporto la risposta compare di colpo.

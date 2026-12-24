@@ -1,0 +1,64 @@
+---
+/**
+ * Le dodici persone con VERA: girano da sole in cerchio, foto attaccate (29/11/2026, richiesta di Jacopo; dal 24/12/2026 stanno in «Dove siamo»).
+ * Due copie della fila; la seconda è solo visiva (aria-hidden). Gira anche col movimento ridotto (scelta di Jacopo);
+ * si ferma al passaggio del mouse, col Tab e col pulsante di pausa.
+ */
+import Foto from '../Foto.astro';
+import { colore } from '../../data/vera';
+import { PERSONE } from '../../data/persone';
+---
+  <section class="persone" aria-labelledby="h-persone" data-giro>
+    <h2 id="h-persone" class="sr">Persone con VERA in mano</h2>
+    <div class="persone-giro">
+      <div class="persone-nastro">
+        {[0, 1].map((copia) => (
+          <ul class="persone-fila" aria-hidden={copia === 1 ? 'true' : undefined}>
+            {PERSONE.map((p) => (
+              <li style={`--c:${colore(p.colore).hex}`}>
+                <Foto nome={p.foto} alt={copia === 1 ? '' : p.alt} sizes="(max-width: 760px) 62vw, 25vw" subito />
+                <span class="persone-colore" aria-hidden="true">{colore(p.colore).nome}</span>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+      <button type="button" class="persone-pausa" data-giro-comando aria-label="Ferma i ritratti" data-in-corso="true">
+        <svg class="persone-pausa-avvia" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M8 5.2v13.6L18.6 12z" /></svg>
+        <svg class="persone-pausa-ferma" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4.2" height="14" rx="1" /><rect x="13.8" y="5" width="4.2" height="14" rx="1" /></svg>
+      </button>
+    </div>
+  </section>
+
+<style>
+  .persone { overflow: hidden; }
+  .persone-giro { position: relative; }
+  .persone-nastro { display: flex; width: max-content; animation: persone-giro var(--giro-durata, 80s) linear infinite; }
+  .persone-fila { display: flex; list-style: none; margin: 0; padding: 0; }
+  .persone-fila li { flex: none; width: clamp(230px, 25vw, 480px); background: var(--fondo-foto); }
+  .persone-fila img { display: block; width: 100%; aspect-ratio: 5 / 6; object-fit: cover; object-position: 50% 0; }
+  .persone-colore { display: block; padding: 14px 20px 18px; background: var(--c); font: 700 clamp(1.5rem, 2.4vw, 2.5rem)/1 var(--f-titoli); letter-spacing: -0.03em; }
+  @keyframes persone-giro { to { transform: translateX(-50%); } }
+  .persone-giro:hover .persone-nastro, .persone-giro:focus-within .persone-nastro,
+  .persone[data-fermo] .persone-nastro { animation-play-state: paused; }
+  .persone-pausa {
+    position: absolute; right: var(--margine); top: 16px; width: 44px; height: 44px; border: 0; border-radius: var(--r);
+    display: grid; place-items: center; background: var(--nero); color: var(--bianco); cursor: pointer; transition: background-color 160ms ease;
+  }
+  .persone-pausa:hover { background: #3a3a3a; }
+  .persone-pausa:focus-visible { outline: 2px solid var(--nero); outline-offset: 3px; }
+  .persone-pausa svg { width: 20px; height: 20px; fill: currentColor; }
+  .persone-pausa[data-in-corso='true'] .persone-pausa-avvia, .persone-pausa[data-in-corso='false'] .persone-pausa-ferma { display: none; }
+</style>
+
+<script>
+  // ---- ritratti: pulsante di pausa del giro continuo ----
+  document.querySelectorAll<HTMLElement>('[data-giro]').forEach((sez) => {
+    const b = sez.querySelector<HTMLButtonElement>('[data-giro-comando]');
+    b?.addEventListener('click', () => {
+      const fermo = sez.toggleAttribute('data-fermo');
+      b.dataset.inCorso = String(!fermo);
+      b.setAttribute('aria-label', fermo ? 'Fai girare i ritratti' : 'Ferma i ritratti');
+    });
+  });
+</script>

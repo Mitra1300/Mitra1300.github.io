@@ -3,17 +3,17 @@
  * Testa delle pagine interne (24/12/2026, direzione «Manifesto»).
  * Con una foto è un manifesto a tutta larghezza; senza foto (pagine da compilare o da leggere) è una fascia di colore bassa,
  * titolo a sinistra e testo a destra, così il contenuto arriva subito.
- * `parola` è il richiamo gigante sopra il titolo: lo usa solo il negozio («dai!», richiesta di Jacopo).
+ * `parola` è il richiamo gigante sopra il titolo: lo usano il negozio («dai!»), «Dove siamo» («ovunque!») e la 404. Con `risposta` lo legge anche il lettore di schermo.
  * Lo slot riceve paragrafo e pulsante.
  */
 import Manifesto from './Manifesto.astro';
 import type { NomeFoto } from '../data/foto';
-interface Props { titolo: string; parola?: string; colore?: string; foto?: NomeFoto; alt?: string; modo?: 'riempi' | 'intero'; pos?: string; fondo?: string; inverti?: boolean; altezza?: 'schermo' | 'medio'; tetto?: number }
-const { titolo, parola, colore = '#f1f1f1', foto, tetto, ...resto } = Astro.props;
+interface Props { titolo: string; parola?: string; risposta?: boolean; colore?: string; foto?: NomeFoto; alt?: string; modo?: 'riempi' | 'intero'; pos?: string; fondo?: string; inverti?: boolean; altezza?: 'schermo' | 'medio'; tetto?: number }
+const { titolo, parola, risposta = false, colore = '#f1f1f1', foto, tetto, ...resto } = Astro.props;
 ---
 {foto ? (
   <Manifesto livello="h1" titolo={titolo} colore={colore} foto={foto} tetto={parola ? 2.75 : tetto} subito data-testa idTitolo="testa-titolo" {...resto}>
-    {parola && <p slot="prima" class="man-parola" aria-hidden="true">{parola}</p>}
+    {parola && <p slot="prima" class="man-parola" style={`--n:${parola.length}`} aria-hidden={risposta ? undefined : 'true'}>{parola}</p>}
     <slot />
   </Manifesto>
 ) : (

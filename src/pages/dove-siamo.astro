@@ -1,0 +1,20 @@
+---
+/**
+ * «Dove siamo» (24/12/2026, richiesta di Jacopo): i manifesti e le campagne, prima nella home.
+ * La risposta gigante è «ovunque!», come «dai!» in Acquista.
+ * 1. la fermata, con la riga ufficiale sui luoghi (testi.md); 2. gli altri luoghi, uno alla volta; 3. le persone; 4. «Spoiler» sui social.
+ */
+import Base from '../layouts/Base.astro';
+import TestaPagina from '../components/TestaPagina.astro';
+import Luoghi from '../components/dove-siamo/Luoghi.astro';
+import Persone from '../components/dove-siamo/Persone.astro';
+import Spoiler from '../components/dove-siamo/Spoiler.astro';
+---
+<Base titolo="Dove siamo: i manifesti e le campagne di VERA" descrizione="I manifesti di VERA in metro, alle fermate, nelle stazioni e nei centri commerciali, e la campagna «Spoiler» sui social." attiva="dove-siamo">
+  <TestaPagina parola="ovunque!" risposta titolo="Dove siamo" colore="var(--azzurro)" altezza="schermo" foto="camp-pensilina" pos="66% 50%" alt="Pensilina dell’autobus in città: il manifesto fucsia con la frase «Non ho niente, davvero.»">
+    <p>Metro, fermate di bus e tram, centri commerciali, stazioni: dove la gente attende e ha tempo di guardare.</p>
+  </TestaPagina>
+  <Luoghi />
+  <Persone />
+  <Spoiler />
+</Base>

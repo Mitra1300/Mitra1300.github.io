@@ -1,178 +1,142 @@
 ---
 /**
- * Home. Rifatta il 24/12/2026 nella direzione «Manifesto» scelta da Jacopo: ogni schermata è un manifesto della campagna.
- * 1. VERA in 3D, grande, col pay-off e la scelta del colore: un solo modello in tutta la pagina (24/12/2026, richiesta di Jacopo:
- *    il 3D compariva due volte); 2. il film di lancio; 3. le dodici persone della presentazione, in giro continuo;
- * 4. la filosofia (il «what if» ufficiale); 5. la campagna (components/home/Campagna.astro); 6. il logo gigante con i charm appesi.
- * Restano le richieste di Jacopo: 3D in alto e pay-off grande (28/11), ritratti che girano da soli con la pausa e foto attaccate (29/11),
- * un bottone per azione, nessun effetto sulle scritte (05/12). Immagini dell'ultima presentazione (src/data/foto.ts).
+ * Home (24/12/2026, seconda versione: «ha troppa roba», «non voglio cose che ci sono in altre schermate», «mi piaceva di più il modello centrale»).
+ * Una scena sola: VERA grande al centro su un campo di colore, il pay-off su due righe sotto. Scorrendo il modello gira su sé stesso,
+ * si avvicina e il suo schermo nero riempie la finestra; da quel nero sale il film di lancio, che vive solo qui.
+ * Tutto il resto sta nelle altre pagine: campagna e persone in «Dove siamo», filosofia in «Chi siamo», interazione in «Come funziona».
+ * Il campo non ha mai il colore del dispositivo (DESIGN.md, regola del contatto): a ogni VERA il suo campo.
+ * Senza WebGL o col movimento ridotto la scena non si allunga: resta ferma e il film segue subito.
  */
 import Base from '../layouts/Base.astro';
-import Manifesto from '../components/Manifesto.astro';
-import Foto from '../components/Foto.astro';
 import Vera3D from '../components/Vera3D.astro';
 import VideoVera from '../components/VideoVera.astro';
-import Campagna from '../components/home/Campagna.astro';
-import Logo from '../components/Logo.astro';
-import { COLORI, PREZZI, colore, euro } from '../data/vera';
-import { PERSONE } from '../data/persone';
+import { COLORI, PREZZI, colore, euro, type IdColore } from '../data/vera';
 
-const INIZIALE = COLORI.find((c) => c.id === 'lime')!;
-// testi ufficiali (VERA_libreria/06_testi/testi.md)
-const WHAT_IF = 'E se si potesse conoscere la reale intenzione dietro ogni messaggio?';
-const INTERAZIONE = 'L’interazione è corporea, inequivocabile e priva di filtri: si scelgono i propri contatti facendo scorrere una rotella fisica. Durante la registrazione vocale, il dispositivo legge i parametri tratti direttamente dai polpastrelli, che si devono obbligatoriamente posizionare all’interno di appositi incavi.';
+const CAMPO: Record<IdColore, IdColore> = { giallo: 'fucsia', fucsia: 'lime', lime: 'azzurro', azzurro: 'giallo' };
+const INIZIALE = colore('giallo');
 ---
 <Base titolo="VERA: il dispositivo che manda il corpo insieme alla voce" descrizione="Tieni VERA in mano mentre registri un vocale: legge battito, sudorazione, pressione e tremori e li invia con la tua voce. Quattro colori traslucidi.">
-  <!-- 1. il 3D reagisce al cursore su tutto il manifesto; i nomi dei colori cambiano insieme modello, campo, foto di riserva e link -->
-  <Manifesto livello="p" titolo="non per dire, ma per davvero" colore={INIZIALE.hex} altezza="schermo" id="hero" data-scelta-colore>
-    <div slot="immagine" class="hero-modello"><Vera3D colore={INIZIALE.id} zona="hero" /></div>
-    <h1 class="hero-h1">Il dispositivo che manda il tuo corpo insieme alla tua voce</h1>
-    <!-- riga ufficiale della campagna (testi.md, manifesto 4) -->
-    <p>Vera confronta le parole che usi con quello che senti. Lo tieni in mano mentre registri un vocale. <span class="prezzo">{euro(PREZZI.dispositivo)}</span>.</p>
-    <div class="schede-colore hero-colori" id="colori" role="group" aria-label="Colore di VERA">
-      {COLORI.map((c) => (
-        <button type="button" class="scheda-colore" data-colore={c.id} data-hex={c.hex} data-nome={c.nome} aria-pressed={c.id === INIZIALE.id ? 'true' : 'false'}>{c.nome}</button>
-      ))}
+  <section class="scena" id="scena" data-scena aria-label="VERA" style={`--c:${colore(CAMPO[INIZIALE.id]).hex};--v:${INIZIALE.hex}`}>
+    <div class="scena-palco" id="palco">
+      <Vera3D colore={INIZIALE.id} zona="palco" class="scena-modello" />
+      <div class="scena-testo" data-scena-testo>
+        <p class="scena-payoff"><span>non per dire,</span> <span>ma per davvero</span></p>
+        <div class="scena-cosa">
+          <h1>Il dispositivo che manda il tuo corpo insieme alla tua voce</h1>
+          <p class="prezzo">{euro(PREZZI.dispositivo)}</p>
+        </div>
+        <div class="scena-scelta">
+          <div class="schede-colore scena-colori" role="group" aria-label="Colore di VERA">
+            {COLORI.map((c) => (
+              <button type="button" class="scheda-colore" data-colore={c.id} data-hex={c.hex} data-campo={colore(CAMPO[c.id]).hex} data-nome={c.nome} aria-pressed={c.id === INIZIALE.id ? 'true' : 'false'}>{c.nome}</button>
+            ))}
+          </div>
+          <a class="pulsante" href={`/vera-${INIZIALE.id}`} data-link-colore><span>Vedi VERA <span data-nome-link>{INIZIALE.nome}</span></span></a>
+        </div>
+      </div>
+      <div class="scena-buio" data-scena-buio aria-hidden="true"></div>
     </div>
-    <a class="pulsante" href={`/vera-${INIZIALE.id}`} data-link-colore><span>Vedi VERA <span data-nome-link>{INIZIALE.nome}</span></span></a>
-  </Manifesto>
+  </section>
 
-  <!-- 2. il film di lancio, intero e a tutta larghezza. Finisce su un campo fucsia: le strisce bianche lo staccano dalla hero, che può essere fucsia -->
   <section class="film" aria-labelledby="h-film">
     <h2 id="h-film" class="sr">Il film di lancio</h2>
     <div class="film-schermo">
       <VideoVera nome="lancio" audio etichetta="Film di lancio di VERA: messaggi colorati che si accavallano, poi il dispositivo giallo e il logo su fondo fucsia" />
     </div>
   </section>
-
-  <!-- 3. Le persone con VERA: girano da sole in cerchio, foto attaccate (29/11/2026).
-       Due copie della fila; la seconda è solo visiva (aria-hidden). Gira anche col movimento ridotto (scelta di Jacopo);
-       si ferma al passaggio del mouse, col Tab e col pulsante di pausa. -->
-  <section class="persone" aria-labelledby="h-persone" data-giro>
-    <h2 id="h-persone" class="sr">Persone con VERA in mano</h2>
-    <div class="persone-giro">
-      <div class="persone-nastro">
-        {[0, 1].map((copia) => (
-          <ul class="persone-fila" aria-hidden={copia === 1 ? 'true' : undefined}>
-            {PERSONE.map((p) => (
-              <li style={`--c:${colore(p.colore).hex}`}>
-                <Foto nome={p.foto} alt={copia === 1 ? '' : p.alt} sizes="(max-width: 760px) 62vw, 25vw" subito />
-                <span class="persone-colore" aria-hidden="true">{colore(p.colore).nome}</span>
-              </li>
-            ))}
-          </ul>
-        ))}
-      </div>
-      <button type="button" class="persone-pausa" data-giro-comando aria-label="Ferma i ritratti" data-in-corso="true">
-        <svg class="persone-pausa-avvia" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M8 5.2v13.6L18.6 12z" /></svg>
-        <svg class="persone-pausa-ferma" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4.2" height="14" rx="1" /><rect x="13.8" y="5" width="4.2" height="14" rx="1" /></svg>
-      </button>
-    </div>
-  </section>
-
-  <!-- 4. filosofia -->
-  <Manifesto titolo={WHAT_IF} idTitolo="h-cosa" colore="var(--giallo)" tetto={4.75} altezza="schermo" foto="campo" pos="50% 62%" alt="Quattro ragazzi su un campo da gioco, con le VERA azzurre e gialle agganciate alle borse">
-    <p>{INTERAZIONE}</p>
-    <a class="pulsante" href="/come-funziona">Leggi come funziona</a>
-  </Manifesto>
-
-  <!-- 5. la campagna: comincia con un campo azzurro e finisce con uno fucsia -->
-  <Campagna />
-
-  <!-- 6. il logo chiude la pagina; i charm traslucidi pendono dall'alto, nella fascia libera tra le lettere -->
-  <div class="chiusura">
-    <div class="chiusura-logo" aria-hidden="true"><Logo /></div>
-    <img class="charm-oscilla charm-a" src="/img/charm-vere/charm-1-traslucido.webp" alt="Charm traslucido con la targhetta «La voce finge, il corpo confessa»" width="620" height="718" loading="lazy" decoding="async" data-movimento-automatico />
-    <img class="charm-oscilla charm-b" src="/img/charm-vere/charm-3-traslucido.webp" alt="Charm azzurro traslucido, scettico, con la targhetta «Scegli di essere chi sei»" width="614" height="718" loading="lazy" decoding="async" data-movimento-automatico />
-  </div>
 </Base>
 
 <style>
-  .hero-modello { position: absolute; inset: clamp(8px, 2vw, 32px); }
-  /* il pay-off sta su due righe intere, come nei manifesti: «ma per davvero» è largo 6,9 volte il corpo */
-  :global(#hero .man-titolo) { font-size: min(calc(100cqi / 7.05), 8rem); }
-  .hero-h1 { font: 600 clamp(1.125rem, 1.7vw, 1.5rem)/1.2 var(--f-testo); letter-spacing: -0.01em; text-wrap: balance; }
+  .scena { --palco: calc(100svh - var(--testata-reale, var(--testata))); --tuffo: 130svh; position: relative; background: var(--c); transition: background-color 240ms ease; }
+  .scena-palco { position: sticky; top: var(--testata-reale, var(--testata)); height: var(--palco); min-height: 460px; overflow: hidden; }
+  /* la scena si allunga solo quando c'è il 3D e il movimento è permesso: prima il tuffo, poi un tratto nero da cui sale il film */
+  .scena.is-lunga { height: calc(var(--palco) + var(--tuffo) + 60svh); }
+  .scena.is-lunga + .film { margin-top: -55svh; }
 
-  /* i quattro nomi restano su una riga anche a 320 px: corpo e spazi seguono la larghezza della colonna.
-     Un link a #colori porta in cima alla pagina, così si vede anche il modello */
-  .hero-colori { flex-wrap: nowrap; scroll-margin-top: 100svh; }
-  .hero-colori .scheda-colore { min-height: 48px; padding-inline: min(2.6cqi, 24px); font-size: min(5.4cqi, clamp(1.125rem, 1.6vw, 1.5rem)); }
-  .hero-colori .scheda-colore[aria-pressed='true'] { color: var(--c); }
-  /* finestre basse: si stringono pay-off e spazi, tutto resta nel primo schermo */
-  @media (min-width: 761px) and (max-height: 720px) {
-    :global(#hero .man-titolo) { font-size: min(calc(100cqi / 7.05), 11svh); }
-    :global(#hero .man-testo) { gap: 12px; }
+  .scena-palco :global(.scena-modello) { position: absolute; inset: 0; }
+  /* la foto di riserva sta nella stessa fascia del modello, sopra il testo */
+  .scena-palco :global(.scena-modello .vera3d-foto) { height: calc(100% - var(--alto-testo, 46%)); }
+
+  .scena-testo {
+    position: absolute; inset: auto 0 0; padding: 0 var(--margine) clamp(20px, 4svh, 44px); pointer-events: none;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 24px clamp(24px, 3vw, 56px);
   }
-  /* al telefono la scelta del colore sale subito sotto il pay-off, vicino al modello */
-  @media (max-width: 760px) {
-    :global(#hero .man-foto) { height: 39svh; }
-    :global(#hero .man-colore) { padding-bottom: 24px; }
-    :global(#hero .man-testo) { gap: 12px; }
-    :global(#hero .man-titolo) { order: -2; }
-    .hero-colori { order: -1; }
+  .scena-testo > * { pointer-events: auto; }
+  .scena-payoff { grid-column: 2; grid-row: 1; margin: 0; text-align: center; font: 700 min(7.4vw, 13.5svh, 10rem)/0.86 var(--f-titoli); letter-spacing: -0.04em; pointer-events: none; }
+  .scena-payoff span { display: block; white-space: nowrap; }
+  .scena-cosa { grid-column: 1; grid-row: 1; display: grid; gap: 10px; }
+  .scena-cosa h1 { max-width: 17em; font: 600 clamp(1.0625rem, 1.45vw, 1.5rem)/1.2 var(--f-testo); letter-spacing: -0.01em; text-wrap: balance; }
+  .scena-cosa p { margin: 0; font-weight: 500; font-size: clamp(1rem, 1.2vw, 1.25rem); }
+  .scena-scelta { grid-column: 3; grid-row: 1; display: grid; justify-items: end; gap: 14px; }
+  .scena-colori { flex-wrap: nowrap; margin-right: 0; }
+  .scena-colori .scheda-colore { min-height: 44px; padding-inline: 0.55em; font-size: clamp(1rem, 1.3vw, 1.5rem); }
+  .scena-colori .scheda-colore[aria-pressed='true'] { color: var(--v); }
+  .scena-buio { position: absolute; inset: 0; background: var(--nero); opacity: 0; pointer-events: none; }
+
+  .film { position: relative; z-index: 1; background: var(--nero); min-height: calc(100svh - var(--testata-reale, var(--testata))); display: grid; place-items: center; }
+  .film-schermo { width: min(100%, calc((100svh - var(--testata-reale, var(--testata))) * 16 / 9)); aspect-ratio: 16 / 9; }
+
+  /* sotto i 1100 px le tre colonne non ci stanno: tutto al centro, uno sotto l'altro */
+  @media (max-width: 1100px) {
+    .scena-testo { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; text-align: center; }
+    .scena-testo > * { grid-column: 1; grid-row: auto; }
+    .scena-payoff { font-size: min(calc((100vw - 2 * var(--margine)) / 7.4), 11svh); }
+    .scena-cosa { justify-items: center; gap: 4px; }
+    .scena-scelta { justify-items: center; gap: 12px; }
+    .scena-colori { margin-right: 0; }
+    .scena-colori .scheda-colore { padding-inline: min(2.4vw, 20px); font-size: min(4.6vw, 1.375rem); }
   }
-
-  /* ---------- 2. film ---------- */
-  .film { padding-block: var(--margine); }
-  .film-schermo { aspect-ratio: 16 / 9; }
-
-  /* ---------- 3. persone ---------- */
-  /* il nastro contiene due copie identiche e scorre di metà della sua larghezza, poi riparte da capo senza scatto */
-  /* il margine bianco stacca i nomi dei colori, che scorrono, dal campo giallo che segue */
-  .persone { overflow: hidden; margin-bottom: var(--margine); }
-  .persone-giro { position: relative; }
-  .persone-nastro { display: flex; width: max-content; animation: persone-giro var(--giro-durata, 80s) linear infinite; }
-  .persone-fila { display: flex; list-style: none; margin: 0; padding: 0; }
-  .persone-fila li { flex: none; width: clamp(230px, 25vw, 480px); background: var(--fondo-foto); }
-  .persone-fila img { display: block; width: 100%; aspect-ratio: 5 / 6; object-fit: cover; object-position: 50% 0; }
-  .persone-colore { display: block; padding: 14px 20px 18px; background: var(--c); font: 700 clamp(1.5rem, 2.4vw, 2.5rem)/1 var(--f-titoli); letter-spacing: -0.03em; }
-  @keyframes persone-giro { to { transform: translateX(-50%); } }
-  .persone-giro:hover .persone-nastro, .persone-giro:focus-within .persone-nastro,
-  .persone[data-fermo] .persone-nastro { animation-play-state: paused; }
-  .persone-pausa {
-    position: absolute; right: var(--margine); top: 16px; width: 44px; height: 44px; border: 0; border-radius: var(--r);
-    display: grid; place-items: center; background: var(--nero); color: var(--bianco); cursor: pointer; transition: background-color 160ms ease;
-  }
-  .persone-pausa:hover { background: #3a3a3a; }
-  .persone-pausa:focus-visible { outline: 2px solid var(--nero); outline-offset: 3px; }
-  .persone-pausa svg { width: 20px; height: 20px; fill: currentColor; }
-  .persone-pausa[data-in-corso='true'] .persone-pausa-avvia, .persone-pausa[data-in-corso='false'] .persone-pausa-ferma { display: none; }
-
-  /* ---------- 6. logo e charm ---------- */
-  .chiusura { position: relative; background: var(--lime); padding: clamp(150px, 17vw, 300px) var(--margine) clamp(28px, 4vw, 64px); overflow: hidden; }
-  .chiusura-logo :global(svg) { display: block; width: 100%; height: auto; }
-  .charm-oscilla { position: absolute; top: -2%; height: auto; transform-origin: 50% 0; }
-  .charm-a { left: 31%; width: clamp(110px, 17vw, 300px); animation: oscilla 4.6s ease-in-out infinite; }
-  .charm-b { right: 8%; width: clamp(100px, 15vw, 260px); animation: oscilla 5.4s ease-in-out -1.8s infinite; }
-  @keyframes oscilla { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
 </style>
 
 <script>
-  // ---- ritratti: pulsante di pausa del giro continuo ----
-  document.querySelectorAll<HTMLElement>('[data-giro]').forEach((sez) => {
-    const b = sez.querySelector<HTMLButtonElement>('[data-giro-comando]');
-    b?.addEventListener('click', () => {
-      const fermo = sez.toggleAttribute('data-fermo');
-      b.dataset.inCorso = String(!fermo);
-      b.setAttribute('aria-label', fermo ? 'Fai girare i ritratti' : 'Ferma i ritratti');
-    });
-  });
+  import type { Visore } from '../scripts/vera3d';
+  type ConVisore = HTMLElement & { visore?: Visore };
+  const scena = document.querySelector<HTMLElement>('[data-scena]')!;
+  const palco = scena.querySelector<HTMLElement>('.scena-palco')!;
+  const testo = scena.querySelector<HTMLElement>('[data-scena-testo]')!;
+  const buio = scena.querySelector<HTMLElement>('[data-scena-buio]')!;
+  const el = scena.querySelector<ConVisore>('[data-vera3d]')!;
 
-  // ---- scelta del colore: cambia insieme il campo, il modello 3D, la foto di riserva, il nome e il link ----
-  type ConVisore = HTMLElement & { visore?: { impostaColore(n: string): void } };
-  const hero = document.querySelector<HTMLElement>('[data-scelta-colore]');
-  hero?.querySelectorAll<HTMLButtonElement>('[data-colore][aria-pressed]').forEach((b, _, tutti) => {
-    b.addEventListener('click', () => {
-      const { colore, hex, nome } = b.dataset as { colore: string; hex: string; nome: string };
-      tutti.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      hero.style.setProperty('--c', hex);
-      hero.querySelector('[data-nome-link]')!.textContent = nome;
-      hero.querySelector<HTMLAnchorElement>('[data-link-colore]')!.href = `/vera-${colore}`;
-      const el = hero.querySelector<ConVisore>('[data-vera3d]');
-      el?.visore?.impostaColore(colore);
-      // se il 3D non c'è (niente WebGL), la foto di riserva prende il colore scelto
-      const foto = el?.querySelector<HTMLImageElement>('.vera3d-foto');
-      if (foto) { foto.src = `/img/render/${colore}-front34.webp`; foto.alt = `VERA ${nome.toLowerCase()}, vista di tre quarti`; }
+  // ---- scelta del colore: cambia insieme il campo, il modello, la foto di riserva, il nome e il link ----
+  const tasti = scena.querySelectorAll<HTMLButtonElement>('[data-colore][aria-pressed]');
+  tasti.forEach((b) => b.addEventListener('click', () => {
+    const { colore, hex, campo, nome } = b.dataset as { colore: 'azzurro' | 'fucsia' | 'giallo' | 'lime'; hex: string; campo: string; nome: string };
+    tasti.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    scena.style.setProperty('--c', campo);
+    scena.style.setProperty('--v', hex);
+    scena.querySelector('[data-nome-link]')!.textContent = nome;
+    scena.querySelector<HTMLAnchorElement>('[data-link-colore]')!.href = `/vera-${colore}`;
+    el.visore?.impostaColore(colore);
+    const foto = el.querySelector<HTMLImageElement>('.vera3d-foto');
+    if (foto) { foto.src = `/img/render/${colore}-front34.webp`; foto.alt = `VERA ${nome.toLowerCase()}, vista di tre quarti`; }
+  }));
+
+  // ---- la fascia del modello è quella che il testo lascia libera ----
+  const misura = () => scena.style.setProperty('--alto-testo', `${testo.offsetHeight}px`);
+  misura();
+  new ResizeObserver(misura).observe(testo);
+
+  // ---- la scena: rotazione, avvicinamento, buio ----
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)');
+  const tratto = (x: number, a: number, b: number) => Math.max(0, Math.min(1, (x - a) / (b - a)));
+  function prepara() {
+    const visore = el.visore;
+    if (!visore || el.classList.contains('is-error')) return;
+    const allunga = () => scena.classList.toggle('is-lunga', !calmo.matches && !el.classList.contains('is-error'));
+    allunga();
+    calmo.addEventListener('change', allunga);
+    new MutationObserver(allunga).observe(el, { attributes: true, attributeFilter: ['class'] });
+    visore.impostaScena({
+      area: () => ({ alto: 0, altezza: Math.max(120, testo.offsetTop) }),
+      avanzamento: () => (scena.classList.contains('is-lunga') ? (palco.offsetTop / (innerHeight * 1.3)) : 0),
+      // il testo svanisce tutto insieme prima che il modello cresca: il 3D non lo copre mai
+      suPasso: (p) => {
+        const via = tratto(p, 0.03, 0.13);
+        testo.style.opacity = String(1 - via);
+        testo.style.visibility = via === 1 ? 'hidden' : '';
+        buio.style.opacity = String(tratto(p, 0.86, 0.97));
+      },
     });
-  });
+  }
+  if (el.visore) prepara(); else el.addEventListener('vera3d:creato', prepara, { once: true });
 </script>

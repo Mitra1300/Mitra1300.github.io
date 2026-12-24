@@ -190,7 +190,7 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 .man-testo { display: grid; gap: clamp(14px, 1.6vw, 22px); justify-items: start; margin-top: auto; }
 /* CashMarket è largo circa 0,62 em a lettera: la parola più lunga riempie la colonna senza spezzarsi */
 .man-titolo { margin: 0; font: 700 min(calc(100cqi / (var(--lettere) * 0.64)), var(--tetto, 8rem), var(--alto, 15svh))/0.92 var(--f-titoli); letter-spacing: -0.04em; text-wrap: balance; }
-.man-parola { margin: 0 0 -0.02em; font: 700 min(38cqi, 40svh, 20rem)/0.86 var(--f-titoli); letter-spacing: -0.04em; }
+.man-parola { margin: 0 0 -0.02em; font: 700 min(38cqi, calc(100cqi / (var(--n, 4) * 0.6)), 40svh, 20rem)/0.86 var(--f-titoli); letter-spacing: -0.04em; }
 .man-testo p:not(.man-titolo, .man-parola) { margin: 0; max-width: 44ch; font-size: clamp(1.0625rem, 1.35vw, 1.25rem); line-height: 1.42; font-weight: 500; }
 @media (max-width: 760px) {
   .man { grid-template-columns: minmax(0, 1fr); min-height: 0; }

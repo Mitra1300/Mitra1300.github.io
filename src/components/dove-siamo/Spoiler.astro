@@ -1,9 +1,7 @@
 ---
 /**
- * La campagna di VERA nella home (24/12/2026): prima i manifesti nei luoghi di attesa, poi «Spoiler» sui social.
- * Sta tra un campo giallo e la chiusura lime col logo: per questo comincia con un campo azzurro e finisce con uno fucsia.
- * Testi: quelli tra virgolette e la riga sui luoghi vengono da VERA_libreria/06_testi/testi.md; gli altri sono etichette descrittive.
- * Le percentuali dei manifesti non hanno fonte: non compaiono nei testi né negli alt.
+ * «Spoiler», la campagna sui social: chiude la pagina «Dove siamo» (24/12/2026, prima stava nella home).
+ * Testi: quelli tra virgolette vengono da VERA_libreria/06_testi/testi.md; gli altri sono etichette descrittive.
  */
 import Foto from '../Foto.astro';
 import Segno from '../Segno.astro';
@@ -26,35 +24,7 @@ const CHI: Record<string, string> = {
 };
 const DA_SCOPRIRE = SPOILER.filter((s) => s.poster !== DI_GRUPPO);
 ---
-<!-- 1. Luoghi di attesa: le foto sono 16:9 e stanno bordo a bordo, una grandissima e le altre di misure diverse -->
-<section class="attesa" aria-labelledby="h-attesa">
-  <div class="attesa-apre">
-    <div class="campo-pieno campo-azzurro">
-      <Segno />
-      <div class="campo-testo">
-        <h2 id="h-attesa" class="campo-titolo">La campagna nei luoghi di attesa</h2>
-        <p>Metro, fermate di bus e tram, centri commerciali, stazioni: dove la gente attende e ha tempo di guardare.</p>
-      </div>
-    </div>
-    <div class="scatto"><Foto nome="camp-metro" alt="Stazione della metro: sopra quattro sedili vuoti, il manifesto lime con la frase «Tutto bene, grazie!»" sizes="(max-width: 1000px) 100vw, 62vw" /></div>
-  </div>
-
-  <div class="scatto scatto-pensilina"><Foto nome="camp-pensilina" alt="Pensilina dell’autobus in città: il manifesto fucsia con la frase «Non ho niente, davvero.»" sizes="(max-width: 760px) 125vw, 100vw" /></div>
-
-  <!-- la foto larga è il doppio delle altre due: impilate, fanno esattamente la sua altezza senza tagli -->
-  <div class="attesa-tre">
-    <div class="scatto scatto-treno"><Foto nome="camp-treno" alt="Banchina con il treno in arrivo: il manifesto giallo con la frase «Cinque minuti e arrivo!»" sizes="(max-width: 760px) 125vw, 67vw" /></div>
-    <div class="scatto"><Foto nome="camp-autobus" alt="Interno di un autobus: sullo schermo in alto, il manifesto azzurro con la frase «Lunedì inizio sul serio!»" sizes="(max-width: 760px) 100vw, 34vw" /></div>
-    <div class="scatto"><Foto nome="camp-centro" alt="Centro commerciale: sopra le vetrine, il manifesto giallo con la frase «Cinque minuti e arrivo!»" sizes="(max-width: 760px) 100vw, 34vw" /></div>
-  </div>
-
-  <div class="attesa-due">
-    <div class="scatto scatto-galleria"><Foto nome="camp-galleria" alt="Galleria di negozi: tre manifesti in fila, quello azzurro con la frase «Lunedì inizio sul serio!» e uno con una VERA gialla in mano" sizes="(max-width: 760px) 125vw, 64vw" /></div>
-    <div class="scatto scatto-ascensore"><Foto nome="camp-ascensore" alt="Interno di un ascensore: il manifesto fucsia con la frase «Non ho niente da mettermi»" sizes="(max-width: 760px) 178vw, 64vw" /></div>
-  </div>
-</section>
-
-<!-- 2. «Spoiler»: esempio completo, poi i poster da scoprire (o i video), poi i telefoni e il campo fucsia -->
+<!-- «Spoiler»: esempio completo, poi i poster da scoprire (o i video), poi i telefoni e il campo fucsia -->
 <section class="spoiler" aria-labelledby="h-spoiler">
   <div class="spoiler-apre">
     <div class="spoiler-testo">
@@ -111,22 +81,13 @@ const DA_SCOPRIRE = SPOILER.filter((s) => s.poster !== DI_GRUPPO);
     display: flex; flex-direction: column; justify-content: space-between; gap: 24px;
     padding: clamp(24px, 3vw, 56px) var(--margine); color: var(--nero);
   }
-  .campo-azzurro { background: var(--azzurro); }
   .campo-fucsia { background: var(--fucsia); }
   /* il titolo si misura sulla colonna che lo contiene */
   .campo-testo, .spoiler-testo { container-type: inline-size; }
   .campo-titolo { margin: 0; font: 700 clamp(2rem, 13cqi, 5.5rem)/0.95 var(--f-titoli); letter-spacing: -0.04em; text-wrap: balance; }
   .campo-titolo + p { margin: clamp(12px, 1.4vw, 20px) 0 0; max-width: 44ch; font-size: clamp(1.0625rem, 1.3vw, 1.25rem); line-height: 1.4; font-weight: 500; }
 
-  /* ---------- 1. luoghi di attesa ---------- */
-  .attesa-apre { display: grid; grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); }
-  .attesa-tre { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
-  .scatto-treno { grid-row: span 2; }
-  /* 16:9 accanto a un quadrato: stessa altezza. Il quadrato toglie solo le pareti vuote dell'ascensore */
-  .attesa-due { display: grid; grid-template-columns: minmax(0, 16fr) minmax(0, 9fr); }
-  .scatto-ascensore { aspect-ratio: 1; --pos: 64% 50%; }
-
-  /* ---------- 2. spoiler ---------- */
+  /* ---------- spoiler ---------- */
   .spoiler { background: var(--bianco); }
   .spoiler-apre { display: grid; grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); align-items: end; padding-top: clamp(40px, 5vw, 80px); }
   .spoiler-testo { margin: 0 var(--margine) clamp(24px, 3vw, 48px); }
@@ -168,18 +129,11 @@ const DA_SCOPRIRE = SPOILER.filter((s) => s.poster !== DI_GRUPPO);
 
   /* tra telefono e computer il campo di colore non basta per il testo accanto alla foto: si impila prima */
   @media (max-width: 1000px) {
-    .attesa-apre, .spoiler-apre, .spoiler-chiude { grid-template-columns: minmax(0, 1fr); }
+    .spoiler-apre, .spoiler-chiude { grid-template-columns: minmax(0, 1fr); }
     .campo-pieno { gap: 40px; }
     .campo-titolo { font-size: clamp(2rem, 11cqi, 5rem); }
   }
   @media (max-width: 760px) {
-    .attesa-tre, .attesa-due { grid-template-columns: minmax(0, 1fr); }
-    .scatto-treno { grid-row: auto; }
-    /* al telefono tre foto diventano più alte: si toglie strada, treno o corridoio, mai il manifesto */
-    .scatto-pensilina, .scatto-treno, .scatto-galleria { aspect-ratio: 5 / 4; }
-    .scatto-pensilina { --pos: 57% 50%; }
-    .scatto-treno { --pos: 93% 50%; }
-    .scatto-galleria { --pos: 83% 50%; }
     .spoiler-fila--video { grid-auto-columns: 78vw; justify-content: start; scroll-snap-type: x mandatory; }
     .spoiler-fila--video > li { scroll-snap-align: center; }
   }

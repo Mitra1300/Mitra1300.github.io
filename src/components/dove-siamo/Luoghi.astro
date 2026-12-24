@@ -1,0 +1,31 @@
+---
+/**
+ * I manifesti nei luoghi (24/12/2026): un luogo alla volta, foto intera a tutta larghezza.
+ * Il nome del luogo è una fascia col colore del suo manifesto: resta ferma sotto la testata finché passa la foto, poi la spinge via la successiva.
+ * Le percentuali stampate sui manifesti non hanno fonte: non compaiono nei testi né negli alt.
+ */
+import Foto from '../Foto.astro';
+import type { NomeFoto } from '../../data/foto';
+const LUOGHI: { nome: string; foto: NomeFoto; colore: string; alt: string }[] = [
+  { nome: 'Metro', foto: 'camp-metro', colore: 'lime', alt: 'Stazione della metro: sopra quattro sedili vuoti, il manifesto lime con la frase «Tutto bene, grazie!»' },
+  { nome: 'Treno', foto: 'camp-treno', colore: 'giallo', alt: 'Banchina con il treno in arrivo: il manifesto giallo con la frase «Cinque minuti e arrivo!»' },
+  { nome: 'Autobus', foto: 'camp-autobus', colore: 'azzurro', alt: 'Interno di un autobus: sullo schermo in alto, il manifesto azzurro con la frase «Lunedì inizio sul serio!»' },
+  { nome: 'Centro commerciale', foto: 'camp-centro', colore: 'giallo', alt: 'Centro commerciale: sopra le vetrine, il manifesto giallo con la frase «Cinque minuti e arrivo!»' },
+  { nome: 'Galleria', foto: 'camp-galleria', colore: 'azzurro', alt: 'Galleria di negozi: tre manifesti in fila, quello azzurro con la frase «Lunedì inizio sul serio!» e uno con una VERA gialla in mano' },
+  { nome: 'Ascensore', foto: 'camp-ascensore', colore: 'fucsia', alt: 'Interno di un ascensore: il manifesto fucsia con la frase «Non ho niente da mettermi»' },
+];
+---
+{LUOGHI.map((l) => (
+  <section class="luogo" aria-label={l.nome}>
+    <h2 class="luogo-nome" style={`background:var(--${l.colore})`}>{l.nome}</h2>
+    <Foto nome={l.foto} alt={l.alt} sizes="100vw" />
+  </section>
+))}
+
+<style>
+  .luogo-nome {
+    position: sticky; top: var(--testata-reale, var(--testata)); z-index: 1; margin: 0;
+    padding: 0.16em var(--margine) 0.24em; font: 700 clamp(2.25rem, min(8vw, 9.5svh), 6rem)/1 var(--f-titoli); letter-spacing: -0.04em;
+  }
+  .luogo img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: var(--fondo-foto); }
+</style>
