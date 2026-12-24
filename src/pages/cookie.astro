@@ -13,8 +13,8 @@ const indice = [
   <Documento
     titolo="Cookie"
     intro="Il sito di VERA non usa cookie di tracciamento. Per questo non trovi un banner di consenso."
-    aggiornato="25 novembre 2026"
-    dataIso="2026-11-25"
+    aggiornato="24 dicembre 2026"
+    dataIso="2026-12-24"
     indice={indice}
   >
     <section id="cookie" aria-labelledby="h-cookie">
@@ -26,7 +26,8 @@ const indice = [
       <h2 id="h-memoria">Memoria del browser</h2>
       <p>Per far funzionare il negozio e l’account il sito salva queste informazioni tecniche, solo nel tuo dispositivo:</p>
       <ul>
-        <li><code>vera-carrello-v1</code>, nella memoria locale (localStorage): i prodotti nel carrello, con colore, charm e quantità;</li>
+        <li><code>vera-carrello-v1</code>, nella memoria locale (localStorage): i prodotti nel carrello, con colore, charm (faccina e frase che hai scritto) e quantità;</li>
+        <li><code>vera-charm-bozza</code>, nella memoria della scheda (sessionStorage): il charm che stai componendo, per ritrovarlo nelle altre pagine;</li>
         <li>i dati del checkout, nella memoria della scheda (sessionStorage): si cancellano da soli quando chiudi la scheda;</li>
         <li><code>vera-account-v1</code> e <code>vera-sessione-v1</code>, nella memoria locale, solo se crei un account: nome, email, codice amico e l’impronta della password (mai la password in chiaro), e chi ha fatto l’accesso;</li>
         <li><code>vera-rubrica-v1</code>, nella memoria locale: le persone della tua rubrica, con i nomi e le foto che scegli tu.</li>

@@ -125,7 +125,9 @@ const { titolo, descrizione, attiva, noindex = false } = Astro.props;
 
       // ---- carrello: contatore e righe del cassetto ----
       // stessa descrizione delle righe di carrello e riepilogo (foto vera per i charm 1-3, tessera colorata per gli altri)
-      const nomeRiga = descriviRiga;
+      // la frase del charm la scrive chi compra: qui entra in innerHTML, quindi i caratteri dell'HTML vanno neutralizzati
+      const pulito = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+      const nomeRiga = (r: Parameters<typeof descriviRiga>[0]) => { const x = descriviRiga(r); return { ...x, titolo: pulito(x.titolo), sotto: pulito(x.sotto) }; };
       function disegna() {
         const righe = leggi();
         const n = numeroPezzi(righe);

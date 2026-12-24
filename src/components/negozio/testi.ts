@@ -11,10 +11,3 @@ export const FRASE_COLORE: Record<IdColore, string> = {
   lime: 'Guscio lime traslucido.',
 };
 
-/** Le quattro viste dei render, con la descrizione per l’alt */
-export const VISTE = [
-  { id: 'front34', nome: 'di tre quarti' },
-  { id: 'front', nome: 'di fronte' },
-  { id: 'back34', nome: 'di tre quarti dal retro' },
-  { id: 'side', nome: 'di fianco' },
-] as const;

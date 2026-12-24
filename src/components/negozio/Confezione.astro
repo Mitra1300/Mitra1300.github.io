@@ -1,0 +1,51 @@
+---
+/**
+ * La confezione (24/12/2026, richiesta di Jacopo: le immagini della scatola erano usate troppo poco).
+ * Video a tutta larghezza (coperchio che si sfila), fascia di colore bassa con il titolo, tre foto verticali grandi: chiusa, istruzioni, interno.
+ * Sopra e sotto la fascia ci sono sempre immagini a fondo bianco: il colore non tocca mai i campi della pagina che la ospita.
+ * Il video resta in 16:9: verso la fine la scatola occupa tutta l'altezza e qualunque taglio la toccherebbe.
+ * Gli altri attributi (es. data-negozio-tipo) passano alla sezione.
+ */
+import Foto from '../Foto.astro';
+import VideoVera from '../VideoVera.astro';
+import type { NomeFoto } from '../../data/foto';
+interface Props { colore?: string; [attributo: string]: unknown }
+const { colore = 'var(--giallo)', ...resto } = Astro.props;
+// le istruzioni hanno testo piccolo: `sizes` più largo del posto che occupano, così arriva la versione grande
+const FOTO: { nome: NomeFoto; voce: string; alt: string; sizes: string }[] = [
+  { nome: 'scatola-chiusa', voce: 'Chiusa', sizes: '(max-width: 760px) 50vw, 34vw', alt: 'Confezione azzurra chiusa: coperchio trasparente, logo VERA, pay-off «Non per dire, ma per davvero» e il dispositivo sfocato sotto' },
+  { nome: 'scatola-istruzioni', voce: 'Con le istruzioni', sizes: '100vw', alt: 'Confezione azzurra con il foglio trasparente delle istruzioni sopra il dispositivo: indica schermo, rotella, incavi per le dita e pulsante' },
+  { nome: 'scatola-interno', voce: 'Interno', sizes: '(max-width: 760px) 50vw, 34vw', alt: 'Interno della confezione azzurra: VERA appoggiata sul fondo bianco, dentro il bordo azzurro' },
+];
+---
+<section class="confezione" aria-labelledby="h-confezione" {...resto}>
+  <div class="conf-video"><VideoVera nome="confezione" etichetta="Il coperchio trasparente si sfila dalla confezione lime e mostra la VERA lime all’interno" /></div>
+  <div class="conf-fascia" style={`--c:${colore}`}>
+    <h2 id="h-confezione">La confezione</h2>
+    <p>Astuccio trasparente con il fondo del colore di VERA.</p>
+  </div>
+  <ul class="conf-foto">
+    {FOTO.map((f) => (
+      <li><figure><Foto nome={f.nome} alt={f.alt} sizes={f.sizes} /><figcaption>{f.voce}</figcaption></figure></li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .confezione { background: var(--bianco); }
+  .conf-video { aspect-ratio: 16 / 9; overflow: hidden; background: var(--fondo-foto); }
+  .conf-fascia { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 16px 0; padding: clamp(32px, 5vw, 72px) var(--margine) clamp(24px, 3vw, 40px); background: var(--c); color: var(--nero); }
+  .conf-fascia h2 { font-size: clamp(2.75rem, 7vw, 7rem); letter-spacing: -0.04em; line-height: 0.9; }
+  .conf-fascia p { margin: 0 0 0 var(--margine); max-width: 44ch; font-size: clamp(1.0625rem, 1.35vw, 1.25rem); line-height: 1.42; font-weight: 500; }
+  .conf-foto { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 40px); padding: clamp(24px, 4vw, 64px) var(--margine) clamp(40px, 6vw, 96px); }
+  .conf-foto figure { margin: 0; }
+  .conf-foto :global(img) { width: 100%; height: auto; }
+  .conf-foto figcaption { margin-top: 14px; font: 700 clamp(1.125rem, 1.8vw, 1.625rem)/1.05 var(--f-titoli); letter-spacing: -0.02em; }
+  @media (max-width: 760px) {
+    .conf-fascia { grid-template-columns: minmax(0, 1fr); }
+    .conf-fascia p { margin-left: 0; }
+    /* chiusa e interno affiancate, le istruzioni sotto a tutta larghezza perché hanno testo da leggere */
+    .conf-foto { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+    .conf-foto li:nth-child(2) { order: 1; grid-column: 1 / -1; }
+  }
+</style>

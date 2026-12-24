@@ -1,7 +1,7 @@
 /**
  * Pagina «Il percorso»: dispositivo che gira, superfici da trascinare, «tieni premuto», macchina del tempo,
- * logo che si compone, prova dello schermo e quattro colori legati allo scorrimento.
- * Movimento ridotto: si ferma solo ciò che si muove da solo; ciò che guida l'utente resta.
+ * nascita del logo e quattro colori legati allo scorrimento, prova dello schermo.
+ * Movimento ridotto: si ferma solo ciò che si muove da solo; ciò che guida l'utente resta. La nascita del logo diventa un elenco di figure ferme.
  */
 const radice = document.querySelector<HTMLElement>('.percorso')!;
 const $ = <T extends Element = HTMLElement>(s: string, da: ParentNode = radice) => da.querySelector<T>(s)!;
@@ -228,24 +228,38 @@ const TEMPO: Passo[][] = [
   }, { rootMargin: '800px' }).observe(quadro);
 }
 
-// ---- logo: una virgoletta si gira e diventa la «a», poi entrano «v» e «r» ----
+// ---- nascita del logo: lo scorrimento sceglie il passaggio, il CSS fa ruotare i segni ----
 {
-  const cursore = $<HTMLInputElement>('#pc-logo');
-  const [v, e, r, a] = ['v', 'e', 'r', 'a'].map((l) => $<SVGElement>(`[data-l='${l}']`));
-  const X = 1688.8, Y = 535; // centro della «e», attorno a cui gira
-  const disegna = () => {
-    const u = Number(cursore.value) / 1000, gira = dolce(limita((u - 0.08) / 0.37)), entra = dolce(limita((u - 0.5) / 0.45));
-    e.setAttribute('transform', `translate(${(1 - entra) * -20} 0)`);
-    a.setAttribute('transform', `translate(${1140 + (2286.4 - 1140) * entra} 0) rotate(${gira * 180} ${X} ${Y})`);
-    v.setAttribute('transform', `translate(${(1 - entra) * -1700} 0)`);
-    r.setAttribute('transform', `translate(0 ${(1 - entra) * 1500})`);
-    v.style.opacity = r.style.opacity = String(entra);
-    const detto = u < 0.08 ? 'Due virgolette.' : u < 0.5 ? 'Una si gira.' : u < 0.95 ? 'Entrano le altre lettere.' : 'Non per dire, ma per davvero';
-    $('.pc-logo-testo').textContent = detto;
-    cursore.setAttribute('aria-valuetext', detto);
+  const sezione = $('.pc-logo'), dentro = $('.pc-logo-dentro', sezione), scena = $('.pc-scena', sezione), voce = $('.pc-scena-voce', sezione);
+  const voci = $$('.pc-nascita figcaption').map((f) => f.textContent ?? '');
+  const segni = $$<SVGGElement>('.pc-segno').map((el) => ({
+    el, giri: el.dataset.giri!.split(',').map(Number), sposta: Number(el.dataset.sposta), nelPrimo: el.dataset.solo !== 'no',
+  }));
+  let vicina = false, attuale = -1;
+  const mostraPasso = (k: number) => {
+    if (k === attuale) return;
+    attuale = k;
+    scena.dataset.passo = String(k);
+    voce.textContent = voci[k];
+    segni.forEach(({ el, giri, sposta, nelPrimo }) => {
+      el.style.transform = `translateX(${k === 0 ? sposta : 0}px) rotate(${giri[Math.min(k, giri.length - 1)]}deg)`;
+      el.style.opacity = k === 6 || (k === 0 && !nelPrimo) ? '0' : '1'; // nella costruzione le lettere sono già nel disegno
+    });
   };
-  cursore.addEventListener('input', disegna);
-  disegna();
+  const disegna = () => {
+    if (!vicina || !sezione.classList.contains('is-scena')) return;
+    const r = sezione.getBoundingClientRect(), d = dentro.getBoundingClientRect();
+    const u = limita((d.top - r.top) / Math.max(1, r.height - d.height));
+    mostraPasso(Math.min(voci.length - 1, Math.floor(u * voci.length)));
+  };
+  // su schermi molto bassi (telefono in orizzontale) la scena non ci sta: restano le figure ferme
+  const adatto = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 480px)');
+  const accendi = () => { sezione.classList.toggle('is-scena', adatto.matches); disegna(); };
+  mostraPasso(0);
+  accendi();
+  adatto.addEventListener('change', accendi);
+  new IntersectionObserver((e) => { vicina = e[0].isIntersecting; disegna(); }).observe(sezione);
+  addEventListener('scroll', disegna, { passive: true });
 }
 
 // ---- schermo: le frasi dei quattro sensori e la corrispondenza ----

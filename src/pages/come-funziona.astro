@@ -1,195 +1,79 @@
 ---
 /**
- * Come funziona. Rifatta il 24/12/2026 nella direzione «Manifesto».
- * Ogni passaggio è un manifesto: da una parte il disegno tecnico della presentazione con la parte di cui si parla colorata, dall'altra il colore.
- * Il terzo passaggio ha lo schermo vero che scorre le schermate «in ascolto». Poi il foglietto dello schermo, i quattro parametri,
- * componenti, specifiche e rimando al negozio.
+ * Come funziona. Rifatta il 24/12/2026 nella direzione «Manifesto», poi aggiornata alla presentazione nuova.
+ * L'interfaccia vera è il video sopra la foto frontale, con accanto i passaggi; i componenti e i sensori sono una sola sezione interattiva.
  * Testi: VERA_libreria/06_testi/testi.md e pagina precedente. Dati tecnici da confermare col gruppo: non se ne aggiungono.
  */
 import Base from '../layouts/Base.astro';
 import TestaPagina from '../components/TestaPagina.astro';
 import Manifesto from '../components/Manifesto.astro';
-import Foto from '../components/Foto.astro';
-import { PREZZI, euro } from '../data/vera';
-
-// i quattro parametri: per la pressione la presentazione non ha un disegno, resta solo il testo
-const sensori = [
-  { nome: 'Battito', dove: 'Sensore ottico MAX30102 sotto un polpastrello.', c: 'var(--azzurro)', foto: 'disegno-battito', alt: 'Disegno del dorso di VERA con il sensore del battito MAX30102 evidenziato in azzurro' },
-  { nome: 'Sudorazione', dove: 'Due contatti GSR/EDA misurano la conduttanza della pelle delle dita.', c: 'var(--fucsia)', foto: 'disegno-sudorazione', alt: 'Disegno del dorso di VERA con i due incavi dei sensori GSR/EDA evidenziati in fucsia' },
-  { nome: 'Tremori', dove: 'Accelerometro MPU6050 all’interno: sente i piccoli movimenti della mano.', c: 'var(--lime)', foto: 'disegno-accelerometro', alt: 'Disegno di VERA aperta con l’accelerometro MPU6050 evidenziato in lime sulla scheda' },
-  { nome: 'Pressione', dove: 'Quanto stringi il dispositivo mentre parli.', c: 'var(--giallo)' },
-] as const;
-
-// foglietto dell'interfaccia: solo schermate vere della libreria; le didascalie vengono dai testi di questa pagina.
-// Il passaggio della rotella non ha una schermata in libreria: resta solo la didascalia, senza immagine inventata.
-const foglietto = [
-  { img: '/img/interfaccia/ui-logo.png', alt: 'Lo schermo tondo di VERA, verde, con il simbolo del logo al centro', testo: 'Lo schermo tondo sta sul fronte, nel foro del guscio.' },
-  { testo: 'Fai scorrere la rotella fisica finché sullo schermo compare la persona a cui vuoi parlare.' },
-  { img: '/img/interfaccia/ui-ascolto-3.png', alt: 'Lo schermo nero con l’icona dei quadrati concentrici e la scritta «in ascolto…»', testo: 'Finché tieni premuto il pulsante touch, lo schermo dice «in ascolto…» e i quadrati pulsano con la registrazione.' },
-  { img: '/img/interfaccia/ui-messaggio-fucsia.png', alt: 'La schermata del messaggio: fondo fucsia diviso in due metà, con un orecchio disegnato a pixel nella metà bassa', testo: 'Chi riceve il vocale legge sullo schermo se parole e corpo coincidono, e lo ascolta dallo speaker.' },
-];
-
-const componenti = [
-  ['Schermo tondo', 'mostra il contatto scelto, la registrazione in corso e il messaggio ricevuto'],
-  ['Rotella di selezione', 'scorre tra i contatti'],
-  ['Pulsante touch', 'si tiene premuto per registrare'],
-  ['Microfono', 'registra la voce'],
-  ['Speaker', 'fa ascoltare i vocali ricevuti'],
-  ['Motore di vibrazione', 'avvisa quando arriva un messaggio'],
-  ['Sensori GSR/EDA', 'sudorazione'],
-  ['Sensore MAX30102', 'battito'],
-  ['Accelerometro MPU6050', 'tremori'],
-];
-
-const due = (n: number) => String(n).padStart(2, '0');
+import Interfaccia from '../components/come-funziona/Interfaccia.astro';
+import Componenti from '../components/come-funziona/Componenti.astro';
+import { COLORI, PREZZI, euro } from '../data/vera';
 ---
 <Base titolo="Come funziona VERA: sensori, schermo e componenti" descrizione="Si sceglie il contatto con la rotella, si appoggiano i polpastrelli negli incavi e si registra: VERA invia la voce insieme a battito, sudorazione, pressione e tremori." attiva="come-funziona">
-  <TestaPagina titolo="Come funziona VERA" colore="var(--giallo)" foto="piume-azzurro" pos="50% 0" inverti alt="Ragazza con i capelli corti e il collo di piume nere che stringe una VERA azzurra con due mani">
+  <TestaPagina titolo="Come funziona VERA" colore="var(--giallo)" foto="piume-azzurro" pos="50% 45%" inverti alt="Ragazza con i capelli corti e il collo di piume nere che stringe una VERA azzurra con due mani">
     <p>Si sceglie il contatto con la rotella, si appoggiano i polpastrelli negli incavi e si registra: VERA invia la voce insieme a battito, sudorazione, pressione e tremori.</p>
   </TestaPagina>
 
-  <!-- 1. I passaggi di un vocale -->
+  <!-- 1. I passaggi di un vocale, sullo schermo vero -->
   <section id="passaggi" aria-labelledby="cf-h-passaggi">
     <div class="cf-testa">
-      <h2 id="cf-h-passaggi">I passaggi di un vocale</h2>
+      <h2 id="cf-h-passaggi">I passaggi di un vocale</h2>
       <p>L’interazione è corporea, inequivocabile e priva di filtri: si scelgono i propri contatti facendo scorrere una rotella fisica. Durante la registrazione vocale, il dispositivo legge i parametri tratti direttamente dai polpastrelli, che si devono obbligatoriamente posizionare all’interno di appositi incavi.</p>
     </div>
-    <Manifesto titolo="Scegli il contatto" colore="var(--azzurro)" foto="disegno-rotella" modo="intero" fondo="#fff" segno={false} class="cf-passo" alt="Disegno di VERA con la rotella di selezione sul fianco evidenziata in azzurro">
-      <p>Fai scorrere la rotella fisica finché sullo schermo compare la persona a cui vuoi parlare.</p>
-    </Manifesto>
-    <Manifesto titolo="Appoggia le dita negli incavi" colore="var(--fucsia)" foto="disegno-sudorazione" modo="intero" fondo="#fff" segno={false} inverti class="cf-passo" alt="Disegno del dorso di VERA con gli incavi per le dita, due evidenziati in fucsia">
-      <p>I polpastrelli vanno dentro gli incavi: è lì che VERA legge il corpo, e senza le dita al loro posto non registra.</p>
-    </Manifesto>
-    <Manifesto titolo="Tieni premuto e parla" colore="var(--lime)" fondo="var(--nero)" segno={false} class="cf-passo">
-      <div slot="immagine" class="cf-schermo">
-        <img data-cf-fotogramma src="/img/interfaccia/ui-ascolto-3.png" alt="Lo schermo tondo di VERA, nero, con l’icona dei quadrati concentrici e la scritta «in ascolto…»" width="512" height="512" loading="lazy" decoding="async" />
-              <button type="button" class="cf-comando" data-cf-comando aria-label="Avvia l’animazione" data-in-corso="false">
-                <svg class="cf-comando-avvia" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M8 5.2v13.6L18.6 12z" /></svg>
-                <svg class="cf-comando-ferma" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4.2" height="14" rx="1" /><rect x="13.8" y="5" width="4.2" height="14" rx="1" /></svg>
-              </button>
-      </div>
-      <p>Finché tieni premuto il pulsante touch, il microfono registra la voce e lo schermo dice «in ascolto…».</p>
-    </Manifesto>
-    <Manifesto titolo="Voce e corpo partono insieme" colore="var(--giallo)" foto="disegno-schermo" modo="intero" fondo="#fff" segno={false} inverti class="cf-passo" alt="Disegno di VERA con lo schermo tondo evidenziato in fucsia">
-      <p>Quando lasci il pulsante, il vocale parte con la lettura del corpo. Chi lo riceve vede sullo schermo se parole e corpo coincidono.</p>
-    </Manifesto>
+    <Interfaccia />
   </section>
 
-  <!-- 1b. Lo schermo passo per passo: chiuso, si apre per chi lo vuole tenere sott'occhio -->
-  <section class="cf-foglietto-sezione" aria-labelledby="cf-h-foglietto">
-      <details class="domanda cf-dettaglio">
-      <summary><h2 id="cf-h-foglietto">Lo schermo, passo per passo</h2></summary>
-      <ol class="fila cf-foglietto" tabindex="0" aria-label="Passaggi dello schermo, scorri in orizzontale">
-        {foglietto.map((f, i) => (
-          <li class:list={['cf-foglio', { 'cf-foglio--solo-testo': !f.img }]}>
-            <span class="cf-foglio-num num" aria-hidden="true">{due(i + 1)}</span>
-            {f.img && (
-              <span class="cf-foglio-schermo">
-                <img src={f.img} alt={f.alt} width="512" height="512" loading="lazy" decoding="async" />
-              </span>
-            )}
-            <p>{f.testo}</p>
+  <!-- 2. Componenti e sensori -->
+  <section id="componenti" aria-labelledby="cf-h-componenti">
+    <div class="cf-testa">
+      <h2 id="cf-h-componenti">I componenti</h2>
+      <p>Mentre parli, VERA legge quattro parametri del corpo e li manda insieme alla voce: battito, sudorazione, tremori e pressione, cioè quanto stringi il dispositivo mentre parli.</p>
+    </div>
+    <Componenti />
+  </section>
+
+  <!-- 3. Specifiche -->
+  <section class="cf-dentro" aria-labelledby="cf-h-specifiche">
+    <h2 id="cf-h-specifiche">Specifiche</h2>
+    <dl class="cf-elenco">
+      <div><dt>Misure</dt><dd class="num">86,6 × 132 × 71,6 mm</dd></div>
+      <div><dt>Guscio</dt><dd>Traslucido, in quattro colori: azzurro, fucsia, giallo, lime</dd></div>
+      <div><dt>Sensori</dt><dd>Battito (MAX30102), sudorazione (GSR/EDA), pressione, tremori (accelerometro)</dd></div>
+      <div><dt>Comandi</dt><dd>Rotella di selezione dei contatti, pulsante touch per registrare</dd></div>
+      <div><dt>Voce</dt><dd>Microfono e speaker</dd></div>
+      <div><dt>Schermo</dt><dd>Tondo, sul fronte</dd></div>
+      <div><dt>Avvisi</dt><dd>Motore di vibrazione</dd></div>
+    </dl>
+  </section>
+
+  <!-- 4. Chiusura: i quattro colori, interi, ognuno porta alla sua scheda -->
+  <Manifesto titolo="Scegli il tuo colore" idTitolo="cf-h-colore" colore="var(--fucsia)">
+    <div slot="immagine" class="cf-colori">
+      <ul role="list">
+        {COLORI.map((c) => (
+          <li>
+            <a href={`/vera-${c.id}`}>
+              <span class="cf-dispositivo"><img src={`/img/render/${c.id}-front34.webp`} alt="" width="1200" height="1500" loading="lazy" decoding="async" /></span>
+              <span><span class="sr">VERA </span>{c.nome}</span>
+            </a>
           </li>
         ))}
-      </ol>
-      </details>
-  </section>
-
-  <!-- 2. I parametri del corpo -->
-  <section aria-labelledby="cf-h-sensori">
-    <div class="cf-testa">
-      <h2 id="cf-h-sensori">Quattro parametri sotto le dita</h2>
-      <p>Mentre parli, VERA legge quattro parametri del corpo e li manda insieme alla voce.</p>
+      </ul>
     </div>
-    <ul class="cf-sensori">
-      {sensori.map((s) => (
-        <li style={`--c:${s.c}`} class:list={{ 'cf-sensore--testo': !('foto' in s) }}>
-          {'foto' in s && <Foto nome={s.foto} alt={s.alt} sizes="(max-width: 760px) 100vw, 33vw" />}
-          <div class="cf-sensore-testo"><h3>{s.nome}</h3><p>{s.dove}</p></div>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <!-- 3. Dentro -->
-  <section class="cf-dentro" aria-labelledby="cf-h-dentro">
-    <h2 id="cf-h-dentro">I componenti</h2>
-    <dl class="cf-elenco">{componenti.map(([nome, cosa]) => <div><dt>{nome}</dt><dd>{cosa}</dd></div>)}</dl>
-  </section>
-
-  <!-- 4. Specifiche -->
-  <section class="cf-dentro cf-dentro--grigio" aria-labelledby="cf-h-specifiche">
-    <h2 id="cf-h-specifiche">Specifiche</h2>
-      <dl class="cf-elenco">
-        <div><dt>Misure</dt><dd class="num">86,6 × 132 × 71,6 mm</dd></div>
-        <div><dt>Guscio</dt><dd>Traslucido, in quattro colori: azzurro, fucsia, giallo, lime</dd></div>
-        <div><dt>Sensori</dt><dd>Battito (MAX30102), sudorazione (GSR/EDA), pressione, tremori (accelerometro MPU6050)</dd></div>
-        <div><dt>Comandi</dt><dd>Rotella di selezione dei contatti, pulsante touch per registrare</dd></div>
-        <div><dt>Voce</dt><dd>Microfono e speaker</dd></div>
-        <div><dt>Schermo</dt><dd>Tondo, sul fronte</dd></div>
-        <div><dt>Avvisi</dt><dd>Motore di vibrazione</dd></div>
-      </dl>
-  </section>
-
-  <!-- 5. Chiusura -->
-  <Manifesto titolo="Scegli il tuo colore" idTitolo="cf-h-colore" colore="var(--fucsia)" foto="afro-lime" pos="50% 0" alt="Ragazza con i capelli ricci che ride con una VERA lime in mano">
     <p>Azzurro, fucsia, giallo o lime: stesso dispositivo, <span class="prezzo">{euro(PREZZI.dispositivo)}</span>.</p>
     <a class="pulsante" href="/negozio">Acquista</a>
   </Manifesto>
 </Base>
 
 <style>
-  ol, ul { list-style: none; }
   .cf-testa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 20px 0; padding: clamp(48px, 7vw, 112px) var(--margine) clamp(28px, 3.5vw, 56px); }
-  .cf-testa h2 { font-size: clamp(2.75rem, 6.2vw, 6rem); letter-spacing: -0.04em; line-height: 0.9; max-width: 9ch; }
+  .cf-testa h2 { font-size: clamp(2.75rem, 6.2vw, 6rem); letter-spacing: -0.04em; line-height: 0.9; max-width: 12ch; }
   .cf-testa p { max-width: 54ch; font-size: 1.0625rem; padding-left: var(--margine); }
-  .cf-passo { min-height: min(68svh, 640px); }
 
-  /* terzo passaggio: lo schermo tondo in grande su nero */
-  .cf-schermo { position: absolute; inset: 0; display: grid; place-items: center; padding: clamp(20px, 3vw, 48px); }
-  .cf-schermo img { width: min(100%, 440px); max-height: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 50%; }
-  .cf-schermo .cf-comando { position: absolute; right: 16px; bottom: 16px; }
-  .cf-comando {
-    display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: var(--r);
-    border: 0; background: var(--bianco); color: var(--nero); cursor: pointer; transition: background-color 160ms ease;
-  }
-  .cf-comando svg { width: 20px; height: 20px; fill: currentColor; }
-  .cf-comando[data-in-corso='true'] .cf-comando-avvia, .cf-comando[data-in-corso='false'] .cf-comando-ferma { display: none; }
-  @media (hover: hover) and (pointer: fine) { .cf-comando:hover { background: var(--lime); } }
-  .cf-comando:active { background: color-mix(in srgb, var(--lime) 80%, var(--nero)); }
-  .cf-comando:focus-visible { outline: 2px solid var(--bianco); outline-offset: 3px; }
-
-
-  /* foglietto dello schermo */
-  .cf-foglietto-sezione { padding: clamp(20px, 3vw, 40px) var(--margine) 0; }
-  .cf-dettaglio { border-top: 2px solid var(--nero); border-bottom: 2px solid var(--nero); }
-  .cf-dettaglio h2 { font-size: clamp(1.5rem, 3vw, 2.5rem); }
-  .cf-foglietto { margin: 8px 0 24px; padding: 0 0 12px; }
-  .cf-foglio { display: grid; grid-template-rows: auto auto 1fr; gap: 16px; align-content: start; padding: clamp(18px, 2vw, 24px); background: var(--fondo-foto); }
-  .cf-foglio-num { font: 700 clamp(2rem, 3vw, 2.75rem)/0.9 var(--f-titoli); letter-spacing: -0.03em; }
-  /* la schermata tonda nella sua cornice nera, come nel foro del guscio */
-  .cf-foglio-schermo { justify-self: center; width: min(100%, 240px); aspect-ratio: 1; padding: 8px; border-radius: 50%; background: var(--nero); }
-  .cf-foglio-schermo img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-  .cf-foglio p { margin: 0; font-size: 1rem; line-height: 1.45; max-width: 34ch; }
-  /* passaggio senza schermata in libreria: solo la didascalia, più grande, al posto dell'immagine */
-  .cf-foglio--solo-testo { grid-template-rows: auto 1fr; }
-  .cf-foglio--solo-testo p { align-self: center; font: 700 clamp(1.25rem, 1.8vw, 1.5rem)/1.15 var(--f-titoli); letter-spacing: -0.02em; }
-
-
-  /* parametri: tre disegni attaccati e una fascia per la pressione */
-  .cf-sensori { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2px solid var(--nero); }
-  .cf-sensori li { display: grid; grid-template-rows: auto 1fr; min-width: 0; }
-  .cf-sensori :global(img) { width: 100%; aspect-ratio: 5 / 4; object-fit: contain; padding: clamp(12px, 1.6vw, 28px); background: var(--bianco); }
-  .cf-sensore-testo { container-type: inline-size; background: var(--c); padding: clamp(18px, 2vw, 32px); display: grid; gap: 14px; align-content: start; }
-  .cf-sensore-testo h3 { font-size: min(15.5cqi, 5rem); letter-spacing: -0.04em; line-height: 0.9; }
-  .cf-sensore-testo p { max-width: 36ch; font-weight: 500; }
-  .cf-sensore--testo { grid-column: 1 / -1; }
-  .cf-sensore--testo .cf-sensore-testo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; padding-block: clamp(28px, 4vw, 64px); padding-inline: var(--margine); }
-  .cf-sensore--testo h3 { font-size: clamp(3rem, 9vw, 9rem); }
-
-  /* componenti e specifiche */
+  /* specifiche */
   .cf-dentro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 0; padding: clamp(48px, 7vw, 112px) var(--margine); }
-  .cf-dentro--grigio { background: var(--fondo-foto); }
   .cf-dentro h2 { font-size: clamp(2.75rem, 6.2vw, 6rem); letter-spacing: -0.04em; line-height: 0.9; }
   .cf-elenco { margin: 0; padding-left: var(--margine); }
   .cf-elenco div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4px 20px; align-items: baseline; padding-block: 14px; }
@@ -197,42 +81,19 @@ const due = (n: number) => String(n).padStart(2, '0');
   .cf-elenco div:first-child { padding-top: 0; }
   .cf-elenco dt { font: 700 clamp(1.25rem, 1.8vw, 1.625rem)/1.05 var(--f-titoli); letter-spacing: -0.02em; }
   .cf-elenco dd { margin: 0; }
+
+  /* i quattro dispositivi, due per riga: l'altezza segue il campo, così stanno sempre interi */
+  .cf-colori { position: absolute; inset: 0; container-type: size; }
+  .cf-colori ul { --h: min(36cqh, 58cqw); list-style: none; height: 100%; display: grid; grid-template-columns: repeat(2, auto); place-content: center; gap: clamp(8px, 3cqh, 28px) clamp(40px, 16cqw, 140px); }
+  .cf-colori a { display: grid; justify-items: center; gap: 6px; font: 700 clamp(1.125rem, 1.6vw, 1.5rem)/1 var(--f-titoli); letter-spacing: -0.02em; }
+  .cf-colori a:focus-visible { outline-offset: 4px; }
+  /* i render (1200 × 1500) hanno molto vuoto intorno: la finestra 520 × 830 toglie solo quello (dispositivo da 353 a 847 e da 375 a 1164) */
+  .cf-dispositivo { position: relative; display: block; height: var(--h); aspect-ratio: 520 / 830; overflow: hidden; }
+  .cf-dispositivo img { position: absolute; max-width: none; width: 230.77%; height: auto; left: -65.38%; top: -42.77%; }
+
   @media (max-width: 860px) {
-    .cf-testa, .cf-dentro, .cf-sensori, .cf-sensore--testo .cf-sensore-testo { grid-template-columns: minmax(0, 1fr); }
+    .cf-testa, .cf-dentro { grid-template-columns: minmax(0, 1fr); }
     .cf-testa p, .cf-elenco { padding-left: 0; }
-    .cf-passo { min-height: 0; }
     .cf-elenco div { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
-
-<script>
-  /*
-   * Lo schermo tondo scorre le otto schermate «in ascolto».
-   * È un movimento automatico: con il movimento ridotto parte fermo, e lo avvia solo chi preme il pulsante.
-   * Si ferma anche quando lo schermo esce dalla vista.
-   */
-  const img = document.querySelector<HTMLImageElement>('[data-cf-fotogramma]');
-  const comando = document.querySelector<HTMLButtonElement>('[data-cf-comando]');
-  if (img && comando) {
-    const fotogrammi = Array.from({ length: 8 }, (_, i) => `/img/interfaccia/ui-ascolto-${i}.png`);
-    let precaricati = false;
-    let indice = 3;
-    let timer: number | undefined;
-    let voluto = !matchMedia('(prefers-reduced-motion: reduce)').matches; // l'utente vuole l'animazione?
-    let visibile = false;
-
-    const passo = () => { indice = (indice + 1) % fotogrammi.length; img.src = fotogrammi[indice]; };
-    const aggiorna = () => {
-      const attiva = voluto && visibile;
-      if (attiva && !precaricati) { fotogrammi.forEach((src) => { const p = new Image(); p.src = src; }); precaricati = true; }
-      if (attiva && timer === undefined) timer = window.setInterval(passo, 160);
-      if (!attiva && timer !== undefined) { clearInterval(timer); timer = undefined; }
-      // pulsante a icona: cambia l’etichetta (un solo stato per i lettori di schermo); data-in-corso sceglie l’icona
-      comando.setAttribute('aria-label', voluto ? 'Ferma l’animazione' : 'Avvia l’animazione');
-      comando.setAttribute('data-in-corso', String(voluto));
-    };
-    comando.addEventListener('click', () => { voluto = !voluto; aggiorna(); });
-    new IntersectionObserver(([v]) => { visibile = v.isIntersecting; aggiorna(); }).observe(img);
-    aggiorna();
-  }
-</script>

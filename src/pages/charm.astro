@@ -1,54 +1,152 @@
 ---
 /**
- * Charm. Rifatta il 24/12/2026 nella direzione «Manifesto»: testa con i charm della presentazione, poi uno scaffale solo con gli otto charm.
- * Ogni voce ha l'id charm-N per i link dal negozio (/charm#charm-N). Si aggiungono da soli al carrello o si portano nel configuratore.
- * Le immagini in /img/charm/ hanno le targhette illeggibili: non si usano. I charm 4-8 sono la loro frase, in attesa delle foto.
+ * Charm. Rifatta il 24/12/2026: non più uno scaffale di otto, si compone il proprio charm (richiesta di Jacopo: le frasi si scrivono, non si scelgono).
+ * Testa «Manifesto», poi il compositore: da una parte la scelta (SceltaCharm: 72 faccine e la frase), dall'altra l'anteprima grande, che resta ferma mentre si sceglie.
+ * La piccola anteprima di SceltaCharm qui è nascosta: sarebbe un doppione. Le tre frasi fotografate nella presentazione sono esempi che riempiono il campo.
+ * La bozza passa da sola al configuratore («Aggancia a una VERA»). La frase scritta entra nella pagina solo con textContent.
  */
 import Base from '../layouts/Base.astro';
 import TestaPagina from '../components/TestaPagina.astro';
-import TesseraCharm from '../components/negozio/TesseraCharm.astro';
-import { CHARM, PREZZI, euro } from '../data/vera';
+import SceltaCharm from '../components/negozio/SceltaCharm.astro';
+import { EMOJI, MAX_FRASE, urlEmojiGrande } from '../data/emoji';
+import { PREZZI, euro } from '../data/vera';
+
+// frasi ufficiali (VERA_libreria/06_testi/testi.md, slide 41)
+const ESEMPI = ['La voce finge, il corpo confessa', 'Chiudi gli occhi e ascolta', 'Scegli di essere chi sei'];
 ---
 <Base
-  titolo="Charm: otto frasi in gomma per VERA"
-  descrizione="Faccine colorate e frasi da agganciare al dispositivo, oppure da tenere da sole. Aggiungile al carrello."
+  titolo="Charm per VERA: scegli la faccina, scrivi la frase"
+  descrizione={`Componi il tuo charm in gomma: una faccina tra ${EMOJI.length} e una frase tua, fino a ${MAX_FRASE} caratteri. Da agganciare a VERA o da prendere da solo.`}
   attiva="negozio"
 >
-  <TestaPagina titolo="Otto charm in gomma per VERA" colore="var(--lime)" foto="charm-opachi" pos="50% 0" alt="Tre VERA, fucsia, gialla e azzurra, ognuna con un charm in gomma opaco agganciato">
-    <p>Ognuno ha una faccina e una frase. Li agganci a VERA oppure li prendi da soli, <span class="prezzo">{euro(PREZZI.charm)}</span> l’uno.</p>
+  <TestaPagina titolo="Il charm con la tua frase" colore="var(--lime)" foto="charm-opachi" pos="50% 0" alt="Tre VERA, fucsia, gialla e azzurra, ognuna con un charm in gomma opaco agganciato">
+    <p>Scegli una faccina tra {EMOJI.length} e scrivi la tua frase. Il charm è in gomma: lo agganci a VERA oppure lo prendi da solo, <span class="prezzo">{euro(PREZZI.charm)}</span>.</p>
   </TestaPagina>
 
-  <section aria-label="Gli otto charm">
-    <ul class="charm-elenco">{CHARM.map((ch, i) => <TesseraCharm charm={ch} azioni subito={i < 3} />)}</ul>
-    <p class="sr" role="status" data-esito-charm></p>
+  <section class="componi" aria-labelledby="h-componi" data-componi>
+    <div class="componi-scelta">
+      <h2 id="h-componi">Componi il tuo charm</h2>
+      <SceltaCharm nome="charm-pagina" legenda="La tua faccina" facoltativo={false} />
+
+      <div class="esempi" role="group" aria-labelledby="et-esempi">
+        <p class="esempi-etichetta" id="et-esempi">Frasi di esempio</p>
+        {ESEMPI.map((f) => <button type="button" class="esempio" data-esempio={f}>{f}</button>)}
+      </div>
+
+      <div class="componi-azioni">
+        <button type="button" class="pulsante" data-aggiungi-mio>Aggiungi al carrello</button>
+        <a class="link componi-aggancia" href="/configura">Aggancia a una VERA</a>
+      </div>
+      <p class="sr" role="status" data-esito-charm></p>
+    </div>
+
+    <!-- solo visiva: faccina e frase sono già nei campi, chi usa un lettore di schermo non le sente due volte -->
+    <div class="componi-anteprima" aria-hidden="true">
+      <div class="grande">
+        <img class="grande-faccina" src={urlEmojiGrande(71)} alt="" width="520" height="520" decoding="async" data-grande-faccina />
+        <p class="grande-targhetta" data-grande-targhetta hidden></p>
+      </div>
+    </div>
   </section>
 </Base>
 
 <style>
-  /* i tre fotografati riempiono la prima riga, poi le frasi: sei colonne da dividere in tre, due e tre */
-  .charm-elenco { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .charm-elenco > :global(li) { grid-column: span 2; }
-  .charm-elenco > :global(li:nth-child(4)), .charm-elenco > :global(li:nth-child(5)) { grid-column: span 3; }
-  @media (max-width: 900px) {
-    .charm-elenco { grid-template-columns: minmax(0, 1fr); }
-    .charm-elenco > :global(li:nth-child(n)) { grid-column: auto; min-height: 0; }
-    .charm-elenco > :global(li:nth-child(-n + 3)) { min-height: 540px; }
-    .charm-elenco > :global(li:nth-child(n + 4)) { min-height: 300px; }
+  /* testa: i tre charm interi, appesi al bordo alto della foto (la foto comune taglierebbe quelli ai lati) */
+  :global([data-testa] .man-foto > img) { object-fit: contain; padding-inline: clamp(16px, 2vw, 32px); }
+  @media (max-width: 760px) { :global([data-testa] .man-foto) { height: auto; min-height: 0; aspect-ratio: 1800 / 1220; } }
+
+  /* metà scelta, metà anteprima; i lati sono scambiati rispetto alla testa, così il grigio non tocca il grigio */
+  .componi { --sc-fondo: var(--fondo-foto); --sc-voce: var(--nero); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .componi-scelta { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-content: start; padding: clamp(24px, 6svh, 64px) clamp(20px, 4vw, 64px) clamp(40px, 6vw, 80px); background: var(--giallo); }
+  .componi :global([data-charm-anteprima]) { display: none; }
+
+  /* da due colonne in su le 72 faccine si vedono tutte, in righe piene */
+  @media (min-width: 861px) {
+    .componi :global(.sc-griglia) { max-height: none; overflow: visible; grid-template-columns: repeat(6, minmax(0, 1fr)); }
   }
+  @media (min-width: 1180px) { .componi :global(.sc-griglia) { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+  @media (min-width: 1360px) { .componi :global(.sc-griglia) { grid-template-columns: repeat(9, minmax(0, 1fr)); } }
+
+  /* esempi: righe di testo col filetto, più leggere dell'unico pulsante nero */
+  .esempi { display: flex; flex-wrap: wrap; gap: 8px; }
+  .esempi-etichetta { flex: 0 0 100%; margin: 0; font-weight: 600; font-size: 0.9375rem; }
+  .esempio { min-height: 44px; max-width: 100%; padding: 8px 14px; border: 1.5px solid var(--nero); border-radius: var(--r); background: transparent; text-align: left; font-size: 0.9375rem; line-height: 1.25; transition: background-color 160ms ease; }
+  @media (hover: hover) and (pointer: fine) { .esempio:hover { background: rgba(0, 0, 0, 0.1); } }
+  .esempio:active { background: rgba(0, 0, 0, 0.18); }
+
+  .componi-azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+  .componi-aggancia { display: inline-flex; align-items: center; min-height: 44px; }
+
+  /* ---------- anteprima grande ---------- */
+  .componi-anteprima { min-width: 0; background: var(--fondo-foto); }
+  .grande {
+    position: sticky; top: var(--testata-reale, var(--testata)); min-height: calc(100svh - var(--testata-reale, var(--testata)));
+    container-type: inline-size; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px clamp(20px, 4vw, 64px);
+  }
+  .grande-faccina { flex: none; width: min(80cqi, 48svh, 440px); height: auto; }
+  /* il corpo si misura sulla parola più lunga (--lettere, dallo script), come i titoli dei manifesti; sotto il minimo la parola si spezza */
+  .grande-targhetta {
+    --posto: calc(100cqi - 56px);
+    min-width: 0; max-width: 100%; margin: -20px 0 0; padding: 18px 26px 20px; border-radius: var(--r); background: var(--nero); color: var(--tinta, var(--bianco));
+    font: 700 clamp(1.25rem, calc(var(--posto) / (var(--lettere, 8) * 0.68)), 3rem)/1 var(--f-titoli); letter-spacing: -0.02em; text-align: center; text-wrap: balance; overflow-wrap: anywhere; rotate: -3deg;
+  }
+
+  @media (max-width: 860px) {
+    /* al telefono l'anteprima sta sopra e resta in vista sotto la testata, bassa, anche mentre si scrive.
+       flex e non grid: in una griglia l'elemento fermo non uscirebbe dalla propria riga */
+    .componi { display: flex; flex-direction: column; }
+    .componi-anteprima { order: -1; position: sticky; top: var(--testata-reale, var(--testata)); z-index: 1; }
+    .grande { position: static; min-height: 0; height: 168px; flex-direction: row; padding: 12px var(--margine); }
+    .grande-faccina { width: 136px; }
+    .grande-targhetta { --posto: calc(100cqi - 160px); margin: 0 0 0 -12px; padding: 12px 16px 13px; font-size: clamp(1.125rem, calc(var(--posto) / (var(--lettere, 8) * 0.68)), 1.5rem); }
+    .componi-scelta { padding-top: 24px; }
+    /* ciò che riceve il focus non finisce sotto l'anteprima ferma */
+    .componi :global([data-charm-frase]), .esempio, .componi-azioni > * { scroll-margin-top: 176px; }
+  }
+  /* telefono in orizzontale: lo schermo è troppo basso per tenerla ferma */
+  @media (max-width: 860px) and (max-height: 520px) { .componi-anteprima { position: static; } }
 </style>
 
 <script>
   import { aggiungi } from '../scripts/carrello';
-  import { CHARM } from '../data/vera';
+  import { impostaCharm, leggiCharm } from '../scripts/charm';
+  import { descriviCharm, emoji, urlEmojiGrande } from '../data/emoji';
 
-  const esito = document.querySelector<HTMLElement>('[data-esito-charm]');
-  document.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-aggiungi-charm]');
-    if (!b) return;
-    const ch = CHARM.find((x) => x.id === b.dataset.aggiungiCharm);
-    if (!ch) return;
-    aggiungi({ tipo: 'charm', charm: ch.id, qta: 1 });
-    if (esito) esito.textContent = `Charm «${ch.frase}» aggiunto al carrello.`;
-    window.dispatchEvent(new Event('vera:apri-carrello'));
-  });
+  const radice = document.querySelector<HTMLElement>('[data-componi]');
+  if (radice) {
+    const faccina = radice.querySelector<HTMLImageElement>('[data-grande-faccina]')!;
+    const targhetta = radice.querySelector<HTMLElement>('[data-grande-targhetta]')!;
+    const esito = radice.querySelector<HTMLElement>('[data-esito-charm]')!;
+
+    const disegna = () => {
+      const c = leggiCharm(radice);
+      if (!c) return;
+      const url = urlEmojiGrande(c.emoji);
+      if (faccina.getAttribute('src') !== url) faccina.src = url;
+      targhetta.textContent = c.frase;
+      targhetta.hidden = !c.frase; // senza frase resta solo la faccina
+      targhetta.style.setProperty('--tinta', `var(--${emoji(c.emoji).colore})`);
+      targhetta.style.setProperty('--lettere', String(Math.max(6, ...c.frase.split(' ').map((p) => p.length))));
+      esito.textContent = ''; // così una seconda aggiunta viene annunciata di nuovo
+    };
+    // SceltaCharm manda l'evento a ogni modifica e quando riprende la bozza, dopo questo script
+    radice.addEventListener('charm:cambia', disegna);
+    disegna();
+
+    radice.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const esempio = t.closest<HTMLElement>('[data-esempio]');
+      if (esempio) {
+        impostaCharm(radice, { emoji: leggiCharm(radice)?.emoji ?? 71, frase: esempio.dataset.esempio! });
+        esito.textContent = `Frase inserita: ${esempio.dataset.esempio}`;
+        return;
+      }
+      if (!t.closest('[data-aggiungi-mio]')) return;
+      const mio = leggiCharm(radice);
+      if (!mio) return;
+      aggiungi({ tipo: 'charm', mio, qta: 1 });
+      esito.textContent = `Charm ${descriviCharm(mio)} aggiunto al carrello.`;
+      window.dispatchEvent(new Event('vera:apri-carrello'));
+    });
+  }
 </script>

@@ -1,0 +1,93 @@
+---
+/**
+ * L'interfaccia vera (24/12/2026): il video dello schermo dentro la foto frontale di VERA, accanto ai passaggi che si vedono.
+ * La posizione dello schermo è misurata sulla foto ritagliata (1920 × 1541) e scritta in percentuale: regge a ogni misura.
+ * `da` e `a` sono i secondi del video in cui si vede quel passaggio: la riga corrispondente diventa nera.
+ * Il <video> è scritto qui e non con VideoVera perché il pulsante sta fuori dallo schermo del dispositivo.
+ */
+import Foto from '../Foto.astro';
+const passi = [
+  { nome: 'Scegli il contatto', testo: 'Fai scorrere la rotella fisica finché sullo schermo compare la persona a cui vuoi parlare.', tempi: [[3.4, 7.8]] },
+  { nome: 'Parla o ascolta', testo: 'Lo schermo mostra «parla» e «ascolta», con il numero dei vocali da ascoltare.', tempi: [[7.8, 11], [17, 20.8]] },
+  { nome: 'Ascolta il vocale', testo: 'I cerchi si muovono intorno alla foto del contatto mentre lo speaker fa ascoltare il vocale.', tempi: [[11, 17]] },
+  { nome: 'Appoggia le dita negli incavi', testo: 'È lì che VERA legge il corpo, e senza le dita al loro posto non registra. Lo schermo lo ricorda: «posiziona bene le dita, please».', tempi: [[20.8, 24.6]] },
+  { nome: 'Tieni premuto e parla', testo: 'Finché tieni premuto il pulsante touch, il microfono registra la voce. Quando lo lasci, il vocale parte con la lettura del corpo e chi lo riceve vede se parole e corpo coincidono.', tempi: [[24.6, 60]] },
+];
+---
+<div class="ci" data-ci>
+  <div class="ci-campo">
+    <button type="button" class="ci-comando" data-ci-comando data-in-corso="false" aria-label="Avvia il video" hidden>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path class="ci-avvia" d="M8 5.2v13.6L18.6 12z" /><path class="ci-ferma" d="M6 5h4.2v14H6zM13.8 5H18v14h-4.2z" /></svg>
+    </button>
+    <div class="ci-vera">
+      <Foto nome="frontale" alt="VERA lime vista di fronte, con lo schermo tondo acceso" sizes="(max-width: 860px) 92vw, 55vw" />
+      <video class="ci-schermo" src="/video/interfaccia.mp4" poster="/video/interfaccia.webp" muted loop playsinline preload="metadata" aria-label="L’interfaccia di VERA: la rubrica che scorre, la scelta tra «parla» e «ascolta», l’ascolto di un vocale, l’avviso «posiziona bene le dita, please» e la scritta «Chissà…»" data-movimento-automatico></video>
+    </div>
+  </div>
+  <ol class="ci-passi" role="list">
+    {passi.map((p) => <li data-ci-passo={JSON.stringify(p.tempi)}><h3>{p.nome}</h3><p>{p.testo}</p></li>)}
+  </ol>
+</div>
+
+<style>
+  .ci { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .ci-campo { position: relative; container-type: size; overflow: hidden; min-height: 560px; background: var(--fondo-foto); }
+  /* la foto originale è tagliata dritta in alto e in basso: riempie sempre l'altezza del campo, così il taglio coincide col bordo */
+  .ci-vera { position: absolute; left: 50%; top: 50%; width: max(100cqw, 125cqh); aspect-ratio: 1920 / 1541; transform: translate(-50%, -50%); }
+  .ci-vera :global(img) { max-width: none; }
+  .ci-vera :global(img) { width: 100%; height: 100%; }
+  .ci-schermo { position: absolute; left: 23.75%; top: 20.15%; width: 51.65%; height: 64.95%; max-width: none; object-fit: cover; border-radius: 50%; background: var(--nero); }
+  .ci-comando { position: absolute; top: 16px; right: 16px; z-index: 1; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: var(--r); background: var(--nero); color: var(--bianco); transition: background-color 160ms ease; }
+  .ci-comando path { fill: currentColor; }
+  .ci-comando[data-in-corso='true'] .ci-avvia, .ci-comando[data-in-corso='false'] .ci-ferma { display: none; }
+  @media (hover: hover) and (pointer: fine) { .ci-comando:hover { background: #262626; } }
+  .ci-comando:active { background: #3a3a3a; }
+
+  .ci-passi { list-style: none; display: grid; grid-auto-rows: auto; align-content: stretch; background: var(--azzurro); }
+  .ci-passi li { display: grid; gap: 8px; align-content: center; padding: clamp(16px, 1.6vw, 26px) clamp(24px, 4vw, 64px) clamp(16px, 1.6vw, 26px) clamp(24px, 3vw, 48px); transition: background-color 160ms ease, color 160ms ease; }
+  .ci-passi li + li { border-top: 1.5px solid var(--nero); }
+  .ci-passi h3 { font-size: clamp(1.5rem, 2.1vw, 2.125rem); letter-spacing: -0.03em; }
+  .ci-passi p { max-width: 46ch; line-height: 1.42; font-weight: 500; }
+  .ci-passi li.is-ora { background: var(--nero); color: var(--bianco); }
+  @media (max-width: 860px) {
+    .ci { grid-template-columns: minmax(0, 1fr); }
+    .ci-campo { min-height: 0; aspect-ratio: 1920 / 1541; }
+    .ci-comando { top: 12px; right: 12px; }
+    .ci-passi li { padding: 18px var(--margine); }
+  }
+</style>
+
+<script>
+  /*
+   * Parte muto quando si vede e si ferma quando esce; una pausa voluta resta anche se il video esce e rientra.
+   * Col movimento ridotto è fermo finché non si preme il pulsante.
+   */
+  document.querySelectorAll<HTMLElement>('[data-ci]').forEach((r) => {
+    const video = r.querySelector('video')!;
+    const comando = r.querySelector<HTMLButtonElement>('[data-ci-comando]')!;
+    const passi = [...r.querySelectorAll<HTMLElement>('[data-ci-passo]')].map((el) => ({ el, tempi: JSON.parse(el.dataset.ciPasso!) as number[][] }));
+    let voluto = !matchMedia('(prefers-reduced-motion: reduce)').matches, visibile = false;
+    video.muted = true;
+
+    const segna = () => {
+      comando.dataset.inCorso = String(voluto);
+      comando.setAttribute('aria-label', voluto ? 'Ferma il video' : 'Avvia il video');
+    };
+    const aggiorna = () => {
+      segna();
+      if (!voluto || !visibile) { video.pause(); return; }
+      // se il browser rifiuta l'avvio automatico il pulsante torna su «Avvia»; AbortError è solo una pausa arrivata prima
+      video.play().catch((e: DOMException) => { if (e.name === 'NotAllowedError') { voluto = false; segna(); } });
+    };
+    const evidenzia = () => {
+      const t = video.currentTime;
+      passi.forEach(({ el, tempi }) => el.classList.toggle('is-ora', tempi.some(([da, a]) => t >= da && t < a)));
+    };
+
+    comando.hidden = false;
+    comando.addEventListener('click', () => { voluto = !voluto; aggiorna(); });
+    video.addEventListener('timeupdate', evidenzia);
+    new IntersectionObserver(([v]) => { visibile = v.isIntersecting; aggiorna(); }, { threshold: 0.25 }).observe(video);
+    segna();
+  });
+</script>

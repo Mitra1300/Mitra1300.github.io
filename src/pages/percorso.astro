@@ -2,7 +2,7 @@
 /**
  * Il percorso (24/12/2026, richiesta di Jacopo): il racconto di come il Gruppo 08 è arrivato a VERA,
  * portato nel sito dal racconto del 22/12. Ritmo: dispositivo che gira su giallo → board dei post-it →
- * sette frasi messe alla prova («tieni premuto») → macchina del tempo → logo che si compone → schermo →
+ * sette frasi messe alla prova («tieni premuto») → macchina del tempo → nascita del logo (segni che ruotano con lo scorrimento) → schermo →
  * quattro colori → campagna e negozio → film → muro delle slide.
  * Testi e date: src/data/percorso.ts e materiali del gruppo. Le note di revisione sono riportate senza nomi.
  * Immagini, fotogrammi e film stanno in public/percorso/.
@@ -11,12 +11,35 @@ import Base from '../layouts/Base.astro';
 import Icona from '../components/Icona.astro';
 import { POSTIT, PROVE } from '../data/percorso';
 
-// tracciati del logo ufficiale: la «r» e la «v» entrano, la «e» girata di 180° diventa la «a»
-const V = 'M619.6 509.94C634.97 540.39 683.64 550.95 707.79 526.42C741.55 492.02 799.08 395.8 799.08 114.82C799.08 51.41 850.26 .08 913.46 .08H952.07C1015.28 .08 1066.45 51.49 1066.45 114.82V434.84C1066.45 1071.37 915.51 1070.08 489.93 1070.08H114.38C51.17 1070.08 0 1018.66 0 955.33V114.75C0 51.41 51.25 0 114.38 0H490C553.21 0 604.38 51.41 604.38 114.75C604.38 426.63 604.16 479.49 619.52 509.94H619.6Z';
-const E = 'M1713.84 621.57C1683.48 636.99 1672.96 685.82 1697.41 710.04C1731.7 743.91 1827.61 801.63 2107.7 801.63C2170.91 801.63 2222.08 852.96 2222.08 916.37V955.1C2222.08 1018.51 2170.84 1069.85 2107.7 1069.85H1788.7C1154.19 1069.85 1155.48 918.42 1155.48 491.48V114.82C1155.48 51.41 1206.73 .07 1269.86 .07H2107.63C2170.84 .07 2222.01 51.49 2222.01 114.82V491.64C2222.01 555.05 2170.76 606.38 2107.63 606.38C1796.73 606.38 1744.04 606.15 1713.69 621.57Z';
-const R = 'M2839.79 955.18C2839.79 1018.59 2788.54 1069.92 2725.4 1069.92H2425.86C2362.65 1069.92 2311.48 1018.51 2311.48 955.18V578.36C2311.4 151.43 2310.19 0 2944.7 0H3263.7C3326.91 0 3378.08 51.41 3378.08 114.75V153.48C3378.08 216.81 3326.91 268.22 3263.85 268.22C3179.68 268.22 3110.94 273.39 3054.92 281.59C2931.08 299.74 2839.71 406.97 2839.71 532.49V955.1Z';
+// Nascita del logo. I tracciati sono quelli originali di Logo.astro (presentazione valida, 24/12/2026), portati in un quadrato di 1000 unità
+// e confrontati con ogni passaggio: le forme non cambiano mai, ruotano soltanto.
+// «e» e «a» sono la stessa forma, la «r» ne ha una sua; quella della «v» è la «e» con l'incavo appena più corto, come nell'originale.
+const FORMA_V = 'M1000 787.5C1000 732.3 955.2 687.5 900 687.5L661.5 687.5C636.1 687.5 610.6 684.6 586 677.9C528.6 662.1 491.9 632.5 469.4 589.9C446.9 547.2 475.3 500 521.4 500L900 500C955.3 500 1000 455.2 1000 400L1000 100C1000 44.8 955.2 0 900 0L140.1 0C62.8 0 0.1 62.7 0.1 140L0.1 606.3C0.1 823.8 176.3 1000 393.8 1000L900 1000C955.3 1000 1000 955.2 1000 900L1000 787.5Z';
+const FORMA_E = 'M1000 787.4C1000 732.2 955.2 687.4 900 687.4L647.4 687.4C621.9 687.4 596.4 684.6 571.9 677.8C514.4 662 477.7 632.4 455.2 589.8C432.7 547.1 461.1 499.9 507.2 499.9L900 499.9C955.3 499.9 1000 455.1 1000 399.9L1000 100C1000 44.7 955.2 0 900 0L140 0C62.7 0 0 62.7 0 140L0 606.2C0 823.7 176.2 999.9 393.7 999.9L900 999.9C955.3 999.9 1000 955.1 1000 899.9L1000 787.4Z';
+const FORMA_R = 'M99.7 999.9C44.6 999.9 0 955.2 0 900.2L0 393.6C0 176.2 176.3 0 393.7 0L900.3 0C955.4 0 1000 44.7 1000 99.7L1000 212.7C1000 267.8 955.3 312.4 900.3 312.4L619.7 312.4C567.3 312.4 520 333.9 486 368.4C455 399.9 438.9 443.1 438.9 487.2L438.9 900.2C438.9 955.3 394.2 999.9 339.2 999.9L99.7 999.9Z';
+// x = posto nel logo; giri = angolo nei primi sei passaggi (0° è la «e»). I giri si sommano, così ogni segno prende sempre la via più corta
+const segni = [
+  { d: FORMA_V, x: 0, giri: [180, 180, 0, 90, 0, -90] },
+  { d: FORMA_E, x: 1168, giri: [0, 90, 0, 0, 0, 0] },
+  { d: FORMA_R, x: 2340, giri: [-90, -90, -180, -270, -360, -360] },
+  { d: FORMA_E, x: 3445, giri: [180, 0, 90, 180, 180, 180] },
+];
+const ACCANTO = 2276; // nel primo passaggio il quarto segno sta accanto al secondo
+const PAYOFF = 'Non per dire, ma per davvero';
+const passaggi = [
+  ['Due segni: la stessa forma, una girata di 180 gradi', 'Due segni neri affiancati: una «e» e la stessa forma capovolta, che si legge «a».'],
+  ['Quattro segni: tre volte la stessa forma, più una seconda', 'Quattro segni in fila: la forma capovolta, la forma con l’apertura in basso, la seconda forma simile a una «L» e la «e».'],
+  ['I segni ruotano sul posto', 'Due «e», la seconda forma simile a una «J» e la prima forma con l’apertura in basso.'],
+  ['Ruotano ancora: l’ultimo è una «a»', 'La prima forma con l’apertura in basso, una «e», la seconda forma simile a un «7» e una «a».'],
+  ['Il terzo diventa una «r»', 'Due «e», una «r» e una «a».'],
+  ['Il primo diventa una «v»: si legge «vera»', 'La parola «vera», composta dai quattro segni.'],
+  ['La costruzione: X è il lato di ogni lettera, Y lo spazio tra le lettere, ¾ Y tra «r» e «a»', 'Disegno di costruzione del logo: quattro quadrati di lato X, distanti Y, Y e ¾ Y, con le diagonali, i cerchi che arrotondano gli angoli e i punti dei tracciati.'],
+  ['Il logo con il pay-off', `Il logo «vera» e sotto, alla stessa larghezza, «${PAYOFF}».`],
+  ['Il logo nei quattro colori', 'Quattro versioni del logo: giallo su fucsia, azzurro su giallo, nero su lime, giallo su azzurro.'],
+];
+const versioni = [['fucsia', 'giallo'], ['giallo', 'azzurro'], ['lime', 'nero'], ['azzurro', 'giallo']]; // fondo, logo
 
-const interfaccia = ['Scegli a chi parlare', 'Parla o ascolta', 'Appoggia le dita', 'Registra il vocale'];
+const interfaccia = ['Scegli a chi parlare', 'Parla o ascolta', 'Ascolta il vocale', 'Appoggia le dita'];
 const mondo = [
   ['f53', 'Manifesto verde sopra le sedie di una sala d’attesa: una ragazza preoccupata con VERA all’orecchio e la frase «Tutto bene, grazie!»'],
   ['f55', 'Schermo azzurro su un autobus: un uomo con una ciambella in bocca e VERA in mano, e la frase «Lunedì inizio sul serio!»'],
@@ -121,17 +144,58 @@ const indice = [
       </div>
     </section>
 
-    <!-- 4. Il logo -->
-    <section class="pc-sez pc-logo" id="logo" aria-labelledby="pc-h-logo">
-      <h2 id="pc-h-logo">Due virgolette, una si gira</h2>
-      <svg viewBox="-60 -60 4630 1190" role="img" aria-label="Il logo si compone">
-        <path data-l="v" d={V} />
-        <g data-l="e"><path d={E} /></g>
-        <path data-l="r" d={R} />
-        <g data-l="a"><path d={E} /></g>
+    <!-- 4. La nascita del logo. Di base è un elenco di figure ferme (senza JavaScript e col movimento ridotto);
+         lo script accende la scena legata allo scorrimento e l'elenco resta ai lettori di schermo -->
+    <section class="pc-logo" id="logo" aria-labelledby="pc-h-logo">
+      <svg width="0" height="0" class="pc-forme" aria-hidden="true" focusable="false">
+        <defs>
+          <g id="pc-vera">{segni.map((s) => <path d={s.d} transform={`translate(${s.x} 0) rotate(${s.giri[5]} 500 500)`} />)}</g>
+        </defs>
       </svg>
-      <p class="pc-logo-testo"></p>
-      <input type="range" id="pc-logo" min="0" max="1000" value="0" aria-label="Componi il logo" />
+      <div class="pc-logo-dentro">
+        <h2 id="pc-h-logo">Come nasce il logo</h2>
+        <div class="pc-scena" aria-hidden="true">
+          <svg viewBox="-486 -560 5418 2060" focusable="false">
+            {segni.map((s, i) => (
+              <g transform={`translate(${s.x} 0)`}>
+                <g class="pc-segno" data-giri={s.giri.join()} data-solo={i % 2 ? undefined : 'no'} data-sposta={i === 3 ? ACCANTO - s.x : 0}><path d={s.d} /></g>
+              </g>
+            ))}
+            <image class="pc-costruzione" href="/percorso/logo/costruzione.webp" x="-486.5" y="-560.6" width="5418" height="1859.8" />
+            <text class="pc-scena-payoff" x="16" y="1385" textLength="4421" lengthAdjust="spacingAndGlyphs">{PAYOFF}</text>
+          </svg>
+          <div class="pc-versioni">
+            {versioni.map(([fondo, logo]) => <div style={`background:var(--${fondo});color:var(--${logo})`}><svg viewBox="0 0 4445 1000" focusable="false"><use href="#pc-vera" /></svg></div>)}
+          </div>
+        </div>
+        <p class="pc-scena-voce" aria-hidden="true">{passaggi[0][0]}</p>
+        <ol class="pc-nascita" role="list">
+          {passaggi.map(([voce, alt], k) => (
+            <li>
+              <figure>
+                {k < 6 && (
+                  <svg viewBox="0 0 4445 1000" role="img" aria-label={alt}>
+                    {segni.map((s, i) => (k > 0 || i % 2 === 1) && <path d={s.d} transform={`translate(${k === 0 && i === 3 ? ACCANTO : s.x} 0) rotate(${s.giri[k]} 500 500)`} />)}
+                  </svg>
+                )}
+                {k === 6 && <img src="/percorso/logo/costruzione.webp" alt={alt} width="1445" height="496" loading="lazy" decoding="async" />}
+                {k === 7 && (
+                  <svg viewBox="0 0 4445 1480" role="img" aria-label={alt}>
+                    <use href="#pc-vera" />
+                    <text class="pc-scena-payoff" x="16" y="1385" textLength="4421" lengthAdjust="spacingAndGlyphs">{PAYOFF}</text>
+                  </svg>
+                )}
+                {k === 8 && (
+                  <div class="pc-versioni" role="img" aria-label={alt}>
+                    {versioni.map(([fondo, logo]) => <div style={`background:var(--${fondo});color:var(--${logo})`}><svg viewBox="0 0 4445 1000" focusable="false"><use href="#pc-vera" /></svg></div>)}
+                  </div>
+                )}
+                <figcaption>{voce}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
 
     <!-- 5. Lo schermo -->
@@ -307,10 +371,39 @@ const indice = [
   .pc-quadro img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
   .pc-quadro p { padding: 6%; font: 700 clamp(1.75rem, 4.2vw, 4.5rem)/1.06 var(--f-titoli); letter-spacing: -0.03em; }
 
-  /* ---------- logo ---------- */
-  .pc-logo { text-align: center; }
-  .pc-logo svg { width: 100%; margin: clamp(30px, 6vw, 90px) auto; overflow: visible; }
-  .pc-logo-testo { min-height: 1.2em; font: 700 clamp(1.625rem, 3.6vw, 3.5rem)/1.1 var(--f-titoli); letter-spacing: -0.03em; }
+  /* ---------- nascita del logo ---------- */
+  .pc-logo { position: relative; }
+  .pc-forme { position: absolute; }
+  .pc-logo-dentro { padding: clamp(72px, 10vw, 144px) var(--m); }
+  .pc-logo svg { fill: currentColor; }
+  .pc-scena-payoff { font: 700 315px/1 var(--f-titoli); letter-spacing: 0; }
+  .pc-versioni { display: grid; grid-template-columns: 1fr 1fr; }
+  .pc-versioni > div { display: grid; place-items: center; min-width: 0; min-height: 0; aspect-ratio: 16 / 9; }
+  .pc-versioni svg { width: 78%; }
+  /* figure ferme, in ordine */
+  .pc-nascita { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(40px, 5vw, 80px) clamp(24px, 4vw, 64px); margin-top: clamp(36px, 5vw, 72px); list-style: none; }
+  .pc-nascita li { grid-column: span 2; }
+  .pc-nascita li:nth-child(7) { grid-column: 1 / -1; }
+  .pc-nascita li:nth-child(n + 8) { grid-column: span 3; }
+  .pc-nascita :is(svg, img) { width: 100%; }
+  .pc-nascita .pc-versioni svg { width: 78%; }
+  .pc-nascita figcaption { margin-top: 16px; font-weight: 500; }
+  .pc-scena, .pc-scena-voce { display: none; }
+  /* scena legata allo scorrimento: .is-scena la mette lo script */
+  .pc-logo.is-scena { height: 640svh; }
+  .is-scena .pc-logo-dentro { position: sticky; top: var(--testa); display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); height: calc(100svh - var(--testa)); padding: clamp(20px, 4svh, 48px) 0 0; overflow: hidden; }
+  .is-scena :is(h2, .pc-scena-voce) { padding-inline: var(--m); }
+  .is-scena .pc-scena { position: relative; display: block; margin-top: clamp(12px, 2svh, 24px); }
+  .pc-scena > svg { position: absolute; inset: 0; width: 100%; height: 100%; padding-inline: var(--m); }
+  .percorso.percorso .is-scena .pc-scena-voce { display: block; min-height: calc(2.2em + clamp(28px, 5svh, 56px)); padding-block: clamp(12px, 2svh, 24px) 0; font: 700 clamp(1.25rem, 2.3vw, 2.25rem)/1.1 var(--f-titoli); letter-spacing: -0.02em; text-wrap: balance; }
+  .is-scena .pc-nascita { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+  /* si muovono solo transform e opacity; ogni segno gira attorno al proprio centro */
+  .pc-segno { transform-box: fill-box; transform-origin: center; transition: transform 700ms var(--curva-sposta), opacity 300ms ease; }
+  .pc-costruzione, .pc-scena .pc-scena-payoff, .pc-scena .pc-versioni { opacity: 0; transition: opacity 300ms ease; }
+  .pc-scena .pc-versioni { position: absolute; inset: 0; grid-template-rows: 1fr 1fr; }
+  .pc-scena .pc-versioni > div { aspect-ratio: auto; }
+  .pc-scena .pc-versioni svg { max-height: 60%; }
+  .pc-scena[data-passo='6'] .pc-costruzione, .pc-scena[data-passo='7'] .pc-scena-payoff, .pc-scena[data-passo='8'] .pc-versioni { opacity: 1; }
 
   /* ---------- schermo ---------- */
   .pc-schermo { background: var(--nero); color: var(--bianco); }
@@ -367,6 +460,11 @@ const indice = [
     .pc-passi { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; }
     .pc-conto { grid-column: 1 / -1; text-align: center; }
     .pc-colori img { width: 96vmin; margin-bottom: 0; }
+    .pc-nascita { grid-template-columns: minmax(0, 1fr); }
+    .percorso .pc-nascita li:nth-child(n) { grid-column: auto; }
+    .pc-scena > svg { padding-inline: 0; }
+    /* tre righe riservate: la voce più lunga non sposta la scena */
+    .percorso.percorso .is-scena .pc-scena-voce { min-height: calc(3.3em + clamp(28px, 5svh, 56px)); }
   }
   @media (prefers-reduced-motion: reduce) { .percorso * { transition: none !important; } }
 </style>

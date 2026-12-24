@@ -1,0 +1,64 @@
+---
+/**
+ * Il punto vendita (24/12/2026, richiesta di Jacopo): le cinque immagini della presentazione, bordo a bordo e di misure diverse.
+ * Vetrina a tutta larghezza; campo di colore e cassa; sala con gli espositori grande, tavoli e photobooth in colonna accanto.
+ * Il negozio è un progetto: solo etichette, nessun indirizzo, orario o invito ad andarci.
+ * Gli altri attributi (es. data-negozio-tipo) passano alla sezione.
+ */
+import Foto from '../Foto.astro';
+import Segno from '../Segno.astro';
+interface Props { colore?: string; [attributo: string]: unknown }
+const { colore = 'var(--fucsia)', ...resto } = Astro.props;
+---
+<section class="pv" aria-labelledby="h-punto-vendita" {...resto}>
+  <figure class="pv-vetrina">
+    <Foto nome="negozio-vetrina" sizes="100vw" alt="Vetrina del negozio VERA la sera: insegna bianca con il logo nero e, dietro il vetro, le pareti gialla, fucsia, azzurra e lime" />
+    <figcaption>Vetrina</figcaption>
+  </figure>
+  <div class="man-colore pv-colore" style={`--c:${colore};--lettere:7;--tetto:7rem`}>
+    <Segno />
+    <div class="man-testo">
+      <h2 id="h-punto-vendita" class="man-titolo">Il punto vendita</h2>
+      <p>Il progetto del negozio: una parete per ogni colore di VERA, gli espositori dei charm, i tavoli e i photobooth.</p>
+    </div>
+  </div>
+  <figure class="pv-banco">
+    <Foto nome="negozio-banco" sizes="(max-width: 760px) 100vw, 67vw" alt="Banco della cassa bianco con il logo VERA sulla parete, i photobooth a sinistra e i tavoli a destra" />
+    <figcaption>Cassa</figcaption>
+  </figure>
+  <figure class="pv-interno">
+    <Foto nome="negozio-interno" sizes="(max-width: 760px) 100vw, 67vw" alt="Sala del negozio con due espositori di charm al centro e le quattro pareti colorate con le confezioni di VERA" />
+    <figcaption>Espositori dei charm</figcaption>
+  </figure>
+  <figure class="pv-tavoli">
+    <Foto nome="negozio-tavoli" alt="Due tavoli rotondi con il bordo colorato e il logo VERA in alto, circondati da sgabelli gialli, fucsia, azzurri e lime" />
+    <figcaption>Tavoli</figcaption>
+  </figure>
+  <figure class="pv-photobooth">
+    <Foto nome="negozio-photobooth" alt="Quattro cabine photobooth, gialla, fucsia, azzurra e lime, con pouf degli stessi colori" />
+    <figcaption>Photobooth</figcaption>
+  </figure>
+</section>
+
+<style>
+  /* tre colonne uguali: con la sala in 4:3 su due colonne, tavoli e photobooth in colonna restano in 4:3 anche loro */
+  .pv {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas: 'vetrina vetrina vetrina' 'colore banco banco' 'interno interno tavoli' 'interno interno photobooth';
+  }
+  .pv figure { position: relative; margin: 0; overflow: hidden; background: var(--fondo-foto); }
+  .pv figure :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pv-vetrina { grid-area: vetrina; aspect-ratio: 16 / 9; }
+  .pv-colore { grid-area: colore; min-width: 0; }
+  .pv-banco { grid-area: banco; aspect-ratio: 16 / 9; }
+  .pv-interno { grid-area: interno; }
+  .pv-tavoli { grid-area: tavoli; aspect-ratio: 4 / 3; }
+  .pv-photobooth { grid-area: photobooth; aspect-ratio: 4 / 3; }
+  /* etichetta piena, a spigolo vivo, nell'angolo della foto */
+  .pv figcaption { position: absolute; left: 0; bottom: 0; padding: 10px 16px 11px; background: var(--bianco); color: var(--nero); font: 700 clamp(1rem, 1.5vw, 1.375rem)/1 var(--f-titoli); letter-spacing: -0.02em; }
+  @media (max-width: 760px) {
+    .pv { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'vetrina vetrina' 'colore colore' 'banco banco' 'interno interno' 'tavoli photobooth'; }
+    .pv-vetrina, .pv-interno { aspect-ratio: 4 / 3; } /* la facciata sta tutta nel taglio 4:3 */
+    .pv figcaption { padding: 8px 12px 9px; }
+  }
+</style>

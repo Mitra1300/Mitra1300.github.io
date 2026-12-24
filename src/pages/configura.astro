@@ -4,21 +4,21 @@
  * 24/12/2026, direzione «Manifesto»: a sinistra VERA in 3D su grigio, ferma mentre si sceglie; a destra il colore scelto riempie
  * tutta la metà della scelta (variabile --c sul modulo).
  * In fondo una barra fissa al bordo inferiore con riepilogo, totale e aggiunta al carrello: il totale si vede sempre.
- * I colori sono un gruppo di pulsanti con aria-pressed (schede colore), i charm un gruppo di radio (SceltaCharm).
- * Accetta ?colore=lime&charm=charm-3 per partire da una scelta (link dalle schede e dalla pagina dei charm).
+ * I colori sono un gruppo di pulsanti con aria-pressed (schede colore); il charm si compone con SceltaCharm (faccina e frase propria).
+ * Accetta ?colore=lime per partire da un colore (link dalle schede). Il charm arriva dalla bozza di SceltaCharm, mai dall'indirizzo.
  */
 import Base from '../layouts/Base.astro';
 import Vera3D from '../components/Vera3D.astro';
 import SceltaCharm from '../components/negozio/SceltaCharm.astro';
-import { COLORI, CHARM, PREZZI, euro } from '../data/vera';
+import { COLORI, PREZZI, euro } from '../data/vera';
+import { urlEmoji } from '../data/emoji';
 
 // per lo script in linea che applica la scelta dell'indirizzo prima che la pagina si disegni
 const coloriHex = Object.fromEntries(COLORI.map((c) => [c.id, c.hex]));
-const idCharm = CHARM.map((c) => c.id);
 ---
 <Base
   titolo="Configura la tua VERA: colore e charm"
-  descrizione="Scegli uno dei quattro colori traslucidi, aggancia un charm in gomma se vuoi e guarda il modello cambiare colore mentre decidi."
+  descrizione="Scegli uno dei quattro colori traslucidi, aggancia un charm in gomma con la tua frase se vuoi e guarda il modello cambiare colore mentre decidi."
   attiva="negozio"
 >
   <form class="config" data-form-config style={`--c:${COLORI[0].hex}`} novalidate aria-labelledby="h1-config">
@@ -29,7 +29,7 @@ const idCharm = CHARM.map((c) => c.id);
 
       <div class="config-pannello">
         <h1 id="h1-config">Configura la tua VERA</h1>
-        <p class="intro">Scegli il colore e, se vuoi, aggancia un charm. Il modello prende il colore mentre scegli<span class="intro-mouse">; muovi il cursore sopra per girarlo</span>.</p>
+        <p class="intro">Scegli il colore e, se vuoi, aggancia un charm con una faccina e la tua frase. Il modello prende il colore mentre scegli<span class="intro-mouse">; muovi il cursore sopra per girarlo</span>.</p>
 
         <div class="blocco">
           <p class="etichetta" id="et-colore-config">1. Colore: <b data-nome-colore>{COLORI[0].nome}</b></p>
@@ -51,7 +51,7 @@ const idCharm = CHARM.map((c) => c.id);
       <div class="config-barra">
         <div class="barra-scelta">
           <span class="barra-charm" data-barra-charm hidden>
-            <img data-barra-charm-foto src="/img/charm-vere/charm-1-opaco.webp" alt="" width="625" height="718" loading="lazy" decoding="async" hidden />
+            <img data-barra-charm-foto src={urlEmoji(71)} alt="" width="240" height="240" decoding="async" />
           </span>
           <div class="barra-testo">
             <p class="barra-nome" data-riepilogo>VERA {COLORI[0].nome}</p>
@@ -64,8 +64,8 @@ const idCharm = CHARM.map((c) => c.id);
       </div>
     </div>
 
-    <!-- scelta dall'indirizzo applicata subito (colore della scena, modello e foto di riserva, charm), senza lampo dell'azzurro -->
-    <script is:inline define:vars={{ coloriHex, idCharm }}>
+    <!-- scelta dall'indirizzo applicata subito (colore della scena, modello e foto di riserva), senza lampo dell'azzurro -->
+    <script is:inline define:vars={{ coloriHex }}>
       (function () {
         var form = document.querySelector('[data-form-config]');
         if (!form) return;
@@ -79,11 +79,6 @@ const idCharm = CHARM.map((c) => c.id);
             var foto = v.querySelector('.vera3d-foto');
             if (foto) foto.src = '/img/render/' + col + '-front34.webp';
           }
-        }
-        var ch = p.get('charm');
-        if (ch && idCharm.indexOf(ch) !== -1) {
-          var r = form.querySelector('input[name="charm-config"][value="' + ch + '"]');
-          if (r) r.checked = true;
         }
       })();
     </script>
@@ -117,10 +112,8 @@ const idCharm = CHARM.map((c) => c.id);
   }
   .config-barra p { margin: 0; }
   .barra-scelta { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .barra-charm { width: 40px; height: 48px; flex: none; border-radius: 8px; display: grid; place-items: center; background: var(--grigio-1); overflow: hidden; }
-  .barra-charm img { width: 100%; height: 100%; object-fit: contain; padding: 3px; }
-  /* charm senza foto vera: solo il colore della faccina; la frase è scritta accanto */
-  .barra-charm--tinta { background: var(--tinta); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+  .barra-charm { width: 48px; height: 48px; flex: none; }
+  .barra-charm img { width: 100%; height: 100%; object-fit: contain; }
   .barra-testo { min-width: 0; }
   .barra-nome { font-family: var(--f-titoli); font-weight: 700; font-size: 1.125rem; letter-spacing: -0.02em; line-height: 1.15; }
   .barra-dettaglio { color: rgb(255 255 255 / 0.78); overflow-wrap: anywhere; }
@@ -130,7 +123,7 @@ const idCharm = CHARM.map((c) => c.id);
   .barra-pulsante { background: var(--c); border-color: var(--c); color: var(--nero); }
   @media (hover: hover) and (pointer: fine) { .barra-pulsante:hover { background: var(--bianco); border-color: var(--bianco); color: var(--nero); } }
   .config-barra :focus-visible { outline-color: var(--bianco); }
-  .esito { grid-column: 1 / -1; }
+  .esito { grid-column: 1 / -1; min-width: 0; overflow-wrap: anywhere; }
   /* vuoto non occupa spazio, ma resta nella pagina perché i lettori di schermo annuncino l'esito */
   .esito:empty { margin-top: -12px; }
 
@@ -155,7 +148,9 @@ const idCharm = CHARM.map((c) => c.id);
 
 <script>
   import { aggiungi } from '../scripts/carrello';
-  import { CHARM, COLORI, PREZZI, colore as trovaColore, euro, type IdColore } from '../data/vera';
+  import { leggiCharm } from '../scripts/charm';
+  import { descriviCharm, urlEmoji } from '../data/emoji';
+  import { COLORI, PREZZI, colore as trovaColore, euro, type IdColore } from '../data/vera';
 
   type ElementoVisore = HTMLElement & { visore?: { impostaColore(nome: IdColore): void } };
   const form = document.querySelector<HTMLFormElement>('[data-form-config]');
@@ -171,20 +166,10 @@ const idCharm = CHARM.map((c) => c.id);
     const linkScheda = form.querySelector<HTMLAnchorElement>('[data-link-scheda]');
     const anteprima = form.querySelector<HTMLElement>('[data-barra-charm]')!;
     const anteprimaFoto = form.querySelector<HTMLImageElement>('[data-barra-charm-foto]')!;
-    // solo i charm 1-3 hanno una foto vera
-    const CON_FOTO = new Set(['charm-1', 'charm-2', 'charm-3']);
 
     // scelta iniziale dall'indirizzo, se valida
-    const parametri = new URLSearchParams(location.search);
-    const daUrl = parametri.get('colore');
+    const daUrl = new URLSearchParams(location.search).get('colore');
     let colore: IdColore = COLORI.some((c) => c.id === daUrl) ? (daUrl as IdColore) : 'azzurro';
-    const charmUrl = parametri.get('charm');
-    if (charmUrl && CHARM.some((c) => c.id === charmUrl)) {
-      const r = form.querySelector<HTMLInputElement>(`input[name="charm-config"][value="${charmUrl}"]`);
-      if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
-    }
-
-    const charm = () => form.querySelector<HTMLInputElement>('input[name="charm-config"]:checked')?.value || '';
 
     function applicaColore() {
       const c = trovaColore(colore);
@@ -202,19 +187,15 @@ const idCharm = CHARM.map((c) => c.id);
 
     function aggiorna() {
       const c = trovaColore(colore);
-      const ch = CHARM.find((x) => x.id === charm());
+      const mio = leggiCharm(form!);
       riepilogo.textContent = `VERA ${c.nome}`;
-      riepilogoCharm.textContent = ch ? `con il charm «${ch.frase}»` : 'Senza charm';
-      totale.textContent = euro(PREZZI.dispositivo + (ch ? PREZZI.charm : 0));
-      // anteprima del charm nella barra: la foto vera, oppure il colore della faccina
-      anteprima.hidden = !ch;
-      if (ch) {
-        const conFoto = CON_FOTO.has(ch.id);
-        anteprima.classList.toggle('barra-charm--tinta', !conFoto);
-        anteprima.style.setProperty('--tinta', trovaColore(ch.faccina).hex);
-        anteprimaFoto.hidden = !conFoto;
-        if (conFoto) anteprimaFoto.src = `/img/charm-vere/${ch.id}-opaco.webp`;
-      }
+      riepilogoCharm.textContent = mio ? `con il charm ${descriviCharm(mio)}` : 'Senza charm';
+      // il totale è una zona annunciata: si riscrive solo se cambia, non a ogni lettera della frase
+      const conto = euro(PREZZI.dispositivo + (mio ? PREZZI.charm : 0));
+      if (totale.textContent !== conto) totale.textContent = conto;
+      anteprima.hidden = !mio;
+      if (mio && anteprimaFoto.getAttribute('src') !== urlEmoji(mio.emoji)) anteprimaFoto.src = urlEmoji(mio.emoji);
+      esito.textContent = ''; // l'esito vale per la scelta appena aggiunta
     }
 
     form.addEventListener('click', (e) => {
@@ -223,15 +204,16 @@ const idCharm = CHARM.map((c) => c.id);
       colore = b.dataset.scegliColore as IdColore;
       applicaColore();
     });
-    form.addEventListener('change', aggiorna);
+    // arriva a ogni modifica di faccina o frase e quando SceltaCharm riprende la bozza, dopo questo script
+    form.addEventListener('charm:cambia', aggiorna);
     // se il modello nasce dopo questo script, prende subito il colore scelto
     visivo?.addEventListener('vera3d:creato', () => visivo?.visore?.impostaColore(colore));
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const ch = charm();
-      aggiungi({ tipo: 'dispositivo', colore, ...(ch ? { charm: ch } : {}), qta: 1 });
-      esito.textContent = `VERA ${trovaColore(colore).nome} aggiunta al carrello.`;
+      const mio = leggiCharm(form);
+      aggiungi({ tipo: 'dispositivo', colore, ...(mio ? { mio } : {}), qta: 1 });
+      esito.textContent = `VERA ${trovaColore(colore).nome}${mio ? ` con il charm ${descriviCharm(mio)}` : ''} aggiunta al carrello.`;
       window.dispatchEvent(new Event('vera:apri-carrello'));
     });
 

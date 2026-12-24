@@ -66,7 +66,7 @@ const INIZIALE = facoltativo ? 0 : 71;
   document.querySelectorAll<HTMLFieldSetElement>('[data-scelta-charm]').forEach((g) => {
     const $ = <T extends HTMLElement>(s: string) => g.querySelector<T>(s)!;
     const campo = $<HTMLInputElement>('[data-charm-frase]');
-    const aggiorna = () => {
+    const aggiorna = (e?: Event) => {
       const c = leggiCharm(g);
       $('[data-charm-anteprima]').hidden = $('[data-charm-campo]').hidden = !c;
       if (c) {
@@ -77,7 +77,7 @@ const INIZIALE = facoltativo ? 0 : 71;
         const resta = MAX_FRASE - campo.value.length;
         $('[data-charm-conta]').textContent = campo.value ? `Restano ${resta} caratteri` : `Fino a ${MAX_FRASE} caratteri`;
       }
-      salvaBozza(c);
+      if (e) salvaBozza(c); // solo dopo una scelta vera: la faccina iniziale della pagina Charm non è una scelta
       g.dispatchEvent(new CustomEvent('charm:cambia', { bubbles: true, detail: c }));
     };
     g.addEventListener('change', aggiorna);

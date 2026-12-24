@@ -1,0 +1,108 @@
+---
+/**
+ * I nove componenti (24/12/2026): a sinistra la VERA vista dal lato giusto con un punto e una linea neri sul pezzo scelto, a destra l'elenco.
+ * I punti sono in percentuale della foto ritagliata, controllati sulle immagini. Le tre viste restano nella pagina una sopra l'altra
+ * (visibility, non display: le immagini pigre devono poter partire). Senza JavaScript l'elenco si legge tutto.
+ */
+import Foto from '../Foto.astro';
+import { FOTO, type NomeFoto } from '../../data/foto';
+type Vista = 'vista-fronte' | 'vista-aperta' | 'vista-dorso';
+interface Pezzo { id: string; nome: string; testo: string; vista: Vista; punti: [number, number][] }
+const viste: { nome: Vista; alt: string }[] = [
+  { nome: 'vista-fronte', alt: 'VERA lime vista di fronte e di lato, con schermo, pulsante touch e rotella' },
+  { nome: 'vista-aperta', alt: 'VERA lime aperta in due metà, con i componenti e i fili all’interno' },
+  { nome: 'vista-dorso', alt: 'Il dorso di VERA lime con il sensore del battito e i due contatti di metallo' },
+];
+const pezzi: Pezzo[] = [
+  { id: 'schermo', nome: 'Schermo', testo: 'Mostra il contatto scelto, la registrazione in corso e il messaggio ricevuto.', vista: 'vista-fronte', punti: [[59.3, 27.3]] },
+  { id: 'rotella', nome: 'Rotella di selezione', testo: 'Scorre tra i contatti.', vista: 'vista-fronte', punti: [[88.9, 51.7]] },
+  { id: 'touch', nome: 'Pulsante touch', testo: 'Si tiene premuto per registrare.', vista: 'vista-fronte', punti: [[36.3, 65.3]] },
+  { id: 'microfono', nome: 'Microfono', testo: 'Registra la voce.', vista: 'vista-fronte', punti: [[32.2, 72.9]] },
+  { id: 'speaker', nome: 'Speaker', testo: 'Fa ascoltare i vocali ricevuti.', vista: 'vista-fronte', punti: [[68, 7.9]] },
+  { id: 'accelerometro', nome: 'Accelerometro', testo: 'Tremori: sente i piccoli movimenti della mano.', vista: 'vista-aperta', punti: [[56.1, 27.9]] },
+  { id: 'vibrazione', nome: 'Motore di vibrazione', testo: 'Avvisa quando arriva un messaggio.', vista: 'vista-aperta', punti: [[71.3, 55.8]] },
+  { id: 'sudorazione', nome: 'Sensori di sudorazione', testo: 'Due contatti GSR/EDA misurano la conduttanza della pelle delle dita.', vista: 'vista-dorso', punti: [[63.2, 21], [65.2, 34.4]] },
+  { id: 'battito', nome: 'Sensore di battito', testo: 'Sensore ottico MAX30102 sotto un polpastrello.', vista: 'vista-dorso', punti: [[46.9, 5.8]] },
+];
+const primo = pezzi[0];
+---
+<div class="cp" data-cp>
+  <div class="cp-campo">
+    <div class="cp-palco">
+      {viste.map((v) => (
+        <div class:list={['cp-vista', { 'is-scelta': v.nome === primo.vista }]} data-cp-vista={v.nome} style={`--r:${FOTO[v.nome].w / FOTO[v.nome].h}`}>
+          <Foto nome={v.nome} alt={v.alt} sizes="(max-width: 860px) 90vw, 45vw" />
+          {pezzi.filter((p) => p.vista === v.nome).map((p) => p.punti.map(([x, y]) => (
+            <span class:list={['cp-segno', { 'is-scelto': p === primo }]} data-cp-segno={p.id} style={`left:${x}%;top:${y}%`} aria-hidden="true"></span>
+          )))}
+        </div>
+      ))}
+    </div>
+  </div>
+  <ul class="cp-elenco" role="list">
+    {pezzi.map((p) => {
+      const foto = `parte-${p.id}` as NomeFoto;
+      return (
+        <li>
+          <button type="button" data-cp-pezzo={p.id} data-cp-in={p.vista} aria-pressed={p === primo ? 'true' : 'false'}>
+            <span class="cp-mini"><Foto nome={foto} alt="" /></span>
+            <span class="cp-testo"><span class="cp-nome">{p.nome}</span><span class="cp-cosa">{p.testo}</span></span>
+          </button>
+        </li>
+      );
+    })}
+  </ul>
+</div>
+
+<style>
+  .cp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; background: var(--fondo-foto); }
+  /* la foto resta ferma mentre l'elenco scorre; la linea del segno si ferma al bordo del campo */
+  .cp-campo { position: sticky; top: var(--testata-reale, var(--testata)); align-self: start; height: min(calc(100svh - var(--testata-reale, var(--testata))), 860px); padding: clamp(24px, 4vw, 64px); overflow: clip; background: var(--fondo-foto); }
+  .cp-palco { position: relative; width: 100%; height: 100%; container-type: size; }
+  /* il riquadro ha la forma esatta della foto: così le percentuali dei punti valgono a ogni misura */
+  .cp-vista { position: absolute; inset: 0; margin: auto; width: min(100cqw, 100cqh * var(--r)); aspect-ratio: var(--r); visibility: hidden; opacity: 0; }
+  .cp-vista.is-scelta { visibility: visible; opacity: 1; transition: opacity 240ms ease; }
+  .cp-vista :global(img) { width: 100%; height: 100%; }
+  .cp-segno { position: absolute; width: 0; height: 0; display: none; }
+  .cp-segno.is-scelto { display: block; }
+  /* il filo bianco tiene leggibile il nero anche sullo schermo e sui cavi scuri */
+  .cp-segno::before { content: ''; position: absolute; left: 0; top: -2px; width: 100vw; height: 4px; border-block: 1px solid var(--bianco); background: var(--nero); }
+  .cp-segno::after { content: ''; position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border: 2px solid var(--bianco); border-radius: 50%; background: var(--nero); }
+
+  .cp-elenco { list-style: none; background: var(--bianco); border-top: 1.5px solid var(--nero); border-bottom: 1.5px solid var(--nero); }
+  .cp-elenco li + li { border-top: 1px solid #cfcfcf; }
+  .cp-elenco button {
+    display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 0 clamp(16px, 2vw, 28px); align-items: center; width: 100%; min-height: 104px; padding: 8px var(--margine) 8px clamp(16px, 2vw, 28px);
+    border: 0; border-radius: 0; background: transparent; color: var(--nero); text-align: left; transition: background-color 160ms ease, color 160ms ease;
+    scroll-margin-top: calc(var(--testata-reale, var(--testata)) + 16px);
+  }
+  /* molte foto piccole hanno il fondo bianco: stanno sempre su bianco, anche nella riga scelta */
+  .cp-mini { display: grid; place-items: center; width: 88px; height: 88px; padding: 6px; background: var(--bianco); }
+  .cp-mini :global(img) { width: 100%; height: 100%; object-fit: contain; }
+  .cp-testo { display: grid; gap: 6px; }
+  .cp-nome { font: 700 clamp(1.375rem, 2.2vw, 2.125rem)/1 var(--f-titoli); letter-spacing: -0.03em; }
+  .cp-cosa { max-width: 46ch; line-height: 1.4; }
+  @media (hover: hover) and (pointer: fine) { .cp-elenco button:hover { background: var(--grigio-1); } }
+  .cp-elenco button[aria-pressed='true'] { background: var(--nero); color: var(--bianco); }
+  .cp-elenco button:focus-visible { outline: 3px solid var(--nero); outline-offset: -6px; }
+  .cp-elenco button[aria-pressed='true']:focus-visible { outline-color: var(--bianco); }
+  @media (max-width: 860px) {
+    /* blocco e non griglia: un elemento sticky in griglia si ferma alla propria riga e la foto non resterebbe visibile */
+    .cp { display: block; --alta: clamp(200px, 38svh, 340px); }
+    .cp-campo { z-index: 2; height: var(--alta); padding: 16px var(--margine); }
+    .cp-elenco button { grid-template-columns: 72px minmax(0, 1fr); min-height: 88px; padding: 8px var(--margine) 8px 12px; scroll-margin-top: calc(var(--testata-reale, var(--testata)) + var(--alta) + 8px); }
+    .cp-mini { width: 72px; height: 72px; }
+  }
+</style>
+
+<script>
+  // Il pezzo scelto accende la sua vista e il suo segno: è un comando di chi guarda, quindi vale anche col movimento ridotto.
+  document.querySelectorAll<HTMLElement>('[data-cp]').forEach((r) => {
+    const pulsanti = [...r.querySelectorAll<HTMLButtonElement>('[data-cp-pezzo]')];
+    pulsanti.forEach((b) => b.addEventListener('click', () => {
+      pulsanti.forEach((p) => p.setAttribute('aria-pressed', String(p === b)));
+      r.querySelectorAll<HTMLElement>('[data-cp-vista]').forEach((v) => v.classList.toggle('is-scelta', v.dataset.cpVista === b.dataset.cpIn));
+      r.querySelectorAll<HTMLElement>('[data-cp-segno]').forEach((s) => s.classList.toggle('is-scelto', s.dataset.cpSegno === b.dataset.cpPezzo));
+    }));
+  });
+</script>

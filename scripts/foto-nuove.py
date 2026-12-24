@@ -62,7 +62,7 @@ for r in righe:
         a = np.clip((255 - q.min(2)) / 60, 0, 1)
         col = np.clip((q - 255 * (1 - a[..., None])) / np.maximum(a[..., None], .05), 0, 255)
         e = Image.fromarray(np.dstack([col, a * 255]).astype('uint8'), 'RGBA'); L = max(e.size)
-        z = Image.new('RGBA', (L, L)); z.paste(e, ((L - e.width) // 2, (L - e.height) // 2)); z.resize((240, 240), Image.LANCZOS).save(os.path.join(de, f'{n:02d}.webp'), quality=86)
+        z = Image.new('RGBA', (L, L)); z.paste(e, ((L - e.width) // 2, (L - e.height) // 2)); z.resize((min(L, 520),) * 2, Image.LANCZOS).save(os.path.join(de, f'{n:02d}-g.webp'), quality=86); z.resize((240, 240), Image.LANCZOS).save(os.path.join(de, f'{n:02d}.webp'), quality=86)
         med = np.median(q[a > .9], 0); P = {'fucsia': (248, 45, 187), 'lime': (154, 245, 27), 'giallo': (255, 238, 0), 'azzurro': (0, 154, 222)}
         colori.append(min(P, key=lambda k: sum((med - P[k]) ** 2)))
 print(json.dumps(colori))

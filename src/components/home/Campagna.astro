@@ -1,0 +1,223 @@
+---
+/**
+ * La campagna di VERA nella home (24/12/2026): prima i manifesti nei luoghi di attesa, poi «Spoiler» sui social.
+ * Sta tra un campo giallo e la chiusura lime col logo: per questo comincia con un campo azzurro e finisce con uno fucsia.
+ * Testi: quelli tra virgolette e la riga sui luoghi vengono da VERA_libreria/06_testi/testi.md; gli altri sono etichette descrittive.
+ * Le percentuali dei manifesti non hanno fonte: non compaiono nei testi né negli alt.
+ */
+import Foto from '../Foto.astro';
+import Segno from '../Segno.astro';
+import { SPOILER } from '../../data/vera';
+
+/**
+ * I tre video verticali 9:16 di «Spoiler». Finché l'elenco è vuoto si vedono i poster da scoprire; quando ci sono, i video ne prendono il posto.
+ * I file vanno in public/video/ e qui si scrive solo il nome, per esempio:
+ *   { file: 'spoiler-1.mp4', poster: 'spoiler-1.webp', etichetta: 'Spoiler: «Giuro che sto arrivando»' },
+ */
+const VIDEO: { file: string; poster?: string; etichetta: string }[] = [];
+
+// Il poster di gruppo è l'unico orizzontale: apre la sezione già completo e fa da esempio. Gli altri quattro si scoprono.
+const DI_GRUPPO = 'poster-193';
+const CHI: Record<string, string> = {
+  'poster-651': 'Un ragazzo in canottiera bianca con la VERA fucsia all’orecchio',
+  'poster-649': 'Una persona con i capelli a punte e gli occhiali arancioni, con la VERA lime in mano',
+  'poster-650': 'Un ragazzo con i baffi e gli occhiali neri, con la VERA azzurra all’orecchio',
+  'poster-192': 'Tre amici con le VERA azzurra, fucsia e lime davanti al viso',
+};
+const DA_SCOPRIRE = SPOILER.filter((s) => s.poster !== DI_GRUPPO);
+---
+<!-- 1. Luoghi di attesa: le foto sono 16:9 e stanno bordo a bordo, una grandissima e le altre di misure diverse -->
+<section class="attesa" aria-labelledby="h-attesa">
+  <div class="attesa-apre">
+    <div class="campo-pieno campo-azzurro">
+      <Segno />
+      <div class="campo-testo">
+        <h2 id="h-attesa" class="campo-titolo">La campagna nei luoghi di attesa</h2>
+        <p>Metro, fermate di bus e tram, centri commerciali, stazioni: dove la gente attende e ha tempo di guardare.</p>
+      </div>
+    </div>
+    <div class="scatto"><Foto nome="camp-metro" alt="Stazione della metro: sopra quattro sedili vuoti, il manifesto lime con la frase «Tutto bene, grazie!»" sizes="(max-width: 1000px) 100vw, 62vw" /></div>
+  </div>
+
+  <div class="scatto scatto-pensilina"><Foto nome="camp-pensilina" alt="Pensilina dell’autobus in città: il manifesto fucsia con la frase «Non ho niente, davvero.»" sizes="(max-width: 760px) 125vw, 100vw" /></div>
+
+  <!-- la foto larga è il doppio delle altre due: impilate, fanno esattamente la sua altezza senza tagli -->
+  <div class="attesa-tre">
+    <div class="scatto scatto-treno"><Foto nome="camp-treno" alt="Banchina con il treno in arrivo: il manifesto giallo con la frase «Cinque minuti e arrivo!»" sizes="(max-width: 760px) 125vw, 67vw" /></div>
+    <div class="scatto"><Foto nome="camp-autobus" alt="Interno di un autobus: sullo schermo in alto, il manifesto azzurro con la frase «Lunedì inizio sul serio!»" sizes="(max-width: 760px) 100vw, 34vw" /></div>
+    <div class="scatto"><Foto nome="camp-centro" alt="Centro commerciale: sopra le vetrine, il manifesto giallo con la frase «Cinque minuti e arrivo!»" sizes="(max-width: 760px) 100vw, 34vw" /></div>
+  </div>
+
+  <div class="attesa-due">
+    <div class="scatto scatto-galleria"><Foto nome="camp-galleria" alt="Galleria di negozi: tre manifesti in fila, quello azzurro con la frase «Lunedì inizio sul serio!» e uno con una VERA gialla in mano" sizes="(max-width: 760px) 125vw, 64vw" /></div>
+    <div class="scatto scatto-ascensore"><Foto nome="camp-ascensore" alt="Interno di un ascensore: il manifesto fucsia con la frase «Non ho niente da mettermi»" sizes="(max-width: 760px) 178vw, 64vw" /></div>
+  </div>
+</section>
+
+<!-- 2. «Spoiler»: esempio completo, poi i poster da scoprire (o i video), poi i telefoni e il campo fucsia -->
+<section class="spoiler" aria-labelledby="h-spoiler">
+  <div class="spoiler-apre">
+    <div class="spoiler-testo">
+      <h2 id="h-spoiler" class="campo-titolo">La campagna «Spoiler» sui social</h2>
+      <p>Prima la frase detta, poi lo spoiler: che cosa è successo davvero.</p>
+    </div>
+    <img src={`/img/manifesti/${DI_GRUPPO}.webp`} width="1659" height="865" loading="lazy" decoding="async"
+      alt="Poster: un gruppo di amici con le VERA in mano. La frase è «Tranquillo, stasera non usciamo», lo spoiler «erano già fuori.»" />
+  </div>
+
+  {VIDEO.length > 0 ? (
+    <ul class="spoiler-fila spoiler-fila--video" role="list">
+      {VIDEO.map((v) => (
+        <li class="spoiler-video" data-spoiler-video>
+          <video src={`/video/${v.file}`} poster={v.poster ? `/video/${v.poster}` : undefined} muted loop playsinline preload="metadata" aria-label={v.etichetta}></video>
+          <button type="button" class="spoiler-pausa" data-acceso="false" data-etichetta={v.etichetta} aria-label={`Avvia il video. ${v.etichetta}`}>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path class="spoiler-avvia" d="M8 5.2v13.6L18.6 12z" /><path class="spoiler-ferma" d="M6 5h4.2v14H6zM13.8 5H18v14h-4.2z" /></svg>
+          </button>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <ul class="spoiler-fila spoiler-fila--poster" role="list">
+      {DA_SCOPRIRE.map((s) => (
+        <li class="spoiler-poster" data-spoiler-poster>
+          <img src={`/img/manifesti/${s.poster}.webp`} alt={`Poster: ${CHI[s.poster] ?? 'Persona con VERA in mano'}. La frase è «${s.frase}»`} width="1028" height="1600" loading="lazy" decoding="async" />
+          <!-- il pulsante copre la riga dello spoiler stampata sul poster. Senza JavaScript resta nascosto e il poster si legge intero -->
+          <button type="button" class="spoiler-tasto" aria-expanded="false" aria-controls={`spoiler-di-${s.poster}`} hidden>Leggi lo spoiler<span class="sr"> di «{s.frase}»</span></button>
+          <p class="sr" id={`spoiler-di-${s.poster}`}>Spoiler: {s.spoiler}</p>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  <div class="spoiler-chiude">
+    <div class="scatto"><Foto nome="spoiler-telefoni" alt="Quattro telefoni con i poster della campagna «Spoiler» a tutto schermo" sizes="(max-width: 1000px) 100vw, 62vw" /></div>
+    <div class="campo-pieno campo-fucsia">
+      <Segno />
+      <div class="campo-testo">
+        <p class="campo-titolo">Tutti sul pezzo. Tutti su Vera!</p>
+        <p>@vera.for.real</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ---------- foto: ogni riquadro ha la forma della foto (16:9), quindi non si taglia niente se non è scritto qui sotto ---------- */
+  .scatto { position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: var(--fondo-foto); }
+  .scatto :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); }
+
+  /* ---------- campi di colore ---------- */
+  .campo-pieno {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 24px;
+    padding: clamp(24px, 3vw, 56px) var(--margine); color: var(--nero);
+  }
+  .campo-azzurro { background: var(--azzurro); }
+  .campo-fucsia { background: var(--fucsia); }
+  /* il titolo si misura sulla colonna che lo contiene */
+  .campo-testo, .spoiler-testo { container-type: inline-size; }
+  .campo-titolo { margin: 0; font: 700 clamp(2rem, 13cqi, 5.5rem)/0.95 var(--f-titoli); letter-spacing: -0.04em; text-wrap: balance; }
+  .campo-titolo + p { margin: clamp(12px, 1.4vw, 20px) 0 0; max-width: 44ch; font-size: clamp(1.0625rem, 1.3vw, 1.25rem); line-height: 1.4; font-weight: 500; }
+
+  /* ---------- 1. luoghi di attesa ---------- */
+  .attesa-apre { display: grid; grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); }
+  .attesa-tre { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .scatto-treno { grid-row: span 2; }
+  /* 16:9 accanto a un quadrato: stessa altezza. Il quadrato toglie solo le pareti vuote dell'ascensore */
+  .attesa-due { display: grid; grid-template-columns: minmax(0, 16fr) minmax(0, 9fr); }
+  .scatto-ascensore { aspect-ratio: 1; --pos: 64% 50%; }
+
+  /* ---------- 2. spoiler ---------- */
+  .spoiler { background: var(--bianco); }
+  .spoiler-apre { display: grid; grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); align-items: end; padding-top: clamp(40px, 5vw, 80px); }
+  .spoiler-testo { margin: 0 var(--margine) clamp(24px, 3vw, 48px); }
+  .spoiler-apre img { width: 100%; height: auto; }
+
+  /* le file scorrono in modo nativo quando non ci stanno; niente scorrimento automatico */
+  .spoiler-fila {
+    display: grid; grid-auto-flow: column; list-style: none; margin: 0; padding: clamp(32px, 4vw, 64px) 0;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin;
+  }
+  .spoiler-fila > li { position: relative; scroll-snap-align: start; }
+
+  .spoiler-fila--poster { grid-auto-columns: max(25%, min(340px, 86vw)); }
+  .spoiler-poster img { width: 100%; height: auto; aspect-ratio: 1028 / 1600; object-fit: cover; object-position: 50% 100%; }
+  /* sui quattro poster la riga dello spoiler sta tra il 90,8% e il 95,6% dell'altezza e tra il 17% e l'84% della larghezza (misurato):
+     il pulsante comincia appena sotto la parola SPOILER e copre soltanto quella */
+  .spoiler-tasto {
+    position: absolute; top: 90.7%; left: 12%; right: 12%; height: 8.4%; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--r);
+    background: var(--nero); color: var(--bianco); font: 600 1rem/1.1 var(--f-testo); cursor: pointer; transition: background-color 160ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) { .spoiler-tasto:hover { background: #262626; } }
+  .spoiler-tasto:active { background: #3a3a3a; }
+  /* scoperto: il pulsante resta al suo posto ma trasparente, così il fuoco non si perde e un altro clic ricopre la riga */
+  .spoiler-tasto[aria-expanded='true'] { background: transparent; color: transparent; }
+
+  /* tre video in piedi: mai più alti dello schermo, centrati finché ci stanno */
+  .spoiler-fila--video { grid-auto-columns: min(100% / 3, 82svh * 9 / 16); justify-content: safe center; }
+  .spoiler-video { aspect-ratio: 9 / 16; background: var(--fondo-foto); }
+  .spoiler-video video { width: 100%; height: 100%; object-fit: cover; }
+  .spoiler-pausa {
+    position: absolute; right: 16px; bottom: 16px; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: var(--r);
+    background: var(--nero); color: var(--bianco); cursor: pointer; transition: background-color 160ms ease;
+  }
+  .spoiler-pausa:hover { background: #3a3a3a; }
+  .spoiler-pausa:focus-visible { outline: 3px solid var(--bianco); outline-offset: -6px; }
+  .spoiler-pausa[data-acceso='true'] .spoiler-avvia, .spoiler-pausa[data-acceso='false'] .spoiler-ferma { display: none; }
+
+  .spoiler-chiude { display: grid; grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); }
+
+  /* tra telefono e computer il campo di colore non basta per il testo accanto alla foto: si impila prima */
+  @media (max-width: 1000px) {
+    .attesa-apre, .spoiler-apre, .spoiler-chiude { grid-template-columns: minmax(0, 1fr); }
+    .campo-pieno { gap: 40px; }
+    .campo-titolo { font-size: clamp(2rem, 11cqi, 5rem); }
+  }
+  @media (max-width: 760px) {
+    .attesa-tre, .attesa-due { grid-template-columns: minmax(0, 1fr); }
+    .scatto-treno { grid-row: auto; }
+    /* al telefono tre foto diventano più alte: si toglie strada, treno o corridoio, mai il manifesto */
+    .scatto-pensilina, .scatto-treno, .scatto-galleria { aspect-ratio: 5 / 4; }
+    .scatto-pensilina { --pos: 57% 50%; }
+    .scatto-treno { --pos: 93% 50%; }
+    .scatto-galleria { --pos: 83% 50%; }
+    .spoiler-fila--video { grid-auto-columns: 78vw; justify-content: start; scroll-snap-type: x mandatory; }
+    .spoiler-fila--video > li { scroll-snap-align: center; }
+  }
+</style>
+
+<script>
+  // ---- poster: il pulsante scopre e ricopre la riga dello spoiler; lo stesso testo appare anche per i lettori di schermo ----
+  document.querySelectorAll<HTMLElement>('[data-spoiler-poster]').forEach((poster) => {
+    const tasto = poster.querySelector<HTMLButtonElement>('.spoiler-tasto');
+    const testo = tasto && document.getElementById(tasto.getAttribute('aria-controls')!);
+    if (!tasto || !testo) return;
+    testo.hidden = true;
+    tasto.hidden = false;
+    tasto.addEventListener('click', () => {
+      const aperto = tasto.getAttribute('aria-expanded') !== 'true';
+      tasto.setAttribute('aria-expanded', String(aperto));
+      testo.hidden = !aperto;
+    });
+  });
+
+  // ---- video: muti, partono quando si vedono e si fermano quando escono; col movimento ridotto partono solo dal pulsante ----
+  const riquadri = document.querySelectorAll<HTMLElement>('[data-spoiler-video]');
+  if (riquadri.length) {
+    const ridotto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    riquadri.forEach((r) => {
+      const video = r.querySelector('video')!;
+      const tasto = r.querySelector<HTMLButtonElement>('.spoiler-pausa')!;
+      let voluto = !ridotto, visibile = false;
+      video.muted = true;
+      const aggiorna = () => { if (voluto && visibile) video.play().catch(() => {}); else video.pause(); };
+      const segna = () => {
+        tasto.dataset.acceso = String(!video.paused);
+        tasto.setAttribute('aria-label', `${video.paused ? 'Avvia' : 'Ferma'} il video. ${tasto.dataset.etichetta}`);
+      };
+      video.addEventListener('play', segna);
+      video.addEventListener('pause', segna);
+      tasto.addEventListener('click', () => { voluto = video.paused; visibile = true; aggiorna(); });
+      new IntersectionObserver((voci) => { visibile = voci[voci.length - 1].isIntersecting; aggiorna(); }, { threshold: 0.4 }).observe(r);
+    });
+  }
+</script>

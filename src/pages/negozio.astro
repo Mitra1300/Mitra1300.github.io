@@ -1,23 +1,25 @@
 ---
 /**
- * Acquista. Rifatto il 24/12/2026 nella direzione «Manifesto»: testa con «dai!» (richiesta di Jacopo) e una persona della copertina,
- * filtro per tipo (28/11: prima tutto, poi solo il tipo scelto), scaffale dei quattro dispositivi, confezione, scaffale degli otto charm,
- * rimando al configuratore. La vecchia fascia «ogni colore da vicino» è uscita: ripeteva lo scaffale con un secondo «Vedi VERA»
- * (regola: un bottone per azione); la foto sulla pedana resta nelle schede prodotto.
+ * Acquista. Direzione «Manifesto» (24/12/2026): testa con «dai!» (richiesta di Jacopo) e una persona della copertina,
+ * filtro per tipo (28/11: prima tutto, poi solo il tipo scelto), scaffale dei quattro dispositivi, un manifesto per il charm,
+ * confezione, punto vendita. Lo scaffale degli otto charm è uscito: la frase la scrive chi compra, nella pagina Charm.
+ * Il configuratore è un link nella testa: un solo pulsante, quello del charm.
  */
 import Base from '../layouts/Base.astro';
 import TestaPagina from '../components/TestaPagina.astro';
 import Manifesto from '../components/Manifesto.astro';
-import TesseraCharm from '../components/negozio/TesseraCharm.astro';
-import { COLORI, CHARM, PREZZI, euro } from '../data/vera';
+import Foto from '../components/Foto.astro';
+import Confezione from '../components/negozio/Confezione.astro';
+import PuntoVendita from '../components/negozio/PuntoVendita.astro';
+import { COLORI, PREZZI, euro } from '../data/vera';
 ---
 <Base
-  titolo="Acquista VERA: quattro colori e otto charm"
-  descrizione="Il dispositivo che legge il corpo mentre parli, in versione azzurra, fucsia, gialla o lime, più i charm in gomma da agganciare."
+  titolo="Acquista VERA: quattro colori e charm personalizzati"
+  descrizione="Il dispositivo che legge il corpo mentre parli, in versione azzurra, fucsia, gialla o lime, più i charm in gomma da personalizzare con una faccina e una frase tua."
   attiva="negozio"
 >
-  <TestaPagina parola="dai!" titolo="VERA in quattro colori e otto charm" colore="var(--fucsia)" foto="nero-giallo" pos="50% 45%" alt="Ragazza con i capelli neri mossi dal vento e una VERA gialla davanti al mento">
-    <p>VERA costa {euro(PREZZI.dispositivo)}, ogni charm {euro(PREZZI.charm)}.</p>
+  <TestaPagina parola="dai!" titolo="VERA in quattro colori" colore="var(--fucsia)" foto="nero-giallo" pos="50% 45%" alt="Ragazza con i capelli neri mossi dal vento e una VERA gialla davanti al mento">
+    <p>VERA costa {euro(PREZZI.dispositivo)}, ogni charm {euro(PREZZI.charm)}. Puoi anche <a class="link" href="/configura">configurare insieme colore e charm</a>.</p>
   </TestaPagina>
 
   <!-- Senza JavaScript il gruppo resta nascosto e si vede tutto; lo script lo mostra e nasconde le sezioni con hidden. -->
@@ -48,30 +50,23 @@ import { COLORI, CHARM, PREZZI, euro } from '../data/vera';
     </ul>
   </section>
 
-  <!-- 2. La confezione, dalla presentazione -->
-  <Manifesto titolo="La scatola trasparente" colore="var(--lime)" inverti foto="scatola-aperta" modo="intero" data-negozio-tipo="vera" alt="Due confezioni trasparenti aperte con dentro una VERA lime su fondo lime e il logo bianco">
-    <p>Astuccio trasparente con il fondo del colore di VERA.</p>
+  <!-- 2. Il charm: la foto pende dal bordo alto, perché i dispositivi in cima sono già tagliati nell'originale -->
+  <Manifesto id="charm" class="negozio-charm" titolo="Componi il tuo charm" colore="var(--azzurro)" fondo="#fff" data-negozio-tipo="charm">
+    <Foto slot="immagine" nome="charm-tre" alt="Tre charm in gomma, fucsia, giallo e azzurro, ognuno con una faccina e una targhetta con il logo, agganciati a tre VERA" />
+    <p>Scegli una faccina e scrivi la tua frase. Un charm in gomma costa <span class="prezzo">{euro(PREZZI.charm)}</span>.</p>
+    <a class="pulsante" href="/charm">Componi il charm</a>
   </Manifesto>
 
-  <!-- 3. Charm: tre fotografati, cinque con la loro frase -->
-  <section id="charm" aria-labelledby="h-charm" data-negozio-tipo="charm">
-    <div class="charm-testa">
-      <h2 id="h-charm">Charm</h2>
-      <p>Charm in gomma con una faccina e una frase, da agganciare alla tua VERA. <span class="prezzo">{euro(PREZZI.charm)}</span> l’uno.</p>
-    </div>
-    <ul class="charm-scaffale">{CHARM.map((ch) => <TesseraCharm charm={ch} />)}</ul>
-  </section>
+  <!-- 3. La confezione, dalla presentazione -->
+  <Confezione data-negozio-tipo="vera" />
 
-  <!-- 4. Rimando al configuratore -->
-  <Manifesto titolo="Il tuo colore con il tuo charm" colore="var(--giallo)" foto="charm-traslucidi" pos="50% 0" alt="Tre VERA, fucsia, gialla e azzurra, ognuna con un charm traslucido agganciato" data-negozio-tipo="insieme">
-    <p>Scegli il colore, aggancia un charm e guarda il modello cambiare colore mentre decidi.</p>
-    <a class="pulsante" href="/configura">Configura la tua VERA</a>
-  </Manifesto>
+  <!-- 4. Il punto vendita: si vede solo con «Tutto» -->
+  <PuntoVendita data-negozio-tipo="insieme" />
 </Base>
 
 <style>
   .negozio-filtro { padding: 20px var(--margine); }
-  #dispositivi, #charm { scroll-margin-top: -16px; }
+  #dispositivi { scroll-margin-top: -16px; }
 
   /* tessera del dispositivo: metà render su grigio, metà colore */
   .dispositivo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: clamp(340px, 34vw, 600px); color: var(--nero); }
@@ -85,22 +80,17 @@ import { COLORI, CHARM, PREZZI, euro } from '../data/vera';
   .dispositivo:active .dispositivo-colore { background: var(--nero); color: var(--c); }
   .dispositivo:focus-visible { outline: 4px solid var(--nero); outline-offset: -8px; }
 
-  .charm-testa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 16px 0; padding: clamp(40px, 6vw, 96px) var(--margine) clamp(20px, 2.4vw, 36px); }
-  .charm-testa h2 { font-size: clamp(3.5rem, 11vw, 9rem); letter-spacing: -0.04em; line-height: 0.86; }
-  .charm-testa p { margin-left: var(--margine); max-width: 44ch; font-size: 1.125rem; }
-  .charm-scaffale { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  @media (max-width: 1000px) { .charm-scaffale { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* i tre charm interi, appesi al bordo alto; il bianco della foto continua sotto */
+  :global(.negozio-charm .man-foto > img) { object-fit: contain; object-position: 50% 0; }
   @media (max-width: 760px) {
     .dispositivo { height: 280px; }
-    .charm-testa { grid-template-columns: minmax(0, 1fr); }
-    .charm-testa p { margin-left: 0; }
-    .charm-scaffale :global(.tc) { min-height: 260px; }
+    :global(.negozio-charm .man-foto) { height: auto; min-height: 0; aspect-ratio: 1571 / 1080; }
   }
 </style>
 
 <script>
-  // filtro per tipo: Tutto mostra ogni sezione, VERA solo dispositivi e confezione, Charm solo i charm.
-  // La sezione che unisce colore e charm («insieme») si vede solo con Tutto. Senza script si vede tutto.
+  // filtro per tipo: Tutto mostra ogni sezione, VERA solo dispositivi e confezione, Charm solo il charm.
+  // Il punto vendita («insieme») si vede solo con Tutto. Senza script si vede tutto.
   type Filtro = 'tutto' | 'vera' | 'charm';
   const filtro = document.querySelector<HTMLElement>('[data-negozio-filtro]');
   const annuncio = document.querySelector<HTMLElement>('[data-negozio-annuncio]');

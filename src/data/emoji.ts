@@ -7,6 +7,8 @@ const TINTE = 'fucsia giallo lime fucsia azzurro giallo azzurro fucsia giallo li
 export const EMOJI: Emoji[] = NOMI.map((nome, i) => ({ n: i + 1, nome, colore: TINTE[i] }));
 export const emoji = (n: number) => EMOJI[n - 1];
 export const urlEmoji = (n: number) => `/img/emoji/${String(n).padStart(2, '0')}.webp`;
+/** La stessa faccina più grande, per l'anteprima della pagina Charm */
+export const urlEmojiGrande = (n: number) => urlEmoji(n).replace('.webp', '-g.webp');
 
 /** Un charm fatto da chi compra: un'emoji e una frase sua, anche vuota */
 export interface CharmMio { emoji: number; frase: string }

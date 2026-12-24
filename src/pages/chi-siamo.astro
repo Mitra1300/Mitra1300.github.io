@@ -1,14 +1,16 @@
 ---
 /**
- * Chi siamo. Rifatta il 24/12/2026 nella direzione «Manifesto» con le persone dell'ultima presentazione.
- * Testa → il «what if» → strategia (scopo, progetto, visione, missione) → tre valori con le loro immagini, che si allargano al passaggio
- * e si aprono al clic (28/11) → target → pay-off → contatti. Parla l’azienda VERA (24/12/2026).
+ * Chi siamo. Rifatta il 24/12/2026 nella direzione «Manifesto», poi con le foto dell'ultima presentazione.
+ * Testa a campo unico → il «what if» con le due ragazze che sussurrano → strategia (scopo, progetto, visione, missione)
+ * → tre valori, un manifesto ciascuno, con la spiegazione che si apre al clic (28/11) → target → pay-off → contatti.
+ * La foto di testa sta sempre su --fondo-foto: una maglia bianca è semitrasparente nel file e sul colore sparisce.
+ * Le persone poggiano sempre sul bordo basso del loro campo. Negli alt si descrivono soltanto.
  * Tutti i testi di strategia, valori, target e pay-off vengono da VERA_libreria/06_testi/testi.md.
  */
 import Base from '../layouts/Base.astro';
-import TestaPagina from '../components/TestaPagina.astro';
 import Manifesto from '../components/Manifesto.astro';
 import Foto from '../components/Foto.astro';
+import Segno from '../components/Segno.astro';
 
 const strategia = [
   { nome: 'Scopo', testo: 'Restituire autenticità e trasparenza ai rapporti umani.', grande: true },
@@ -17,20 +19,27 @@ const strategia = [
   { nome: 'Missione', testo: 'Essere il ponte tra linguaggio digitale e relazioni umane, proponendoci come strumento di auto-consapevolezza e di sincerità reciproca, scongiurando equivoci, esagerazioni e falsità.' },
 ];
 
+/* `forma` cambia la composizione: «destra» e «sinistra» dicono dove sta la persona, «sotto» mette la parola in alto a tutta larghezza */
 const valori = [
-  { nome: 'Autenticità', testo: 'Massima libertà nel rendere l’oggetto davvero tuo, per esprimere ciò che provi senza filtri.', c: 'var(--fucsia)', foto: 'autenticita', alt: 'Persona con i capelli rosa rasati, gli occhiali arancioni e un maglione a fiori, vista di fronte' },
-  { nome: 'Connessione', testo: 'Costruire ponti sinceri tra le persone, dove capirsi torna ad essere semplice.', c: 'var(--giallo)', foto: 'connessione', alt: 'Tre persone con i capelli colorati e gli occhiali da sole abbracciate una all’altra' },
-  { nome: 'Consapevolezza', testo: 'Scegliere le parole con cura, comprendendo l’impatto reale che hanno su chi ci ascolta.', c: 'var(--lime)', foto: 'consapevolezza', alt: 'La stessa persona con i capelli rosa vista di profilo, con la mano sotto il mento' },
+  { nome: 'Autenticità', testo: 'Massima libertà nel rendere l’oggetto davvero tuo, per esprimere ciò che provi senza filtri.', c: 'var(--lime)', forma: 'destra', foto: 'valore-autenticita', sizes: '(max-width: 760px) 95vw, 50vw', alt: 'Ragazza con gli occhiali azzurri trasparenti e la maglia blu che sorride e tiene in mano una VERA azzurra' },
+  { nome: 'Connessione', testo: 'Costruire ponti sinceri tra le persone, dove capirsi torna ad essere semplice.', c: 'var(--giallo)', forma: 'sotto', foto: 'valore-connessione', sizes: '(max-width: 760px) 95vw, 50vw', alt: 'Tre ragazze e un ragazzo visti dall’alto, con smorfie perplesse, che tengono vicine due VERA lime e una azzurra' },
+  { nome: 'Consapevolezza', testo: 'Scegliere le parole con cura, comprendendo l’impatto reale che hanno su chi ci ascolta.', c: 'var(--fucsia)', forma: 'sinistra', foto: 'valore-consapevolezza', sizes: '(max-width: 760px) 75vw, 42vw', alt: 'Ragazza con i capelli ricci, gli occhiali da sole sulla testa e la maglia verde che guarda dubbiosa la VERA lime che ha in mano' },
 ] as const;
 ---
 <Base titolo="Chi siamo: l’azienda dietro VERA" descrizione="Scopo, visione, missione e valori di VERA, startup italiana di Affective Computing." attiva="chi-siamo">
-  <TestaPagina titolo="Chi siamo" colore="var(--azzurro)" foto="campo-scontorno" modo="intero" tetto={6.5} alt="Quattro ragazzi in posa, con le VERA azzurre e gialle agganciate alle borse">
-    <p>Una startup italiana di Affective Computing. VERA sta per Verifica Emotiva di Risonanza e Autenticità.</p>
-    <a class="pulsante" href="/come-funziona">Scopri come funziona VERA</a>
-  </TestaPagina>
+  <!-- Testa: un campo solo, testo a sinistra e persone intere sul bordo basso -->
+  <section class="cs-testa" data-testa aria-labelledby="cs-h-testa">
+    <div class="cs-testa-foto"><Foto nome="gruppo" subito sizes="(max-width: 760px) 100vw, 58vw" alt="Tre ragazze e tre ragazzi seduti vicini che ridono, con magliette colorate; alcuni tengono in mano una VERA azzurra e due lime" /></div>
+    <div class="cs-testa-testo">
+      <h1 id="cs-h-testa">Chi siamo</h1>
+      <p>Una startup italiana di Affective Computing. VERA sta per Verifica Emotiva di Risonanza e Autenticità.</p>
+      <a class="pulsante" href="/come-funziona">Scopri come funziona VERA</a>
+    </div>
+  </section>
 
   <!-- 1. La domanda da cui nasce tutto -->
   <section class="cs-domanda" aria-labelledby="cs-h-domanda">
+    <div class="cs-domanda-foto"><Foto nome="sussurro" sizes="(max-width: 760px) 95vw, 50vw" alt="Due ragazze vestite di chiaro: una sussurra all’orecchio dell’altra, che si copre la bocca con la mano" /></div>
     <h2 id="cs-h-domanda">E se si potesse conoscere la reale intenzione dietro ogni messaggio?</h2>
   </section>
 
@@ -47,21 +56,24 @@ const valori = [
     </dl>
   </section>
 
-  <!-- 3. Valori. Senza JavaScript le spiegazioni restano aperte; lo script le chiude prima che la pagina si veda. -->
+  <!-- 3. Valori: un manifesto a parola. Senza JavaScript le spiegazioni restano aperte; lo script le chiude prima che la pagina si veda. -->
   <section aria-labelledby="cs-h-valori">
     <h2 id="cs-h-valori" class="sr">Tre valori</h2>
       <ul class="cs-valori" data-cs-valori>
         {valori.map((v, i) => (
-          <li class="cs-valore" style={`--c:${v.c}`}>
-            <div class="cs-valore-foto"><Foto nome={v.foto} alt={v.alt} sizes="(max-width: 860px) 100vw, 34vw" /></div>
-            <h3 class="cs-valore-testa">
-              <button type="button" class="cs-valore-pulsante" id={`cs-valore-${i}`} aria-expanded="true" aria-controls={`cs-spiega-${i}`}>
-                <span class="cs-valore-nome">{v.nome}</span>
-                <svg class="cs-valore-segno" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3 12h18" /><path class="cs-valore-segno-v" d="M12 3v18" /></svg>
-              </button>
-            </h3>
-            <div class="cs-valore-spiega" id={`cs-spiega-${i}`} role="region" aria-labelledby={`cs-valore-${i}`}>
-              <div class="cs-valore-spiega-dentro"><p>{v.testo}</p></div>
+          <li class={`cs-valore cs-valore--${v.forma}`} style={`--c:${v.c};--lettere:${v.nome.length}`}>
+            <div class="cs-valore-foto"><Foto nome={v.foto} alt={v.alt} sizes={v.sizes} /></div>
+            <div class="cs-valore-testo">
+              {v.forma !== 'sotto' && <Segno />}
+              <h3 class="cs-valore-testa">
+                <button type="button" class="cs-valore-pulsante" id={`cs-valore-${i}`} aria-expanded="true" aria-controls={`cs-spiega-${i}`}>
+                  <span class="cs-valore-nome">{v.nome}</span>
+                  <svg class="cs-valore-segno" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M3 12h18" /><path class="cs-valore-segno-v" d="M12 3v18" /></svg>
+                </button>
+              </h3>
+              <div class="cs-valore-spiega" id={`cs-spiega-${i}`} role="region" aria-labelledby={`cs-valore-${i}`}>
+                <div class="cs-valore-spiega-dentro"><p>{v.testo}</p></div>
+              </div>
             </div>
           </li>
         ))}
@@ -95,8 +107,8 @@ const valori = [
   <!-- 5. Pay-off a tutta larghezza -->
   <section class="cs-payoff" aria-label="Pay-off"><p>non per dire, ma per davvero</p></section>
 
-  <!-- 6. Contatti (il cenno al laboratorio sta nel piè di pagina, 24/12/2026) -->
-  <Manifesto titolo="Scrivi a VERA" idTitolo="cs-h-contatti" colore="var(--fucsia)" foto="metro" pos="42% 50%" alt="Manifesto fucsia di VERA in una stazione della metropolitana, sopra quattro sedie blu, con la frase «Tutto bene, grazie!»">
+  <!-- 6. Contatti -->
+  <Manifesto titolo="Scrivi a VERA" idTitolo="cs-h-contatti" colore="var(--fucsia)" foto="camp-metro" pos="50% 50%" tetto={5} class="cs-contatti" alt="Manifesto lime di VERA in una stazione della metropolitana, sopra quattro sedie blu: una ragazza in lacrime con una VERA lime all’orecchio e la frase «Tutto bene, grazie!»">
     <p>Per domande sul dispositivo, su un ordine o sulla campagna.</p>
     <a class="pulsante" href="/contatti">Vai ai contatti</a>
   </Manifesto>
@@ -104,8 +116,20 @@ const valori = [
 
 <style>
   ul { list-style: none; }
-  .cs-domanda { padding: clamp(56px, 8vw, 128px) var(--margine); }
-  .cs-domanda h2 { font-size: clamp(2.5rem, 8.2vw, 8.5rem); letter-spacing: -0.04em; line-height: 0.9; }
+
+  /* testa: la foto è quasi quadrata, quindi prende tutta l'altezza del campo; il testo sta nello spazio che resta a sinistra */
+  .cs-testa { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: minmax(0, 1fr); height: min(calc(100svh - var(--testata-reale, var(--testata))), 960px); min-height: 560px; background: var(--fondo-foto); }
+  .cs-testa-testo { order: -1; container-type: inline-size; display: grid; align-content: end; justify-items: start; gap: clamp(14px, 1.6vw, 22px); padding: clamp(28px, 6svh, 64px) 0 clamp(28px, 6svh, 64px) var(--margine); }
+  .cs-testa h1 { font-size: min(29cqi, 24svh, 13rem); letter-spacing: -0.04em; line-height: 0.86; }
+  .cs-testa-testo p { margin: 0; max-width: 38ch; font-size: clamp(1.0625rem, 1.35vw, 1.25rem); line-height: 1.42; font-weight: 500; }
+  .cs-testa-foto { min-height: 0; padding: clamp(16px, 3svh, 32px) clamp(12px, 2vw, 32px) 0; }
+
+  /* scontorni: interi e appoggiati al bordo basso del campo */
+  .cs-testa-foto :global(img), .cs-domanda-foto :global(img), .cs-valore-foto :global(img) { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+
+  .cs-domanda { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--fucsia); }
+  .cs-domanda-foto { order: 1; align-self: end; height: clamp(440px, 48vw, 760px); padding: clamp(20px, 3vw, 48px) var(--margine) 0 0; }
+  .cs-domanda h2 { align-self: end; padding: clamp(28px, 6svh, 64px) clamp(16px, 2vw, 32px) clamp(28px, 6svh, 64px) var(--margine); font-size: clamp(2.25rem, 5.6vw, 6.25rem); letter-spacing: -0.04em; line-height: 0.92; }
 
   /* strategia: lo scopo su lime a tutta larghezza, le altre tre voci in tre colonne attaccate */
   .cs-strategia dl { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--fondo-foto); }
@@ -116,27 +140,33 @@ const valori = [
   .cs-voce dd { margin: 0; max-width: 44ch; font-size: clamp(1.0625rem, 1.25vw, 1.1875rem); }
   .cs-voce--grande dd { font: 700 clamp(2rem, 5vw, 5rem)/0.94 var(--f-titoli); letter-spacing: -0.04em; max-width: 18ch; }
 
-  /* valori: tre colonne attaccate; quella sotto il mouse (o col fuoco) si allarga */
-  .cs-valori { display: flex; align-items: stretch; }
-  .cs-valore { flex: 1 1 0; min-width: 0; display: grid; grid-template-rows: auto auto 1fr; background: var(--c); transition: flex-grow 320ms var(--curva); }
-  .cs-valore-foto { height: min(68svh, 640px); background: var(--fondo-foto); overflow: hidden; }
-  .cs-valore-foto :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
-  .cs-valore-testa { font: inherit; letter-spacing: 0; }
-  .cs-valore-pulsante { width: 100%; min-height: 84px; display: grid; grid-template-columns: minmax(0, 1fr) 24px; gap: 12px; align-items: center; text-align: left; padding: 18px clamp(16px, 1.8vw, 28px); background: none; border: 0; }
-  .cs-valore-pulsante:focus-visible { outline: 3px solid var(--nero); outline-offset: -6px; }
-  .cs-valore-nome { font: 700 clamp(1.5rem, 2.75vw, 3rem)/1 var(--f-titoli); letter-spacing: -0.04em; }
-  .cs-valore-segno { fill: none; stroke: currentColor; stroke-width: 3.5; }
+  /* valori: tre manifesti a tutta larghezza su un colore pieno, ciascuno con la sua composizione */
+  .cs-valore { display: grid; background: var(--c); }
+  .cs-valore--destra { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cs-valore--sinistra { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }
+  .cs-valore-foto { align-self: end; height: clamp(480px, 88svh, 860px); padding: clamp(20px, 4svh, 40px) clamp(12px, 2vw, 32px) 0; }
+  .cs-valore--destra .cs-valore-foto, .cs-valore--sotto .cs-valore-foto { order: 1; }
+  .cs-valore-testo { container-type: inline-size; display: flex; flex-direction: column; padding: clamp(28px, 6svh, 64px) var(--margine); }
+  .cs-valore-testa { margin-top: auto; padding-top: 24px; font: inherit; letter-spacing: 0; }
+  .cs-valore-pulsante { width: 100%; min-height: 64px; display: flex; gap: 16px; align-items: center; text-align: left; padding: 0; background: none; border: 0; border-radius: 0; }
+  .cs-valore-pulsante:focus-visible { outline: 3px solid var(--nero); outline-offset: 6px; }
+  /* la parola si misura sulle sue lettere e lascia 40 px al segno più */
+  .cs-valore-nome { font: 700 min(calc((100cqi - 40px) / (var(--lettere) * 0.64)), 20svh, 12rem)/1 var(--f-titoli); letter-spacing: -0.04em; white-space: nowrap; }
+  /* parola in alto a tutta larghezza, persone sotto al centro */
+  .cs-valore--sotto .cs-valore-testo { padding-bottom: 0; }
+  .cs-valore--sotto .cs-valore-testa { padding-top: 0; }
+  .cs-valore--sotto .cs-valore-nome { font-size: min(calc((100cqi - 40px) / (var(--lettere) * 0.64)), 16svh, 12rem); }
+  .cs-valore--sotto .cs-valore-foto { height: clamp(420px, 68svh, 760px); padding-top: clamp(12px, 2svh, 24px); }
+  .cs-valore-segno { flex: none; fill: none; stroke: currentColor; stroke-width: 3.5; }
   .cs-valore-segno-v { transition: opacity 200ms ease; }
   .cs-valore.is-aperto .cs-valore-segno-v { opacity: 0; }
-  .cs-valore-spiega-dentro { padding: 0 clamp(16px, 1.8vw, 28px) 28px; }
+  .cs-valore-spiega-dentro { padding-top: 14px; }
   .cs-valore-spiega p { margin: 0; max-width: 40ch; font-size: clamp(1.0625rem, 1.3vw, 1.1875rem); font-weight: 500; }
   /* da chiusa esce anche dall'albero di accessibilità (visibility) */
   .cs-valori.is-pronto .cs-valore-spiega { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 320ms var(--curva), visibility 0s linear 320ms; }
-  .cs-valori.is-pronto .cs-valore-spiega-dentro { min-height: 0; overflow: hidden; padding-bottom: 0; }
+  .cs-valori.is-pronto .cs-valore:not(.is-aperto) .cs-valore-spiega-dentro { padding-top: 0; }
+  .cs-valori.is-pronto .cs-valore-spiega-dentro { min-height: 0; overflow: hidden; }
   .cs-valori.is-pronto .cs-valore.is-aperto .cs-valore-spiega { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 320ms var(--curva), visibility 0s; align-content: start; }
-  .cs-valori.is-pronto .cs-valore.is-aperto .cs-valore-spiega-dentro { padding-bottom: 28px; }
-  @media (min-width: 861px) { .cs-valore:has(.cs-valore-pulsante:focus-visible) { flex-grow: 1.18; } }
-  @media (min-width: 861px) and (hover: hover) and (pointer: fine) { .cs-valore:hover { flex-grow: 1.18; } }
 
   .cs-target { margin: 0; display: grid; gap: 14px; }
   .cs-target dt { font-weight: 700; font-size: 1.125rem; }
@@ -145,12 +175,26 @@ const valori = [
   .cs-payoff { background: var(--nero); color: var(--bianco); padding: clamp(48px, 7vw, 120px) var(--margine); }
   .cs-payoff p { font: 700 clamp(3rem, 12.4vw, 13rem)/0.86 var(--f-titoli); letter-spacing: -0.04em; text-wrap: balance; }
 
+  /* il manifesto fotografato occupa il 57% dello scatto: il campo resta largo quanto basta per non tagliarlo ai lati */
+  @media (min-width: 761px) { :global(.man.cs-contatti) { min-height: min(78svh, 760px, 46vw); } }
+
   @media (max-width: 860px) {
     .cs-strategia dl { grid-template-columns: minmax(0, 1fr); }
     .cs-voce, .cs-voce:nth-child(2) { padding-inline: var(--margine); padding-bottom: 24px; }
     .cs-voce--grande { grid-template-columns: minmax(0, 1fr); padding-bottom: 36px; }
-    .cs-valori { flex-direction: column; }
-    .cs-valore-foto { height: 440px; }
-    .cs-valore-nome { font-size: min(10vw, 3rem); }
+  }
+
+  /* telefono: si impila, immagine sopra */
+  @media (max-width: 760px) {
+    .cs-testa, .cs-domanda, .cs-valore { grid-template-columns: minmax(0, 1fr); }
+    .cs-testa { grid-template-rows: auto; height: auto; min-height: 0; }
+    .cs-testa-testo { order: 0; padding: 20px var(--margine) 32px; }
+    .cs-testa h1 { font-size: min(16cqi, 7rem); }
+    .cs-testa-foto { height: min(94vw, 58svh); min-height: 260px; padding: 12px 8px 0; }
+    .cs-domanda-foto { order: 0; height: min(96vw, 520px); padding: 20px 12px 0; }
+    .cs-domanda h2 { padding: 24px var(--margine) 32px; font-size: min(11vw, 4.25rem); }
+    .cs-valore .cs-valore-foto { order: 0; height: min(108vw, 600px); padding: 20px 12px 0; }
+    .cs-valore .cs-valore-testo { padding: 24px var(--margine) 28px; }
+    :global(.man.cs-contatti .man-foto) { height: auto; min-height: 0; aspect-ratio: 5 / 4; }
   }
 </style>

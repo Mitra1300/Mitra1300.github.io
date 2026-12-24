@@ -1,8 +1,10 @@
 ---
 /**
- * Scheda prodotto di VERA, una per colore. Rifatta il 24/12/2026 nella direzione «Manifesto»; l'ordine resta quello chiesto da Jacopo il 28/11:
- * 1. a sinistra VERA con tre viste da scegliere (ferma mentre si scorre), a destra il blocco di colore con nome e prezzo e sotto l'acquisto;
- * 2. VERA in 3D da girare con il cursore; 3. dettagli; 4. le tre persone della presentazione con questo colore e la foto sulla pedana.
+ * Scheda prodotto di VERA, una per colore. Direzione «Manifesto» (24/12/2026).
+ * 1. a sinistra VERA in 3D da girare (ferma mentre si scorre), a destra il blocco di colore con nome e prezzo e sotto l'acquisto;
+ * 2. la confezione; 3. dettagli; 4. le tre persone della presentazione con questo colore e la foto sulla pedana.
+ * La galleria con tre viste e la sezione «Girala» sono diventate un solo visore: facevano la stessa cosa (richiesta di Jacopo).
+ * Il charm si personalizza in un riquadro che si apre, così «Aggiungi al carrello» resta vicino.
  */
 import Base from '../layouts/Base.astro';
 import Vera3DGirevole from '../components/Vera3DGirevole.astro';
@@ -10,7 +12,8 @@ import Icona from '../components/Icona.astro';
 import Foto from '../components/Foto.astro';
 import Segno from '../components/Segno.astro';
 import SceltaCharm from '../components/negozio/SceltaCharm.astro';
-import { FRASE_COLORE, VISTE } from '../components/negozio/testi';
+import Confezione from '../components/negozio/Confezione.astro';
+import { FRASE_COLORE } from '../components/negozio/testi';
 import { PERSONE } from '../data/persone';
 import { COLORI, PREZZI, SPEDIZIONE, RESO_GIORNI, colore, euro, type IdColore } from '../data/vera';
 
@@ -38,31 +41,20 @@ const MISURE = '86,6 × 132 × 71,6 mm';
 const std = SPEDIZIONE.standard;
 const exp = SPEDIZIONE.express;
 
-// le tre viste del primo schermo, nell'ordine delle miniature; la prima è quella iniziale
-const VISTE_SCHEDA = (['front34', 'side', 'back34'] as const).map((v) => VISTE.find((x) => x.id === v)!);
-const altVista = (nome: string) => `VERA ${c.nome} vista ${nome}`;
+// il campo della confezione è sempre diverso dal colore della pagina
+const coloreConfezione = id === 'giallo' ? 'var(--fucsia)' : 'var(--giallo)';
 
 const persone = PERSONE.filter((p) => p.colore === id);
 ---
 <Base
   titolo={`VERA ${c.nome}: il dispositivo nel colore ${c.nome.toLowerCase()}`}
-  descrizione={`${frase} Scegli un charm, la quantità e aggiungilo al carrello.`}
+  descrizione={`${frase} Personalizza un charm, scegli la quantità e aggiungilo al carrello.`}
   attiva="negozio"
 >
-  <!-- 1. viste e acquisto -->
+  <!-- 1. visore 3D e acquisto -->
   <section class="scheda" aria-labelledby="h1-scheda" style={`--c:${c.hex}`}>
-    <div class="scheda-palco" data-scheda-viste>
-      <img class="scheda-vista-grande" src={`/img/render/${id}-${VISTE_SCHEDA[0].id}.webp`} alt={altVista(VISTE_SCHEDA[0].nome)} width="1200" height="1500" loading="eager" fetchpriority="high" decoding="async" data-scheda-vista-grande />
-      <ul class="scheda-miniature" aria-label="Viste">
-        {VISTE_SCHEDA.map((v, i) => (
-          <li>
-            <button type="button" class="scheda-miniatura" aria-pressed={i === 0 ? 'true' : 'false'} data-vista-src={`/img/render/${id}-${v.id}.webp`} data-vista-alt={altVista(v.nome)}>
-              <img src={`/img/render/${id}-${v.id}.webp`} alt={altVista(v.nome)} width="1200" height="1500" decoding="async" />
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <!-- l'id è la zona in cui il mouse inclina il modello -->
+    <div class="scheda-palco" id="scheda-3d"><Vera3DGirevole colore={id} id="scheda-3d" /></div>
 
     <div class="scheda-info">
       <div class="scheda-colore-pieno">
@@ -88,7 +80,13 @@ const persone = PERSONE.filter((p) => p.colore === id);
           </ul>
         </div>
 
-        <SceltaCharm nome="charm-scheda" />
+        <details class="charm-apri" data-charm-apri>
+          <summary>
+            <span class="charm-apri-voce" data-charm-voce>Aggiungi un charm</span>
+            <span class="charm-apri-prezzo prezzo">+ {euro(PREZZI.charm)}</span>
+          </summary>
+          <div class="charm-apri-corpo"><SceltaCharm nome="charm-scheda" /></div>
+        </details>
 
         <div class="fila-quantita">
           <div>
@@ -115,11 +113,8 @@ const persone = PERSONE.filter((p) => p.colore === id);
     </div>
   </section>
 
-  <!-- 2. il cursore gira il modello; il mouse lo inclina su tutta la sezione (id = zona) -->
-  <section class="man man--medio" id="scheda-3d" aria-labelledby="h-girala" style={`--c:${c.hex}`}>
-    <div class="man-colore"><Segno /><div class="man-testo"><h2 id="h-girala" class="man-titolo" style="--lettere:6">Girala</h2></div></div>
-    <div class="man-foto"><Vera3DGirevole colore={id} id="scheda-3d" /></div>
-  </section>
+  <!-- 2. la confezione -->
+  <Confezione colore={coloreConfezione} />
 
   <!-- 3. dettagli -->
   <section class="dettagli-sezione" aria-labelledby="h-dettagli">
@@ -130,7 +125,7 @@ const persone = PERSONE.filter((p) => p.colore === id);
           <div class="dettagli-corpo">
             <p>Lo tieni in mano mentre registri un vocale. Dai polpastrelli legge battito, sudorazione, pressione e tremori e li manda insieme alla tua voce: chi ascolta vede sullo schermo tondo se parole e corpo coincidono.</p>
             <p>L’interazione è corporea, inequivocabile e priva di filtri: si scelgono i propri contatti facendo scorrere una rotella fisica. Durante la registrazione vocale, il dispositivo legge i parametri tratti direttamente dai polpastrelli, che si devono obbligatoriamente posizionare all’interno di appositi incavi.</p>
-            <p><a class="link" href="/come-funziona">Come funziona, passo per passo</a></p>
+            <p><a class="link" href="/come-funziona">Come funziona</a></p>
           </div>
         </details>
         <details>
@@ -139,6 +134,9 @@ const persone = PERSONE.filter((p) => p.colore === id);
             <ul class="elenco">{COMPONENTI.map((x) => <li>{x}</li>)}</ul>
             {esploso && (
               <img class="esploso" src={`/img/render/${id}-exploded.webp`} alt={`VERA ${c.nome} esploso: il guscio aperto e i componenti interni separati`} width="1100" height="902" loading="lazy" decoding="async" />
+            )}
+            {id === 'lime' && (
+              <Foto class="esploso" nome="vista-aperta" alt="VERA Lime aperta in due metà, con i componenti e i cavi all’interno e due charm agganciati" sizes="(max-width: 860px) 100vw, 45vw" />
             )}
           </div>
         </details>
@@ -174,18 +172,7 @@ const persone = PERSONE.filter((p) => p.colore === id);
   .scheda-capo li + li::before { content: '/'; margin-right: 12px; }
   /* ---------- 1. primo schermo ---------- */
   .scheda { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
-  .scheda-palco { position: sticky; top: var(--testata-reale, var(--testata)); height: calc(100svh - var(--testata-reale, var(--testata))); min-height: 440px; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--fondo-foto); overflow: hidden; }
-  .scheda-vista-grande { width: 100%; height: 100%; min-height: 0; object-fit: contain; padding: 0; scale: 1.6; /* il render ha molto vuoto intorno */ transition: opacity 200ms ease; }
-  .scheda-vista-grande.is-cambia { opacity: 0; }
-  .scheda-miniature { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  /* le viste sono tre caselle attaccate: quella scelta prende il colore del dispositivo */
-  .scheda-miniatura { display: block; width: 100%; height: clamp(84px, 15svh, 130px); padding: 0; border: 0; overflow: hidden; background: #e6e6e6; transition: background-color 160ms ease; }
-  .scheda-miniatura img { width: 100%; height: 100%; object-fit: contain; scale: 1.5; }
-  .scheda-miniature { position: relative; z-index: 1; }
-  .scheda-miniatura[aria-pressed='true'] { background: var(--c); }
-  @media (hover: hover) and (pointer: fine) { .scheda-miniatura:not([aria-pressed='true']):hover { background: #d6d6d6; } }
-  .scheda-miniatura:focus-visible { outline: 3px solid var(--nero); outline-offset: -5px; }
-
+  .scheda-palco { position: sticky; top: var(--testata-reale, var(--testata)); height: calc(100svh - var(--testata-reale, var(--testata))); min-height: 440px; background: var(--fondo-foto); overflow: hidden; }
   .scheda-info { min-width: 0; }
   .scheda-colore-pieno { container-type: inline-size; display: grid; gap: clamp(28px, 7svh, 72px); padding: clamp(24px, 5svh, 56px) clamp(20px, 4vw, 64px) clamp(20px, 3.5svh, 36px); background: var(--c); }
   .scheda-info h1 { font-size: min(13.6cqi, 8rem); letter-spacing: -0.04em; line-height: 0.9; }
@@ -200,6 +187,18 @@ const persone = PERSONE.filter((p) => p.colore === id);
   .scheda-colori .scheda-colore { display: flex; width: 100%; background: var(--c); padding: 0 6px; min-height: 60px; font-size: clamp(1rem, 1.4vw, 1.25rem); }
   .scheda-colori .scheda-colore[aria-current='page'] { background: var(--nero); color: var(--c); }
   @media (hover: hover) and (pointer: fine) { .scheda-colori .scheda-colore:not([aria-current]):hover { background: color-mix(in srgb, var(--c) 82%, var(--nero)); } }
+
+  /* charm: riquadro che si apre; il titolo dice la scelta fatta anche da chiuso */
+  .charm-apri { border: 1.5px solid var(--nero); border-radius: var(--r); }
+  .charm-apri summary { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 18px; cursor: pointer; list-style: none; font: 700 clamp(1.125rem, 1.5vw, 1.375rem)/1.1 var(--f-titoli); letter-spacing: -0.02em; }
+  .charm-apri summary::-webkit-details-marker { display: none; }
+  .charm-apri summary::after { content: '+'; width: 20px; text-align: center; font-size: 1.75rem; line-height: 1; }
+  .charm-apri[open] summary::after { content: '−'; }
+  .charm-apri-voce { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .charm-apri-prezzo { font: 600 0.9375rem/1 var(--f-testo); letter-spacing: 0; }
+  .charm-apri-corpo { padding: 4px 18px 18px; }
+  /* la legenda ripeterebbe il titolo del riquadro: resta per i lettori di schermo */
+  .charm-apri-corpo :global(.sc-legenda) { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   .fila-quantita { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
   .passo { display: flex; align-items: center; gap: 8px; }
@@ -218,18 +217,18 @@ const persone = PERSONE.filter((p) => p.colore === id);
   .dettagli-sezione { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-block: clamp(48px, 7vw, 112px); }
   .dettagli-titolo { padding-inline: var(--margine); font-size: clamp(3rem, 7.5vw, 7rem); letter-spacing: -0.04em; line-height: 0.88; }
   .dettagli { padding-inline: clamp(20px, 4vw, 64px); min-width: 0; }
-  details { border-bottom: 2px solid var(--nero); }
-  summary {
+  .dettagli details { border-bottom: 2px solid var(--nero); }
+  .dettagli summary {
     display: flex; align-items: center; justify-content: space-between; min-height: 72px;
     font: 700 clamp(1.375rem, 2.2vw, 2rem)/1.1 var(--f-titoli); letter-spacing: -0.03em; cursor: pointer; list-style: none;
   }
-  details:first-child summary { min-height: 0; padding-bottom: 20px; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: '+'; font-size: 2rem; line-height: 1; }
-  details[open] summary::after { content: '−'; }
+  .dettagli details:first-child summary { min-height: 0; padding-bottom: 20px; }
+  .dettagli summary::-webkit-details-marker { display: none; }
+  .dettagli summary::after { content: '+'; font-size: 2rem; line-height: 1; }
+  .dettagli details[open] summary::after { content: '−'; }
   .dettagli-corpo { padding-bottom: 28px; max-width: 62ch; }
   .elenco { padding-left: 1.2em; display: grid; gap: 4px; }
-  .esploso { margin-top: 20px; background: var(--fondo-foto); width: 100%; }
+  .dettagli-corpo :global(.esploso) { height: auto; margin-top: 20px; background: var(--fondo-foto); width: 100%; }
 
   /* ---------- 4. foto ---------- */
   .scheda-foto { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--fondo-foto); }
@@ -237,7 +236,7 @@ const persone = PERSONE.filter((p) => p.colore === id);
 
   @media (max-width: 860px) {
     .scheda, .dettagli-sezione { grid-template-columns: minmax(0, 1fr); }
-    .scheda-palco { position: static; height: 56svh; min-height: 380px; }
+    .scheda-palco { position: relative; top: auto; height: 60svh; min-height: 420px; }
     .scheda-foto { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .dettagli-titolo { margin-bottom: 28px; }
     .dettagli { padding-inline: var(--margine); }
@@ -246,6 +245,8 @@ const persone = PERSONE.filter((p) => p.colore === id);
 
 <script>
   import { aggiungi } from '../scripts/carrello';
+  import { leggiBozza, leggiCharm } from '../scripts/charm';
+  import { descriviCharm } from '../data/emoji';
   import { COLORI, PREZZI, euro, type IdColore } from '../data/vera';
 
   const form = document.querySelector<HTMLFormElement>('[data-form-scheda]');
@@ -255,10 +256,17 @@ const persone = PERSONE.filter((p) => p.colore === id);
     const campoQta = form.querySelector<HTMLInputElement>('input[name="qta"]')!;
     const totale = form.querySelector<HTMLElement>('[data-totale]')!;
     const esito = form.querySelector<HTMLElement>('[data-esito]')!;
+    const riquadro = form.querySelector<HTMLDetailsElement>('[data-charm-apri]')!;
+    const voceCharm = form.querySelector<HTMLElement>('[data-charm-voce]')!;
+    // un charm lasciato a metà (o scelto in un'altra scheda) si ritrova già aperto
+    if (leggiBozza()) riquadro.open = true;
 
     const qta = () => Math.min(9, Math.max(1, Math.round(Number(campoQta.value)) || 1));
-    const charm = () => form.querySelector<HTMLInputElement>('input[name="charm-scheda"]:checked')?.value || '';
-    const aggiorna = () => { totale.textContent = euro((PREZZI.dispositivo + (charm() ? PREZZI.charm : 0)) * qta()); };
+    const aggiorna = () => {
+      const ch = leggiCharm(form);
+      totale.textContent = euro((PREZZI.dispositivo + (ch ? PREZZI.charm : 0)) * qta());
+      voceCharm.textContent = ch ? `Charm ${descriviCharm(ch)}` : 'Aggiungi un charm';
+    };
 
     form.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-passo]');
@@ -268,52 +276,25 @@ const persone = PERSONE.filter((p) => p.colore === id);
     });
     form.addEventListener('change', () => { campoQta.value = String(qta()); aggiorna(); });
     form.addEventListener('input', aggiorna);
+    form.addEventListener('charm:cambia', aggiorna);
 
-    // cambiando colore si tengono charm e quantità già scelti: passano nell'indirizzo dell'altra scheda
+    // cambiando colore la quantità passa nell'indirizzo; il charm passa da solo con la bozza (scripts/charm.ts)
     const arrivo = new URLSearchParams(location.search);
-    const scelto = [...form.querySelectorAll<HTMLInputElement>('input[name="charm-scheda"]')].find((r) => r.value && r.value === arrivo.get('charm'));
-    if (scelto) { scelto.checked = true; scelto.dispatchEvent(new Event('change', { bubbles: true })); }
     if (arrivo.has('qta')) campoQta.value = String(Math.min(9, Math.max(1, Math.round(Number(arrivo.get('qta'))) || 1)));
     form.querySelectorAll<HTMLAnchorElement>('a.scheda-colore').forEach((a) => a.addEventListener('click', () => {
       const p = new URLSearchParams();
-      if (charm()) p.set('charm', charm());
       if (qta() > 1) p.set('qta', String(qta()));
       a.search = p.toString();
     }));
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const ch = charm();
+      const ch = leggiCharm(form);
       const n = qta();
-      aggiungi({ tipo: 'dispositivo', colore, ...(ch ? { charm: ch } : {}), qta: n });
-      esito.textContent = `${n === 1 ? 'Aggiunta' : `Aggiunte ${n}`} VERA ${nome} al carrello.`;
+      aggiungi({ tipo: 'dispositivo', colore, ...(ch ? { mio: ch } : {}), qta: n });
+      esito.textContent = `${n === 1 ? 'Aggiunta' : `Aggiunte ${n}`} VERA ${nome}${ch ? ` con il charm ${descriviCharm(ch)}` : ''} al carrello.`;
       window.dispatchEvent(new Event('vera:apri-carrello'));
     });
     aggiorna();
   }
-</script>
-
-<script>
-  // tre viste del primo schermo: la miniatura scelta cambia l'immagine grande (e il suo alt) con una breve dissolvenza.
-  // Nasce da un clic, quindi resta anche col movimento ridotto; vince l'ultimo clic.
-  document.querySelectorAll<HTMLElement>('[data-scheda-viste]').forEach((palco) => {
-    const grande = palco.querySelector<HTMLImageElement>('[data-scheda-vista-grande]');
-    if (!grande) return;
-    palco.querySelectorAll<HTMLButtonElement>('.scheda-miniatura').forEach((b) => {
-      b.addEventListener('click', () => {
-        const { vistaSrc: src = '', vistaAlt: alt = '' } = b.dataset;
-        palco.querySelectorAll('.scheda-miniatura').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-        grande.dataset.atteso = src;
-        if (grande.getAttribute('src') === src) { grande.classList.remove('is-cambia'); return; }
-        grande.classList.add('is-cambia');
-        const pre = new Image(); pre.src = src;
-        pre.decode().catch(() => {}).finally(() => setTimeout(() => {
-          if (grande.dataset.atteso !== src) return;
-          grande.src = src;
-          grande.alt = alt;
-          grande.classList.remove('is-cambia');
-        }, 200));
-      });
-    });
-  });
 </script>
