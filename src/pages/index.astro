@@ -59,10 +59,10 @@ const INIZIALE = colore('giallo');
 
   .scena-testo {
     position: absolute; inset: auto 0 0; padding: 0 var(--margine) clamp(20px, 4svh, 44px); pointer-events: none;
-    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 24px clamp(24px, 3vw, 56px);
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 24px clamp(20px, 2.4vw, 48px);
   }
   .scena-testo > * { pointer-events: auto; }
-  .scena-payoff { grid-column: 2; grid-row: 1; margin: 0; text-align: center; font: 700 min(7.4vw, 13.5svh, 10rem)/0.86 var(--f-titoli); letter-spacing: -0.04em; pointer-events: none; }
+  .scena-payoff { grid-column: 2; grid-row: 1; margin: 0; text-align: center; font: 700 min(5.8vw, 13.5svh, 10rem)/0.86 var(--f-titoli); letter-spacing: -0.04em; pointer-events: none; }
   .scena-payoff span { display: block; white-space: nowrap; }
   .scena-cosa { grid-column: 1; grid-row: 1; display: grid; gap: 10px; }
   .scena-cosa h1 { max-width: 17em; font: 600 clamp(1.0625rem, 1.45vw, 1.5rem)/1.2 var(--f-testo); letter-spacing: -0.01em; text-wrap: balance; }
@@ -76,8 +76,8 @@ const INIZIALE = colore('giallo');
   .film { position: relative; z-index: 1; background: var(--nero); min-height: calc(100svh - var(--testata-reale, var(--testata))); display: grid; place-items: center; }
   .film-schermo { width: min(100%, calc((100svh - var(--testata-reale, var(--testata))) * 16 / 9)); aspect-ratio: 16 / 9; }
 
-  /* sotto i 1100 px le tre colonne non ci stanno: tutto al centro, uno sotto l'altro */
-  @media (max-width: 1100px) {
+  /* sotto i 1240 px le tre colonne non ci stanno: tutto al centro, uno sotto l'altro */
+  @media (max-width: 1240px) {
     .scena-testo { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; text-align: center; }
     .scena-testo > * { grid-column: 1; grid-row: auto; }
     .scena-payoff { font-size: min(calc((100vw - 2 * var(--margine)) / 7.4), 11svh); }
