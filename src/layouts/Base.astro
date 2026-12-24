@@ -131,7 +131,7 @@ const { titolo, descrizione, attiva, noindex = false } = Astro.props;
         const n = numeroPezzi(righe);
         document.querySelectorAll('[data-contatore]').forEach((el) => { el.textContent = String(n); (el as HTMLElement).hidden = !n; });
         // se i pezzi sono aumentati (non al primo disegno della pagina): il contatore dà un colpo e si ricorda quale riga è cambiata
-        const chiavi = righe.map((r) => `${r.tipo}|${r.tipo === 'dispositivo' ? r.colore : ''}|${r.charm ?? ''}`);
+        const chiavi = righe.map((r) => `${r.tipo}|${r.tipo === 'dispositivo' ? r.colore : ''}|${r.charm ?? ''}|${r.mio ? r.mio.emoji + r.mio.frase : ''}`);
         if (pezziPrima !== null && n > pezziPrima) {
           const i = righe.findIndex((r, k) => { const p = righePrima.indexOf(chiavi[k]); return p === -1 || r.qta > Number(righePrimaQta[p]); });
           aggiunta = i === -1 ? righe.length - 1 : i;

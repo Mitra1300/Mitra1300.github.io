@@ -1,0 +1,54 @@
+---
+/**
+ * Video del brand in public/video/ (24/12/2026). Parte da solo e muto quando si vede, si ferma quando esce;
+ * col movimento ridotto resta fermo finché non si preme il pulsante. Con `audio` c'è anche il comando del suono.
+ * Riempie il contenitore: la misura la decide la pagina. `forma`: «riempi» taglia ai bordi, «intero» mostra tutto.
+ */
+interface Props { nome: 'lancio' | 'confezione' | 'interfaccia'; etichetta: string; audio?: boolean; forma?: 'riempi' | 'intero'; comandi?: boolean; class?: string }
+const { nome, etichetta, audio = false, forma = 'riempi', comandi = true, class: classe } = Astro.props;
+---
+<div class:list={['vv', `vv--${forma}`, classe]} data-vv>
+  <video src={`/video/${nome}.mp4`} poster={`/video/${nome}.webp`} muted loop playsinline preload="metadata" aria-label={etichetta} data-movimento-automatico></video>
+  {comandi && (
+    <div class="vv-comandi">
+      {audio && (
+        <button type="button" data-vv-audio aria-label="Attiva il suono" data-acceso="false">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4.5v-15L8 9z" /><path class="vv-onda" d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.6 8.6 0 0 1 0 12" /><path class="vv-muto" d="m16.5 9.5 5 5m0-5-5 5" /></svg>
+        </button>
+      )}
+      <button type="button" data-vv-play aria-label="Avvia il video" data-acceso="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path class="vv-avvia" d="M8 5.2v13.6L18.6 12z" /><path class="vv-ferma" d="M6 5h4.2v14H6zM13.8 5H18v14h-4.2z" /></svg>
+      </button>
+    </div>
+  )}
+</div>
+<style>
+  .vv { position: relative; width: 100%; height: 100%; }
+  .vv video { width: 100%; height: 100%; object-fit: cover; }
+  .vv--intero video { object-fit: contain; }
+  .vv-comandi { position: absolute; right: 16px; bottom: 16px; display: flex; gap: 8px; }
+  .vv-comandi button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: var(--r); background: var(--nero); color: var(--bianco); transition: background-color 160ms ease; }
+  .vv-comandi button:hover { background: #3a3a3a; }
+  .vv-comandi button:focus-visible { outline: 3px solid var(--bianco); outline-offset: -6px; }
+  .vv svg path { fill: currentColor; }
+  .vv svg .vv-onda, .vv svg .vv-muto { fill: none; stroke: currentColor; stroke-width: 2; }
+  [data-acceso='true'] :is(.vv-avvia, .vv-muto), [data-acceso='false'] :is(.vv-ferma, .vv-onda) { display: none; }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-vv]').forEach((r) => {
+    const v = r.querySelector('video')!;
+    const play = r.querySelector<HTMLButtonElement>('[data-vv-play]'), audio = r.querySelector<HTMLButtonElement>('[data-vv-audio]');
+    v.muted = true;
+    let voluto = !matchMedia('(prefers-reduced-motion: reduce)').matches, visibile = false;
+    const segna = () => { if (play) { play.dataset.acceso = String(!v.paused); play.setAttribute('aria-label', v.paused ? 'Avvia il video' : 'Ferma il video'); } };
+    const aggiorna = () => { if (voluto && visibile) v.play().catch(() => {}); else v.pause(); };
+    v.addEventListener('play', segna); v.addEventListener('pause', segna);
+    play?.addEventListener('click', () => { voluto = v.paused; aggiorna(); });
+    audio?.addEventListener('click', () => {
+      v.muted = !v.muted;
+      if (!v.muted) { v.currentTime = 0; voluto = true; aggiorna(); } // col suono si riparte dall'inizio
+      audio.dataset.acceso = String(!v.muted); audio.setAttribute('aria-label', v.muted ? 'Attiva il suono' : 'Togli il suono');
+    });
+    new IntersectionObserver(([e]) => { visibile = e.isIntersecting; aggiorna(); }, { threshold: 0.25 }).observe(v);
+  });
+</script>

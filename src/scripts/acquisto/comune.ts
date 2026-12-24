@@ -3,6 +3,7 @@
  * Il negozio è simulato: i dati del checkout restano in sessionStorage e si cancellano alla conferma.
  */
 import { CHARM, COLORI, SPEDIZIONE, euro } from '../../data/vera';
+import { descriviCharm, urlEmoji } from '../../data/emoji';
 import { costoSpedizione, prezzoRiga, subtotale, type RigaCarrello } from '../carrello';
 
 /** Stesso limite di carrello.ts */
@@ -23,10 +24,11 @@ export function descriviRiga(r: RigaCarrello): { titolo: string; sotto: string; 
     const ch = r.charm ? CHARM.find((x) => x.id === r.charm) : undefined;
     return {
       titolo: `VERA ${c.nome}`,
-      sotto: ch ? `Dispositivo con charm «${ch.frase}»` : 'Dispositivo',
+      sotto: r.mio ? `Dispositivo con charm ${descriviCharm(r.mio)}` : ch ? `Dispositivo con charm «${ch.frase}»` : 'Dispositivo',
       img: `/img/render/${c.id}-front34.webp`,
     };
   }
+  if (r.mio) return { titolo: `Charm ${descriviCharm(r.mio)}`, sotto: 'Charm in gomma', img: urlEmoji(r.mio.emoji) };
   const ch = CHARM.find((x) => x.id === r.charm)!;
   return CHARM_CON_FOTO.has(ch.id)
     ? { titolo: `Charm «${ch.frase}»`, sotto: 'Charm in gomma', img: `/img/charm-vere/${ch.id}-opaco.webp` }

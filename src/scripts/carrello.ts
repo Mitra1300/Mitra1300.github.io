@@ -4,10 +4,12 @@
  * Chi vuole sapere quando cambia ascolta l'evento `vera:carrello` su window.
  */
 import { CHARM, COLORI, PREZZI, SPEDIZIONE, type IdColore } from '../data/vera';
+import { charmValido, type CharmMio } from '../data/emoji';
 
 export type RigaCarrello =
-  | { tipo: 'dispositivo'; colore: IdColore; charm?: string; qta: number }
-  | { tipo: 'charm'; charm: string; qta: number };
+  // `mio` è il charm personalizzato (emoji e frase, dal 24/12/2026); `charm` è l'id dei vecchi otto e resta solo per i carrelli già salvati
+  | { tipo: 'dispositivo'; colore: IdColore; charm?: string; mio?: CharmMio; qta: number }
+  | { tipo: 'charm'; charm?: string; mio?: CharmMio; qta: number };
 
 const CHIAVE = 'vera-carrello-v1';
 const MAX_QTA = 9;
@@ -16,8 +18,8 @@ function valida(r: unknown): r is RigaCarrello {
   if (!r || typeof r !== 'object') return false;
   const x = r as Record<string, unknown>;
   const qtaOk = Number.isInteger(x.qta) && (x.qta as number) >= 1 && (x.qta as number) <= MAX_QTA;
-  if (x.tipo === 'dispositivo') return qtaOk && COLORI.some((c) => c.id === x.colore) && (x.charm === undefined || CHARM.some((c) => c.id === x.charm));
-  if (x.tipo === 'charm') return qtaOk && CHARM.some((c) => c.id === x.charm);
+  if (x.tipo === 'dispositivo') return qtaOk && COLORI.some((c) => c.id === x.colore) && (x.charm === undefined || CHARM.some((c) => c.id === x.charm)) && (x.mio === undefined || charmValido(x.mio));
+  if (x.tipo === 'charm') return qtaOk && (x.mio === undefined ? CHARM.some((c) => c.id === x.charm) : charmValido(x.mio));
   return false;
 }
 
@@ -50,8 +52,9 @@ function salva(righe: RigaCarrello[]) {
   window.dispatchEvent(new CustomEvent('vera:carrello', { detail: righe }));
 }
 
-const stessa = (a: RigaCarrello, b: RigaCarrello) =>
-  a.tipo === b.tipo && (a.tipo === 'dispositivo' && b.tipo === 'dispositivo' ? a.colore === b.colore && a.charm === b.charm : a.tipo === 'charm' && b.tipo === 'charm' && a.charm === b.charm);
+// due righe sono la stessa solo se coincidono anche emoji e frase del charm
+const chiave = (r: RigaCarrello) => JSON.stringify([r.tipo, r.tipo === 'dispositivo' ? r.colore : '', r.charm ?? '', r.mio?.emoji ?? 0, r.mio?.frase ?? '']);
+const stessa = (a: RigaCarrello, b: RigaCarrello) => chiave(a) === chiave(b);
 
 export function aggiungi(nuova: RigaCarrello) {
   tolta = null;
@@ -75,7 +78,7 @@ export function togli(indice: number) { impostaQuantita(indice, 0); }
 export function svuota() { tolta = null; salva([]); }
 
 export function prezzoRiga(r: RigaCarrello) {
-  const unita = r.tipo === 'dispositivo' ? PREZZI.dispositivo + (r.charm ? PREZZI.charm : 0) : PREZZI.charm;
+  const unita = r.tipo === 'dispositivo' ? PREZZI.dispositivo + (r.charm || r.mio ? PREZZI.charm : 0) : PREZZI.charm;
   return unita * r.qta;
 }
 export function numeroPezzi(righe = leggi()) { return righe.reduce((n, r) => n + r.qta, 0); }

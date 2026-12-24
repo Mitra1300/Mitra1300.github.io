@@ -1,4 +1,4 @@
-/** Immagini dell'ultima presentazione del gruppo. File generato da scripts/foto-presentazione.py: non modificare a mano. */
+/** Immagini delle presentazioni del gruppo. File generato da scripts/foto-presentazione.py e scripts/foto-nuove.py: non modificare a mano. */
 export const FOTO = {
   "codini-giallo": {
     "w": 928,
@@ -323,6 +323,310 @@ export const FOTO = {
       1152
     ],
     "scontorno": false
+  },
+  "gruppo": {
+    "w": 1920,
+    "h": 1868,
+    "misure": [
+      900,
+      1920
+    ],
+    "scontorno": true
+  },
+  "valore-autenticita": {
+    "w": 1237,
+    "h": 1390,
+    "misure": [
+      480,
+      1237
+    ],
+    "scontorno": true
+  },
+  "valore-connessione": {
+    "w": 1257,
+    "h": 1271,
+    "misure": [
+      480,
+      1257
+    ],
+    "scontorno": true
+  },
+  "valore-consapevolezza": {
+    "w": 953,
+    "h": 1453,
+    "misure": [
+      480,
+      953
+    ],
+    "scontorno": true
+  },
+  "sussurro": {
+    "w": 1117,
+    "h": 1080,
+    "misure": [
+      900,
+      1117
+    ],
+    "scontorno": true
+  },
+  "vista-fronte": {
+    "w": 1698,
+    "h": 1568,
+    "misure": [
+      900,
+      1698
+    ],
+    "scontorno": true
+  },
+  "vista-aperta": {
+    "w": 1573,
+    "h": 1733,
+    "misure": [
+      480,
+      1573
+    ],
+    "scontorno": true
+  },
+  "vista-dorso": {
+    "w": 876,
+    "h": 1723,
+    "misure": [
+      480,
+      876
+    ],
+    "scontorno": true
+  },
+  "frontale": {
+    "w": 1920,
+    "h": 1541,
+    "misure": [
+      900,
+      1920
+    ],
+    "scontorno": true
+  },
+  "scatola-chiusa": {
+    "w": 1220,
+    "h": 2014,
+    "misure": [
+      480,
+      1220
+    ],
+    "scontorno": false
+  },
+  "scatola-istruzioni": {
+    "w": 1830,
+    "h": 3021,
+    "misure": [
+      480,
+      1830
+    ],
+    "scontorno": false
+  },
+  "scatola-interno": {
+    "w": 1220,
+    "h": 2014,
+    "misure": [
+      480,
+      1220
+    ],
+    "scontorno": false
+  },
+  "charm-tre": {
+    "w": 1571,
+    "h": 1080,
+    "misure": [
+      900,
+      1571
+    ],
+    "scontorno": false
+  },
+  "spoiler-telefoni": {
+    "w": 1920,
+    "h": 1080,
+    "misure": [
+      900,
+      1920
+    ],
+    "scontorno": false
+  },
+  "camp-metro": {
+    "w": 1920,
+    "h": 1080,
+    "misure": [
+      900,
+      1920
+    ],
+    "scontorno": false
+  },
+  "camp-pensilina": {
+    "w": 1920,
+    "h": 1080,
+    "misure": [
+      900,
+      1920
+    ],
+    "scontorno": false
+  },
+  "camp-autobus": {
+    "w": 1920,
+    "h": 1080,
+    "misure": [
+      900,
+      1920
+    ],
+    "scontorno": false
+  },
+  "camp-treno": {
+    "w": 1920,
+    "h": 1080,
+    "misure": [
+      900,
+      1920
+    ],
+    "scontorno": false
+  },
+  "camp-galleria": {
+    "w": 1920,
+    "h": 1080,
+    "misure": [
+      900,
+      1920
+    ],
+    "scontorno": false
+  },
+  "camp-ascensore": {
+    "w": 1920,
+    "h": 1080,
+    "misure": [
+      900,
+      1920
+    ],
+    "scontorno": false
+  },
+  "camp-centro": {
+    "w": 1920,
+    "h": 1080,
+    "misure": [
+      900,
+      1920
+    ],
+    "scontorno": false
+  },
+  "negozio-vetrina": {
+    "w": 1920,
+    "h": 1080,
+    "misure": [
+      900,
+      1920
+    ],
+    "scontorno": false
+  },
+  "negozio-interno": {
+    "w": 1440,
+    "h": 1080,
+    "misure": [
+      900,
+      1440
+    ],
+    "scontorno": false
+  },
+  "negozio-banco": {
+    "w": 1920,
+    "h": 1080,
+    "misure": [
+      900,
+      1920
+    ],
+    "scontorno": false
+  },
+  "negozio-tavoli": {
+    "w": 962,
+    "h": 721,
+    "misure": [
+      962
+    ],
+    "scontorno": false
+  },
+  "negozio-photobooth": {
+    "w": 960,
+    "h": 720,
+    "misure": [
+      960
+    ],
+    "scontorno": false
+  },
+  "parte-schermo": {
+    "w": 350,
+    "h": 202,
+    "misure": [
+      350
+    ],
+    "scontorno": true
+  },
+  "parte-rotella": {
+    "w": 200,
+    "h": 155,
+    "misure": [
+      200
+    ],
+    "scontorno": true
+  },
+  "parte-touch": {
+    "w": 274,
+    "h": 205,
+    "misure": [
+      274
+    ],
+    "scontorno": true
+  },
+  "parte-microfono": {
+    "w": 305,
+    "h": 343,
+    "misure": [
+      305
+    ],
+    "scontorno": true
+  },
+  "parte-speaker": {
+    "w": 356,
+    "h": 287,
+    "misure": [
+      356
+    ],
+    "scontorno": true
+  },
+  "parte-accelerometro": {
+    "w": 279,
+    "h": 283,
+    "misure": [
+      279
+    ],
+    "scontorno": true
+  },
+  "parte-vibrazione": {
+    "w": 280,
+    "h": 283,
+    "misure": [
+      280
+    ],
+    "scontorno": true
+  },
+  "parte-sudorazione": {
+    "w": 379,
+    "h": 265,
+    "misure": [
+      379
+    ],
+    "scontorno": true
+  },
+  "parte-battito": {
+    "w": 306,
+    "h": 309,
+    "misure": [
+      306
+    ],
+    "scontorno": true
   }
 } as const;
 export type NomeFoto = keyof typeof FOTO;

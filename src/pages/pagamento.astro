@@ -142,7 +142,7 @@ const METODI = [
         $('[data-e-prodotti]').replaceChildren(...righe.map((r) => {
           const li = document.createElement('li');
           const x = descriviRiga(r);
-          li.textContent = `${x.titolo}${r.charm && r.tipo === 'dispositivo' ? `, ${x.sotto.replace('Dispositivo ', '')}` : ''} × ${r.qta}: ${euro(prezzoRiga(r))}`;
+          li.textContent = `${x.titolo}${(r.charm || r.mio) && r.tipo === 'dispositivo' ? `, ${x.sotto.replace('Dispositivo ', '')}` : ''} × ${r.qta}: ${euro(prezzoRiga(r))}`;
           return li;
         }));
         $('[data-e-indirizzo]').textContent = indirizzo;

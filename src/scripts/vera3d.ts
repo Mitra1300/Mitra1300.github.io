@@ -4,7 +4,7 @@
  * Regole (LEZIONI.md):
  * - il modello segue il cursore su tutta la zona indicata, con una molla, anche con il movimento ridotto
  *   (è un movimento guidato dall'utente);
- * - col movimento ridotto si spengono solo i movimenti automatici: fluttuazione e animazione dello schermo;
+ * - col movimento ridotto si spengono solo i movimenti automatici: la fluttuazione;
  * - al tocco si trascina in orizzontale, con inerzia; lo scorrimento verticale della pagina resta libero;
  * - fuori schermo o con la scheda nascosta non disegna nulla.
  */
@@ -99,16 +99,8 @@ export function creaVisore(o: OpzioniVisore): Visore {
   const tingiCircuiti = () => circuiti.forEach((m) => m.color.copy(colore).multiplyScalar(0.45));
   const vetro = new THREE.MeshPhysicalMaterial({ color: 0x050506, roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03 });
 
-  // schermata «in ascolto» (dalla libreria del brand)
-  const fotogrammi: THREE.Texture[] = [];
-  const caricaImg = new THREE.TextureLoader();
-  for (let i = 0; i < 8; i++) {
-    const t = caricaImg.load(`/img/interfaccia/ui-ascolto-${i}.png`);
-    t.colorSpace = THREE.SRGBColorSpace;
-    fotogrammi.push(t);
-  }
-  // opaca (non transparent): con la scocca trasparente una schermata semitrasparente finiva coperta dal guscio e appariva bianca
-  const schermata = new THREE.MeshBasicMaterial({ map: fotogrammi[0], transparent: false, toneMapped: false });
+  // Sullo schermo NON si applica nessuna interfaccia (24/12/2026, richiesta di Jacopo): resta solo il modello col suo vetro nero.
+  // Se un giorno servisse, va messa come materiale del disco «schermo*», così ne segue l'inclinazione: mai un piano aggiunto davanti.
 
   // --- modello -----------------------------------------------------------
   // decoder Draco: quello che three.js porta con sé (il bundler lo include con un nome con impronta, in _astro/).
@@ -126,16 +118,7 @@ export function creaVisore(o: OpzioniVisore): Visore {
         const m = n as THREE.Mesh;
         if (m.name.startsWith('guscio')) m.material = guscio;
         else if ((m.material as THREE.Material).name.startsWith('VERA_int_circuito')) circuiti.push(m.material as THREE.MeshStandardMaterial);
-        else if (m.name.startsWith('schermo')) {
-          m.material = vetro;
-          // la schermata sta appena davanti al disco, grande quanto il foro
-          const box = new THREE.Box3().setFromObject(m);
-          const r = (box.max.x - box.min.x) / 2 - 0.0009;
-          const c = box.getCenter(new THREE.Vector3());
-          const piano = new THREE.Mesh(new THREE.CircleGeometry(r, 96), schermata);
-          piano.position.set(c.x, c.y, box.max.z + 0.0012); // davanti al guscio trasparente
-          radice.add(piano);
-        }
+        else if (m.name.startsWith('schermo')) m.material = vetro;
       });
       tingiCircuiti();
       // centro il modello nel perno
@@ -250,9 +233,8 @@ export function creaVisore(o: OpzioniVisore): Visore {
     if (!calmo) {
       fluttua.position.y = Math.sin(t * 0.9) * 0.0018;
       fluttua.rotation.z = Math.sin(t * 0.6) * 0.025;
-      schermata.map = fotogrammi[Math.floor(t * 8) % 8];
     } else {
-      fluttua.position.y = 0; fluttua.rotation.z = 0; schermata.map = fotogrammi[0];
+      fluttua.position.y = 0; fluttua.rotation.z = 0;
     }
     // passaggio di colore morbido
     if (!colore.equals(coloreTarget)) {
@@ -281,8 +263,7 @@ export function creaVisore(o: OpzioniVisore): Visore {
       zona.removeEventListener('pointermove', suMovimento); zona.removeEventListener('pointerleave', aRiposo);
       window.removeEventListener('blur', aRiposo); document.removeEventListener('visibilitychange', sveglia);
       scena.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) m.geometry.dispose(); });
-      [guscio, vetro, schermata, ...circuiti].forEach((m) => m.dispose());
-      fotogrammi.forEach((t) => t.dispose());
+      [guscio, vetro, ...circuiti].forEach((m) => m.dispose());
       pmrem.dispose(); draco.dispose(); renderer.dispose(); canvas.remove();
     },
   };
