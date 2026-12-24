@@ -46,7 +46,7 @@ const persone = PERSONE.filter((p) => p.colore === id);
 ---
 <Base
   titolo={`VERA ${c.nome}: il dispositivo nel colore ${c.nome.toLowerCase()}`}
-  descrizione={`${frase} Scegli un charm, la quantità e aggiungilo al carrello simulato.`}
+  descrizione={`${frase} Scegli un charm, la quantità e aggiungilo al carrello.`}
   attiva="negozio"
 >
   <!-- 1. viste e acquisto -->
@@ -110,7 +110,6 @@ const persone = PERSONE.filter((p) => p.colore === id);
         <li>Spedizione {std.nome.toLowerCase()} gratuita, in {std.giorni[0]}-{std.giorni[1]} giorni lavorativi.</li>
         <li>Spedizione {exp.nome.toLowerCase()} in {exp.giorni[0]}-{exp.giorni[1]} giorni lavorativi, {euro(exp.prezzo)}.</li>
         <li>Reso entro {RESO_GIORNI} giorni.</li>
-        <li>Negozio simulato: nessun ordine parte e non ti chiediamo mai i dati della carta.</li>
       </ul>
     </div>
     </div>

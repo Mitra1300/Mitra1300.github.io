@@ -61,7 +61,7 @@ VERA è un dispositivo speculativo che rieduca all'allineamento tra intenzione f
 
 1. Il corpo non mente: ogni pagina mette in relazione ciò che si dice con ciò che si sente.
 2. Il prodotto è il protagonista: il dispositivo vero (3D e render) si vede grande, mai sostituito da disegni.
-3. Onestà anche sul sito: la simulazione del negozio e la natura speculativa del progetto si dichiarano.
+3. Il sito parla come l'azienda VERA (Jacopo, 24/12/2026): il laboratorio è solo un accenno nel piè di pagina e nelle pagine legali. Che il negozio è dimostrativo si dice in breve nel checkout, nel pagamento e nella conferma.
 4. Ironia del quotidiano, non accusa: le piccole bugie di tutti i giorni si raccontano con leggerezza.
 
 ## Accessibility & Inclusion

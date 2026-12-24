@@ -15,9 +15,9 @@ import { PREZZI, SPEDIZIONE, euro } from '../data/vera';
 const PROVINCE = 'AG AL AN AO AP AQ AR AT AV BA BG BI BL BN BO BR BS BT BZ CA CB CE CH CL CN CO CR CS CT CZ EN FC FE FG FI FM FR GE GO GR IM IS KR LC LE LI LO LT LU MB MC ME MI MN MO MS MT NA NO NU OR PA PC PD PE PG PI PN PO PR PT PU PV PZ RA RC RE RG RI RM RN RO SA SI SO SP SR SS SU SV TA TE TN TO TP TR TS TV UD VA VB VC VE VI VR VT VV'.split(' ');
 const metodi = Object.values(SPEDIZIONE);
 ---
-<Base titolo="Checkout: contatti e spedizione" descrizione="Inserisci email, indirizzo e tipo di spedizione per l’ordine simulato di VERA." noindex>
+<Base titolo="Checkout: contatti e spedizione" descrizione="Inserisci email, indirizzo e tipo di spedizione per il tuo ordine VERA." noindex>
   <TestaPagina titolo="Contatti e spedizione" colore="var(--azzurro)">
-    <p>Negozio simulato: puoi usare dati di prova. Restano solo in questa scheda del browser e nessun ordine parte davvero.</p>
+    <p>Negozio dimostrativo: nessun ordine viene spedito, quindi puoi usare dati inventati. Restano solo in questa scheda del browser.</p>
   </TestaPagina>
 
   <div class="wrap checkout-pagina">
@@ -32,7 +32,7 @@ const metodi = Object.values(SPEDIZIONE);
           <div class="campo" data-campo="email">
             <label for="ck-email">Email</label>
             <input id="ck-email" name="email" type="email" inputmode="email" autocomplete="email" spellcheck="false" autocapitalize="off" required aria-describedby="ck-email-aiuto ck-email-errore" />
-            <p class="aiuto" id="ck-email-aiuto">Qui arriverebbe la conferma dell’ordine.</p>
+            <p class="aiuto" id="ck-email-aiuto">Serve per la conferma dell’ordine: in questa versione nessuna email parte.</p>
             <p class="errore" id="ck-email-errore"></p>
           </div>
         </fieldset>

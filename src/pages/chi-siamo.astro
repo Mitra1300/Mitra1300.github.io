@@ -2,7 +2,7 @@
 /**
  * Chi siamo. Rifatta il 24/12/2026 nella direzione «Manifesto» con le persone dell'ultima presentazione.
  * Testa → il «what if» → strategia (scopo, progetto, visione, missione) → tre valori con le loro immagini, che si allargano al passaggio
- * e si aprono al clic (28/11) → target → pay-off → progetto speculativo.
+ * e si aprono al clic (28/11) → target → pay-off → contatti. Parla l’azienda VERA (24/12/2026).
  * Tutti i testi di strategia, valori, target e pay-off vengono da VERA_libreria/06_testi/testi.md.
  */
 import Base from '../layouts/Base.astro';
@@ -23,9 +23,9 @@ const valori = [
   { nome: 'Consapevolezza', testo: 'Scegliere le parole con cura, comprendendo l’impatto reale che hanno su chi ci ascolta.', c: 'var(--lime)', foto: 'consapevolezza', alt: 'La stessa persona con i capelli rosa vista di profilo, con la mano sotto il mento' },
 ] as const;
 ---
-<Base titolo="Chi siamo: il Gruppo 08 e il progetto VERA" descrizione="Scopo, visione, missione e valori di VERA, il dispositivo speculativo del Gruppo 08 per l’Antidisciplinary Lab 2026/27." attiva="chi-siamo">
-  <TestaPagina titolo="Il Gruppo 08 e il progetto VERA" colore="var(--azzurro)" foto="campo-scontorno" modo="intero" tetto={6.5} alt="Quattro ragazzi in posa, con le VERA azzurre e gialle agganciate alle borse">
-    <p>VERA, Verifica Emotiva di Risonanza e Autenticità, è il progetto speculativo del Gruppo 08 per l’Antidisciplinary Lab 2026/27, tema «Sovranità lessicale».</p>
+<Base titolo="Chi siamo: l’azienda dietro VERA" descrizione="Scopo, visione, missione e valori di VERA, startup italiana di Affective Computing." attiva="chi-siamo">
+  <TestaPagina titolo="Chi siamo" colore="var(--azzurro)" foto="campo-scontorno" modo="intero" tetto={6.5} alt="Quattro ragazzi in posa, con le VERA azzurre e gialle agganciate alle borse">
+    <p>Una startup italiana di Affective Computing. VERA sta per Verifica Emotiva di Risonanza e Autenticità.</p>
     <a class="pulsante" href="/come-funziona">Scopri come funziona VERA</a>
   </TestaPagina>
 
@@ -95,10 +95,10 @@ const valori = [
   <!-- 5. Pay-off a tutta larghezza -->
   <section class="cs-payoff" aria-label="Pay-off"><p>non per dire, ma per davvero</p></section>
 
-  <!-- 6. Progetto speculativo dichiarato -->
-  <Manifesto titolo="Un progetto speculativo" idTitolo="cs-h-speculativo" colore="var(--fucsia)" foto="metro" pos="42% 50%" alt="Manifesto fucsia di VERA in una stazione della metropolitana, sopra quattro sedie blu, con la frase «Tutto bene, grazie!»">
-    <p>VERA non è in vendita e non esiste in commercio. La startup di Affective Computing, il negozio e le campagne fanno parte del progetto d’esame: nessun ordine parte davvero e non chiediamo mai i dati di una carta.</p>
-    <a class="pulsante" href="/contatti">Scrivi al gruppo</a>
+  <!-- 6. Contatti (il cenno al laboratorio sta nel piè di pagina, 24/12/2026) -->
+  <Manifesto titolo="Scrivi a VERA" idTitolo="cs-h-contatti" colore="var(--fucsia)" foto="metro" pos="42% 50%" alt="Manifesto fucsia di VERA in una stazione della metropolitana, sopra quattro sedie blu, con la frase «Tutto bene, grazie!»">
+    <p>Per domande sul dispositivo, su un ordine o sulla campagna.</p>
+    <a class="pulsante" href="/contatti">Vai ai contatti</a>
   </Manifesto>
 </Base>
 

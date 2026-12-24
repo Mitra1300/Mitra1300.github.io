@@ -17,8 +17,8 @@ const METODI = [
   { id: 'satispay', nome: 'Satispay' },
 ];
 ---
-<Base titolo="Pagamento: conferma dell’ordine simulato" descrizione="Scegli come pagheresti e conferma l’ordine simulato di VERA, senza inserire alcun dato di pagamento." noindex>
-  <TestaPagina titolo="Come pagheresti" colore="var(--lime)" />
+<Base titolo="Pagamento: conferma del tuo ordine" descrizione="Scegli come pagare e conferma il tuo ordine VERA, senza inserire alcun dato di pagamento." noindex>
+  <TestaPagina titolo="Pagamento" colore="var(--lime)" />
   <p class="sr" role="status" data-pagamento-annuncio></p>
 
   <div class="wrap pagamento-pagina">
@@ -49,12 +49,12 @@ const METODI = [
             </fieldset>
 
             <div class="riquadro pagamento-avviso">
-              <h2 class="pagamento-avviso-titolo">Pagamento simulato</h2>
-              <p>VERA è un progetto di studio. Qui non inserisci numero di carta, credenziali o codici, e non parte nessun addebito. Confermando vedi come si chiuderebbe un ordine vero.</p>
+              <h2 class="pagamento-avviso-titolo">Nessun addebito</h2>
+              <p>Il negozio è dimostrativo: non ti chiediamo numero di carta, credenziali o codici, e nessun ordine viene spedito.</p>
             </div>
 
             <button type="submit" class="pulsante pulsante--blocco" data-pagamento-conferma>
-              <span data-pagamento-etichetta>Conferma l’ordine simulato</span>
+              <span data-pagamento-etichetta>Conferma l’ordine</span>
             </button>
           </form>
         </div>
@@ -111,7 +111,7 @@ const METODI = [
     const metodoSped = SPEDIZIONE[dati.spedizione];
     disegnaRiepilogo(riepilogo, righe, dati.spedizione);
     $('[data-p-indirizzo]').textContent = indirizzo;
-    $('[data-p-spedizione]').textContent = `Spedizione ${metodoSped.nome.toLowerCase()}, consegna stimata ${consegnaStimata(dati.spedizione)}. Conferma a ${dati.email}.`;
+    $('[data-p-spedizione]').textContent = `Spedizione ${metodoSped.nome.toLowerCase()}, consegna stimata ${consegnaStimata(dati.spedizione)}.`;
 
     /** Numero finto, es. VR-2611-4K7Q: data di oggi più quattro caratteri casuali */
     function numeroOrdine() {
@@ -130,7 +130,7 @@ const METODI = [
       pulsante.setAttribute('aria-busy', 'true');
       pulsante.setAttribute('aria-disabled', 'true');
       etichetta.textContent = 'Conferma in corso…';
-      annuncio.textContent = 'Conferma dell’ordine simulato in corso.';
+      annuncio.textContent = 'Conferma dell’ordine in corso.';
 
       // breve attesa, come un pagamento vero: non è un'animazione, resta anche con il movimento ridotto
       window.setTimeout(() => {
@@ -147,14 +147,14 @@ const METODI = [
         }));
         $('[data-e-indirizzo]').textContent = indirizzo;
         $('[data-e-consegna]').textContent = `Spedizione ${metodoSped.nome.toLowerCase()} (${sped === 0 ? 'gratuita' : euro(sped)}), ${consegnaStimata(dati.spedizione)}`;
-        $('[data-e-metodo]').textContent = `${metodoPag.dataset.nome} (simulato, nessun addebito)`;
+        $('[data-e-metodo]').textContent = `${metodoPag.dataset.nome} (nessun addebito)`;
         $('[data-e-totale]').textContent = euro(s + sped);
-        $('[data-e-nota]').textContent = `Nessun pacco parte davvero e non ti è stato addebitato nulla. In un negozio vero la conferma arriverebbe a ${dati.email}. Carrello e dati di prova sono stati cancellati da questo browser.`;
+        $('[data-e-nota]').textContent = `Il negozio è dimostrativo: nessun pacco parte, nessuna email è stata inviata e non ti è stato addebitato nulla. Carrello e dati inseriti sono stati cancellati da questo browser.`;
 
         // un solo riepilogo: quello della conferma, completo di charm
         riepilogo.hidden = true;
         const titolo = $<HTMLElement>('[data-testa] h1');
-        titolo.textContent = 'Ordine simulato confermato';
+        titolo.textContent = 'Ordine confermato';
         titolo.tabIndex = -1;
 
         svuota();
@@ -162,8 +162,8 @@ const METODI = [
 
         $<HTMLElement>('[data-pagamento-passo]').hidden = true;
         $<HTMLElement>('[data-pagamento-esito]').hidden = false;
-        document.title = 'Ordine simulato confermato: VERA';
-        annuncio.textContent = `Ordine simulato confermato. Numero d’ordine ${numero}.`;
+        document.title = 'Ordine confermato: VERA';
+        annuncio.textContent = `Ordine confermato. Numero d’ordine ${numero}.`;
         titolo.focus();
         window.scrollTo({ top: 0 });
       }, 1200);

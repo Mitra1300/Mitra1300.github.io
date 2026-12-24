@@ -17,7 +17,7 @@ const sezioni = [
 ---
 <Base titolo="Aiuto: spedizioni, resi e domande su VERA" descrizione="Tempi e costi di spedizione, resi entro 30 giorni, garanzia e le risposte alle domande più comuni sul negozio VERA." attiva="aiuto">
   <TestaPagina titolo="Spedizioni, resi e domande su VERA" colore="var(--giallo)" foto="barba-azzurro" pos="50% 0" inverti alt="Ragazzo con la barba e le cuffie al collo che tiene una VERA azzurra all’orecchio">
-    <p>Spedizioni, resi e le domande che ci fanno più spesso. Ricorda che il negozio è una simulazione: qui trovi come funzionerebbe.</p>
+    <p>Spedizioni, resi e le domande che ci fanno più spesso.</p>
     <nav class="aiuto-salti" aria-label="Sezioni della pagina">
       <ul>{sezioni.map((s) => <li><a href={`#${s.id}`}>{s.titolo}</a></li>)}</ul>
     </nav>
@@ -53,8 +53,8 @@ const sezioni = [
       <h2 id="h-domande">Domande frequenti</h2>
       <div class="aiuto-contenuto domande">
         <details class="domanda">
-          <summary>Il negozio è vero?</summary>
-          <div class="domanda-risposta"><p>No. VERA è un progetto di design speculativo del Gruppo 08, Antidisciplinary Lab 2026/27. Puoi mettere i prodotti nel carrello e arrivare fino al pagamento, ma i dati della carta non vengono mai chiesti e nessun pacco parte.</p></div>
+          <summary>Posso già ricevere VERA?</summary>
+          <div class="domanda-risposta"><p>No. VERA è un concept e il negozio è dimostrativo: puoi arrivare fino alla conferma dell’ordine, ma non ti chiediamo i dati della carta e nessun pacco parte.</p></div>
         </details>
         <details class="domanda">
           <summary>Quanto costano VERA e i charm?</summary>
@@ -66,7 +66,7 @@ const sezioni = [
         </details>
         <details class="domanda">
           <summary>Cosa salva il sito di me?</summary>
-          <div class="domanda-risposta"><p>Il carrello, i dati di prova del checkout, che spariscono quando chiudi la scheda, e, se crei un account, il tuo profilo e la rubrica. Resta tutto nel tuo browser. Niente statistiche e niente pubblicità: i dettagli sono nell’<a class="link" href="/privacy">informativa privacy</a>.</p></div>
+          <div class="domanda-risposta"><p>Il carrello, i dati del checkout, che spariscono quando chiudi la scheda, e, se crei un account, il tuo profilo e la rubrica. Resta tutto nel tuo browser. Niente statistiche e niente pubblicità: i dettagli sono nell’<a class="link" href="/privacy">informativa privacy</a>.</p></div>
         </details>
         <details class="domanda">
           <summary>A cosa serve il codice amico?</summary>
@@ -85,7 +85,7 @@ const sezioni = [
     <div class="wrap aiuto-chiusura-palco">
       <h2 id="h-altro">Altre domande</h2>
       <div class="aiuto-chiusura-azione">
-        <p>Se qui non c’è la risposta, il modulo prepara un’email di prova: anche l’indirizzo fa parte della simulazione.</p>
+        <p>Se qui non c’è la risposta, scrivici dalla pagina Contatti.</p>
         <a class="pulsante" href="/contatti">Scrivi un messaggio</a>
       </div>
     </div>

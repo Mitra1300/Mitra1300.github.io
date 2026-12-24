@@ -13,7 +13,7 @@ import Passi from '../components/acquisto/Passi.astro';
 import Foto from '../components/Foto.astro';
 import Icona from '../components/Icona.astro';
 ---
-<Base titolo="Carrello: i prodotti che hai scelto" descrizione="Controlla quantità e totale dei prodotti VERA scelti, poi passa al checkout del negozio simulato." attiva="carrello">
+<Base titolo="Carrello: i prodotti che hai scelto" descrizione="Controlla quantità e totale dei prodotti VERA scelti, poi passa al checkout." attiva="carrello">
   <div data-carrello-titolo>
     <TestaPagina titolo="I prodotti che hai scelto" colore="var(--giallo)">
       <p data-carrello-conteggio hidden></p>
@@ -54,7 +54,6 @@ import Icona from '../components/Icona.astro';
           <div class="conto-totale"><dt>Totale</dt><dd class="prezzo" data-carrello-totale></dd></div>
         </dl>
         <a class="pulsante pulsante--blocco" href="/checkout">Vai al checkout</a>
-        <p class="nota-simulata">Negozio simulato: nessun ordine parte davvero e non ti chiediamo mai i dati della carta.</p>
       </aside>
     </div>
 

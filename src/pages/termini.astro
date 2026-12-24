@@ -5,7 +5,7 @@ import Documento from '../components/servizio/Documento.astro';
 import { PREZZI, SPEDIZIONE, RESO_GIORNI, euro } from '../data/vera';
 const { standard, express } = SPEDIZIONE;
 const indice = [
-  { id: 'simulazione', titolo: 'Simulazione' },
+  { id: 'dimostrativo', titolo: 'Negozio dimostrativo' },
   { id: 'prezzi', titolo: 'Prezzi' },
   { id: 'ordine', titolo: 'Ordine' },
   { id: 'spedizione', titolo: 'Spedizione' },
@@ -13,17 +13,17 @@ const indice = [
   { id: 'garanzia', titolo: 'Garanzia' },
 ];
 ---
-<Base titolo="Termini di vendita: le condizioni del negozio VERA" descrizione="Prezzi, ordine, spedizione, resi e garanzia del negozio VERA, che è una simulazione e non conclude contratti.">
+<Base titolo="Termini di vendita: le condizioni del negozio VERA" descrizione="Prezzi, ordine, spedizione, resi e garanzia del negozio VERA, che è dimostrativo e non conclude contratti.">
   <Documento
     titolo="Termini di vendita"
-    intro="Le condizioni con cui funzionerebbe il negozio di VERA. Oggi è una simulazione: nessun contratto, nessun addebito."
+    intro="Prezzi, spedizione, resi e garanzia di VERA. Il negozio è dimostrativo: nessun contratto, nessun addebito."
     aggiornato="24 dicembre 2026"
     dataIso="2026-12-24"
     indice={indice}
   >
-    <section id="simulazione" aria-labelledby="h-simulazione">
-      <h2 id="h-simulazione">Simulazione</h2>
-      <p>VERA è un progetto di design speculativo del Gruppo 08, Antidisciplinary Lab 2026/27. Questo negozio non conclude contratti di vendita: le condizioni qui sotto descrivono come funzionerebbe il servizio se il prodotto esistesse.</p>
+    <section id="dimostrativo" aria-labelledby="h-dimostrativo">
+      <h2 id="h-dimostrativo">Negozio dimostrativo</h2>
+      <p>VERA è un concept nato all’Antidisciplinary Lab 2026/27 e non è in commercio. Questo negozio non conclude contratti di vendita: le condizioni qui sotto descrivono il servizio previsto.</p>
     </section>
 
     <section id="prezzi" aria-labelledby="h-prezzi">
@@ -33,7 +33,7 @@ const indice = [
 
     <section id="ordine" aria-labelledby="h-ordine">
       <h2 id="h-ordine">Ordine</h2>
-      <p>L’ordine si concluderebbe con il pagamento. Nella simulazione il percorso si ferma prima: i dati della carta non vengono mai chiesti e nessun importo viene addebitato.</p>
+      <p>L’ordine si chiude con la conferma. In questo negozio dimostrativo i dati della carta non vengono mai chiesti e nessun importo viene addebitato.</p>
     </section>
 
     <section id="spedizione" aria-labelledby="h-spedizione">
@@ -43,12 +43,12 @@ const indice = [
 
     <section id="resi" aria-labelledby="h-resi">
       <h2 id="h-resi">Recesso e resi</h2>
-      <p>Oltre ai 14 giorni di recesso previsti dal Codice del consumo, VERA concederebbe {RESO_GIORNI} giorni dalla consegna per restituire i prodotti, senza dover spiegare perché. Il rimborso avverrebbe entro 14 giorni dal recesso, sullo stesso metodo di pagamento.</p>
+      <p>Oltre ai 14 giorni di recesso previsti dal Codice del consumo, VERA concede {RESO_GIORNI} giorni dalla consegna per restituire i prodotti, senza dover spiegare perché. Il rimborso avviene entro 14 giorni dal recesso, sullo stesso metodo di pagamento.</p>
     </section>
 
     <section id="garanzia" aria-labelledby="h-garanzia">
       <h2 id="h-garanzia">Garanzia</h2>
-      <p>Si applicherebbe la garanzia legale di conformità di 2 anni prevista dal Codice del consumo. Le risposte alle domande più comuni sono nella pagina <a class="link" href="/aiuto">Aiuto</a>.</p>
+      <p>Si applica la garanzia legale di conformità di 2 anni prevista dal Codice del consumo. Le risposte alle domande più comuni sono nella pagina <a class="link" href="/aiuto">Aiuto</a>.</p>
     </section>
   </Documento>
 </Base>
