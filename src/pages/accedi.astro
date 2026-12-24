@@ -6,14 +6,16 @@
  * Chi è già dentro viene mandato subito a /account.
  */
 import Base from '../layouts/Base.astro';
-import TestaPagina from '../components/TestaPagina.astro';
+import Foto from '../components/Foto.astro';
 ---
 <Base titolo="Accedi al tuo account VERA" descrizione="Entra nel tuo account VERA per gestire il profilo, il codice amico e la rubrica delle persone." noindex>
-  <TestaPagina parola="entra" titolo="Accedi al tuo account VERA" colore="var(--azzurro)" bassa>
-    <p>Dentro trovi il tuo codice amico e la rubrica delle persone con cui usi VERA.</p>
-  </TestaPagina>
-
-  <div class="wrap accedi">
+  <div class="accedi">
+    <div class="accedi-foto"><Foto nome="ricci-fucsia" alt="Ragazza con i ricci biondi e uno stuzzicadenti in bocca che guarda di lato la sua VERA fucsia" sizes="(max-width: 860px) 100vw, 50vw" subito /></div>
+    <div class="accedi-lato">
+    <header class="accedi-testa" data-testa>
+      <h1>Accedi al tuo account VERA</h1>
+      <p>Dentro trovi il tuo codice amico e la rubrica delle persone con cui usi VERA.</p>
+    </header>
     <div class="accedi-riquadro">
       <div class="linguette" role="tablist" aria-label="Accedi o crea un account">
         <button type="button" role="tab" id="t-accedi" aria-controls="p-accedi" aria-selected="true" data-linguetta="accedi">Accedi</button>
@@ -69,19 +71,32 @@ import TestaPagina from '../components/TestaPagina.astro';
 
       <p class="nota-simulata accedi-nota">L’account esiste solo in questo browser: nessun dato parte verso un server e la password non viene salvata in chiaro. Se cancelli i dati del sito, l’account sparisce.</p>
     </div>
+    </div>
   </div>
 </Base>
 
 <style>
-  .accedi { display: grid; justify-items: start; padding-top: clamp(32px, 5vw, 56px); }
-  .accedi-riquadro { width: min(100%, 480px); display: grid; gap: 24px; }
-  .linguette { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: var(--r); background: var(--grigio-1); }
+  /* metà foto ferma, metà colore con il titolo e sotto il modulo su bianco */
+  .accedi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .accedi-foto { position: sticky; top: var(--testata-reale, var(--testata)); height: calc(100svh - var(--testata-reale, var(--testata))); background: var(--fondo-foto); }
+  .accedi-foto :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+  .accedi-testa { background: var(--azzurro); padding: clamp(28px, 6svh, 64px) clamp(24px, 4vw, 64px) clamp(24px, 4svh, 40px); display: grid; gap: 14px; }
+  .accedi-testa h1 { font-size: clamp(2.5rem, 5.2vw, 5.5rem); letter-spacing: -0.04em; line-height: 0.92; }
+  .accedi-testa p { margin: 0; max-width: 44ch; font-size: 1.0625rem; font-weight: 500; }
+  .accedi-riquadro { width: min(100%, 608px); display: grid; gap: 24px; padding: clamp(24px, 4svh, 40px) clamp(24px, 4vw, 64px) clamp(48px, 6vw, 80px); }
+  @media (max-width: 860px) {
+    .accedi { grid-template-columns: minmax(0, 1fr); }
+    /* al telefono prima il modulo: la foto resta una striscia */
+    .accedi-foto { position: static; height: 30svh; }
+    .accedi-testa, .accedi-riquadro { padding-inline: var(--margine); }
+  }
+  .linguette { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--nero); border-radius: var(--r); overflow: hidden; }
   .linguette button {
-    min-height: 44px; border: 0; border-radius: var(--r); background: transparent; color: var(--voce);
-    font: 600 0.9375rem/1 var(--f-testo); cursor: pointer; transition: background-color 160ms ease, color 160ms ease;
+    min-height: 52px; border: 0; background: transparent; color: var(--nero);
+    font: 700 1.25rem/1 var(--f-titoli); letter-spacing: -0.02em; cursor: pointer; transition: background-color 160ms ease, color 160ms ease;
   }
   .linguette button[aria-selected='true'] { background: var(--nero); color: var(--bianco); }
-  .linguette button:focus-visible { outline: 2px solid var(--nero); outline-offset: 2px; }
+  .linguette button:focus-visible { outline: 3px solid var(--fucsia); outline-offset: -5px; }
   .accedi-modulo { display: grid; gap: 18px; }
   .accedi-modulo[hidden] { display: none; }
   .campo-password { position: relative; display: grid; }

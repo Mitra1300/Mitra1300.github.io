@@ -3,18 +3,19 @@
  * Carrello: righe modificabili, totali e strada verso il checkout.
  * Il carrello vive nel browser (src/scripts/carrello.ts); questa pagina lo disegna con JavaScript.
  * Le righe si costruiscono clonando il <template>, così ereditano gli stili della pagina.
- * Fase 5c: testa bassa con la parola gigante, passaggi dell'acquisto, riepilogo con le classi comuni .conto.
+ * Testa a fascia di colore, passaggi dell'acquisto, riepilogo con le classi comuni .conto.
  * L'h1 sta dentro TestaPagina, che non accetta attributi: il contenitore [data-carrello-titolo] lo racchiude
  * e lo script rende focalizzabile l'h1 (tabindex -1) per riportarci il focus quando il carrello si svuota.
  */
 import Base from '../layouts/Base.astro';
 import TestaPagina from '../components/TestaPagina.astro';
 import Passi from '../components/acquisto/Passi.astro';
+import Foto from '../components/Foto.astro';
 import Icona from '../components/Icona.astro';
 ---
 <Base titolo="Carrello: i prodotti che hai scelto" descrizione="Controlla quantità e totale dei prodotti VERA scelti, poi passa al checkout del negozio simulato." attiva="carrello">
   <div data-carrello-titolo>
-    <TestaPagina parola="carrello" titolo="I prodotti che hai scelto" bassa>
+    <TestaPagina titolo="I prodotti che hai scelto" colore="var(--giallo)">
       <p data-carrello-conteggio hidden></p>
     </TestaPagina>
   </div>
@@ -30,8 +31,12 @@ import Icona from '../components/Icona.astro';
     <p class="riga-tolta" data-carrello-tolta hidden><span></span><button type="button" class="pulsante-icona" data-annulla-togli>Annulla</button></p>
 
     <div class="carrello-stato-vuoto" data-carrello-vuoto hidden>
-      <p>Il carrello è vuoto. Scegli il colore della tua VERA o un charm da agganciare.</p>
-      <a class="pulsante" href="/negozio">Acquista</a>
+      <div class="carrello-vuoto-foto"><Foto nome="scatola-aperta" alt="Due confezioni trasparenti di VERA aperte, con dentro il dispositivo lime" sizes="(max-width: 760px) 100vw, 50vw" /></div>
+      <div class="carrello-vuoto-testo">
+        <p class="carrello-vuoto-titolo">Il carrello è vuoto</p>
+        <p>Scegli il colore della tua VERA o un charm da agganciare.</p>
+        <a class="pulsante" href="/negozio">Acquista</a>
+      </div>
     </div>
 
     <div class="carrello-impianto" data-carrello-pieno hidden>
@@ -209,8 +214,14 @@ import Icona from '../components/Icona.astro';
 
   .carrello-pagina { padding-bottom: clamp(64px, 9vw, 128px); }
 
-  .carrello-stato-vuoto { display: grid; gap: 20px; justify-items: start; padding: 28px 0 40px; border-top: 1.5px solid var(--nero); }
-  .carrello-stato-vuoto p { max-width: 46ch; font-size: clamp(1.0625rem, 1.3vw, 1.25rem); }
+  .carrello-stato-vuoto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .carrello-stato-vuoto[hidden] { display: none; }
+  .carrello-vuoto-foto { background: var(--fondo-foto); display: grid; }
+  .carrello-vuoto-foto :global(img) { width: 100%; height: 100%; max-height: 420px; object-fit: contain; padding: 24px; }
+  .carrello-vuoto-testo { background: var(--lime); padding: clamp(24px, 4vw, 56px); display: grid; gap: 18px; justify-items: start; align-content: end; }
+  .carrello-vuoto-testo p { margin: 0; max-width: 40ch; font-size: clamp(1.0625rem, 1.3vw, 1.25rem); font-weight: 500; }
+  .carrello-vuoto-testo .carrello-vuoto-titolo { font: 700 clamp(2.25rem, 4.6vw, 4.5rem)/0.92 var(--f-titoli); letter-spacing: -0.04em; }
+  @media (max-width: 760px) { .carrello-stato-vuoto { grid-template-columns: minmax(0, 1fr); } .carrello-vuoto-foto { height: 240px; } }
 
   .carrello-impianto { display: grid; gap: 40px; }
   @media (min-width: 860px) {
@@ -227,7 +238,7 @@ import Icona from '../components/Icona.astro';
       'img qta togli';
     align-items: center;
   }
-  .carrello-articolo-img { grid-area: img; width: 96px; height: 118px; object-fit: contain; border-radius: 12px; background: var(--grigio-1); align-self: start; }
+  .carrello-articolo-img { grid-area: img; width: 96px; height: 118px; object-fit: contain; border-radius: 0; background: var(--fondo-foto); align-self: start; }
   .carrello-articolo-testo { grid-area: testo; min-width: 0; align-self: start; }
   .carrello-articolo-nome { font-size: clamp(1.125rem, 1.6vw, 1.375rem); letter-spacing: -0.02em; line-height: 1.1; overflow-wrap: anywhere; }
   .carrello-articolo-testo p { margin: 4px 0 0; overflow-wrap: anywhere; }

@@ -2,7 +2,7 @@
 /**
  * Pagamento simulato: si sceglie il metodo ma non si inserisce nessun dato di pagamento.
  * La conferma genera un numero d'ordine finto, mostra il riepilogo e svuota carrello e sessionStorage.
- * Fase 5c: testa bassa, passaggi dell'acquisto, metodi .scelta-scheda (global.css).
+ * Testa a fascia di colore, passaggi dell'acquisto, metodi .scelta-scheda (global.css).
  * L'unico h1 è quello di TestaPagina; alla conferma cambia testo e riceve il focus (tabindex -1).
  * A ordine confermato i passaggi spariscono con il solo CSS (:has), perché carrello e dati sono già stati cancellati.
  */
@@ -18,7 +18,7 @@ const METODI = [
 ];
 ---
 <Base titolo="Pagamento: conferma dell’ordine simulato" descrizione="Scegli come pagheresti e conferma l’ordine simulato di VERA, senza inserire alcun dato di pagamento." noindex>
-  <TestaPagina parola="pagamento" titolo="Come pagheresti" bassa />
+  <TestaPagina titolo="Come pagheresti" colore="var(--lime)" />
   <p class="sr" role="status" data-pagamento-annuncio></p>
 
   <div class="wrap pagamento-pagina">
@@ -153,13 +153,9 @@ const METODI = [
 
         // un solo riepilogo: quello della conferma, completo di charm
         riepilogo.hidden = true;
-        const parola = $<HTMLElement>('.testa-gigante-parola'), titolo = $<HTMLElement>('.testa-gigante h1');
-        parola.textContent = 'fatto';
-        parola.classList.remove('testa-gigante-parola--discende');
-        parola.parentElement!.style.setProperty('--n', '5');
+        const titolo = $<HTMLElement>('[data-testa] h1');
         titolo.textContent = 'Ordine simulato confermato';
         titolo.tabIndex = -1;
-        window.dispatchEvent(new Event('resize')); // la parola nuova si rimisura sulla larghezza
 
         svuota();
         cancellaCheckout();
@@ -200,12 +196,10 @@ const METODI = [
   .pagamento-metodo { align-items: center; min-height: 56px; font-weight: 600; }
   .pagamento-metodo input { margin: 0; }
 
-  /* l'avviso del pagamento simulato: il pallino fucsia è lo stesso di .nota-simulata */
   .pagamento-avviso-titolo {
     display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
     font-size: clamp(1.25rem, 2vw, 1.625rem); letter-spacing: -0.02em;
   }
-  .pagamento-avviso-titolo::before { content: ''; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--fucsia); }
   .pagamento-avviso p { max-width: 60ch; }
   .pagamento-modulo [aria-busy='true'] { cursor: progress; }
 
@@ -213,7 +207,6 @@ const METODI = [
   .pagamento-esito-testa { display: grid; gap: 12px; padding-bottom: clamp(24px, 3vw, 32px); }
   .pagamento-esito-testa h2 { font-size: clamp(2rem, 4vw, 3.5rem); letter-spacing: -0.03em; }
   .pagamento-impianto:has([data-pagamento-esito]:not([hidden])) { grid-template-columns: minmax(0, 760px); }
-  :global(.testa-gigante h1:focus) { outline: none; }
   .pagamento-esito-testa p { margin: 0; font-size: 1.125rem; }
   .pagamento-dettagli { margin: 0 0 28px; border-top: 1.5px solid var(--nero); }
   .pagamento-dettagli > div { display: grid; gap: 4px 24px; padding: 16px 0; border-bottom: 1px solid var(--grigio-2); }

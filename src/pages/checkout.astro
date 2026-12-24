@@ -3,7 +3,7 @@
  * Checkout del negozio simulato: contatti, indirizzo, metodo di spedizione.
  * I dati restano in sessionStorage (comune.ts) e servono solo a /pagamento; nessun dato parte dal browser.
  * Validazione propria (novalidate): errore sotto il campo, focus sul primo errore.
- * Fase 5c: testa bassa, passaggi dell'acquisto, blocchi .blocco-modulo e metodi .scelta-scheda (global.css).
+ * Testa a fascia di colore, passaggi dell'acquisto, blocchi .blocco-modulo e metodi .scelta-scheda (global.css).
  * I numeri dei blocchi sono stati tolti: la sequenza la dicono già i passaggi in cima.
  */
 import Base from '../layouts/Base.astro';
@@ -16,7 +16,7 @@ const PROVINCE = 'AG AL AN AO AP AQ AR AT AV BA BG BI BL BN BO BR BS BT BZ CA CB
 const metodi = Object.values(SPEDIZIONE);
 ---
 <Base titolo="Checkout: contatti e spedizione" descrizione="Inserisci email, indirizzo e tipo di spedizione per l’ordine simulato di VERA." noindex>
-  <TestaPagina parola="checkout" titolo="Contatti e spedizione" bassa>
+  <TestaPagina titolo="Contatti e spedizione" colore="var(--azzurro)">
     <p>Negozio simulato: puoi usare dati di prova. Restano solo in questa scheda del browser e nessun ordine parte davvero.</p>
   </TestaPagina>
 

@@ -1,9 +1,8 @@
 ---
 /**
  * Aiuto (Fase 5c, pagina «da leggere»): spedizioni, resi e garanzia, domande frequenti.
- * Ritmo: testa bassa su giallo con i salti alle sezioni → righe tipografiche (titolo a sinistra, contenuto a destra)
- * con le tariffe come elenco a filetti e il prezzo in CashMarket → domande che si aprono senza JavaScript →
- * fascia gialla di chiusura che rimanda ai contatti (la stessa del capo pagina: chiude il cerchio).
+ * Rifatta il 24/12/2026 nella direzione «Manifesto»: testa con i salti alle sezioni → le due spedizioni come tessere di colore
+ * con il prezzo grande → resi su grigio → domande che si aprono senza JavaScript → fascia di chiusura verso i contatti.
  * Tutti i numeri vengono da src/data/vera.ts. Le ancore #spedizioni, #resi e #domande sono usate dal piè di pagina.
  */
 import Base from '../layouts/Base.astro';
@@ -17,34 +16,31 @@ const sezioni = [
 ];
 ---
 <Base titolo="Aiuto: spedizioni, resi e domande su VERA" descrizione="Tempi e costi di spedizione, resi entro 30 giorni, garanzia e le risposte alle domande più comuni sul negozio VERA." attiva="aiuto">
-  <TestaPagina parola="aiuto" titolo="Spedizioni, resi e domande su VERA" colore="var(--giallo)" bassa>
+  <TestaPagina titolo="Spedizioni, resi e domande su VERA" colore="var(--giallo)" foto="barba-azzurro" pos="50% 0" inverti alt="Ragazzo con la barba e le cuffie al collo che tiene una VERA azzurra all’orecchio">
     <p>Spedizioni, resi e le domande che ci fanno più spesso. Ricorda che il negozio è una simulazione: qui trovi come funzionerebbe.</p>
     <nav class="aiuto-salti" aria-label="Sezioni della pagina">
       <ul>{sezioni.map((s) => <li><a href={`#${s.id}`}>{s.titolo}</a></li>)}</ul>
     </nav>
   </TestaPagina>
 
-  <div class="wrap aiuto-pagina">
-    <section class="aiuto-blocco" id="spedizioni" aria-labelledby="h-spedizioni">
-      <h2 id="h-spedizioni">Spedizioni</h2>
-      <div class="aiuto-contenuto">
-        <dl class="aiuto-tariffe">
-          <div>
-            <dt>{standard.nome}</dt>
-            <dd class="aiuto-tempo">{standard.giorni[0]}-{standard.giorni[1]} giorni lavorativi</dd>
-            <dd class="aiuto-prezzo prezzo">{standard.prezzo === 0 ? 'Gratuita' : euro(standard.prezzo)}</dd>
-          </div>
-          <div>
-            <dt>{express.nome}</dt>
-            <dd class="aiuto-tempo">{express.giorni[0]}-{express.giorni[1]} giorni lavorativi</dd>
-            <dd class="aiuto-prezzo prezzo">{euro(express.prezzo)}</dd>
-          </div>
-        </dl>
-        <p class="misura">La spedizione standard è sempre gratuita. Il costo dell’express compare nel checkout prima della conferma.</p>
+  <div class="aiuto-pagina">
+    <section id="spedizioni" aria-labelledby="h-spedizioni">
+      <div class="aiuto-testa">
+        <h2 id="h-spedizioni">Spedizioni</h2>
+        <p>La spedizione standard è sempre gratuita. Il costo dell’express compare nel checkout prima della conferma.</p>
       </div>
+      <dl class="aiuto-tariffe">
+        {[standard, express].map((s, i) => (
+          <div style={`--c:${i ? 'var(--fucsia)' : 'var(--azzurro)'}`}>
+            <dt>{s.nome}</dt>
+            <dd class="aiuto-prezzo prezzo">{s.prezzo === 0 ? 'Gratuita' : euro(s.prezzo)}</dd>
+            <dd class="aiuto-tempo">{s.giorni[0]}-{s.giorni[1]} giorni lavorativi</dd>
+          </div>
+        ))}
+      </dl>
     </section>
 
-    <section class="aiuto-blocco" id="resi" aria-labelledby="h-resi">
+    <section class="aiuto-blocco aiuto-blocco--grigio" id="resi" aria-labelledby="h-resi">
       <h2 id="h-resi">Resi e garanzia</h2>
       <div class="aiuto-contenuto misura">
         <p class="aiuto-attacco">Hai {RESO_GIORNI} giorni dalla consegna per restituire VERA o un charm, senza spiegare perché.</p>
@@ -84,8 +80,8 @@ const sezioni = [
     </section>
   </div>
 
-  <!-- chiusura: la stessa fascia gialla della testa, tutto nero sopra -->
-  <section class="fascia aiuto-chiusura" style="--c: var(--giallo)" aria-labelledby="h-altro">
+  <!-- chiusura -->
+  <section class="fascia aiuto-chiusura" style="--c: var(--lime)" aria-labelledby="h-altro">
     <div class="wrap aiuto-chiusura-palco">
       <h2 id="h-altro">Altre domande</h2>
       <div class="aiuto-chiusura-azione">
@@ -97,7 +93,7 @@ const sezioni = [
 </Base>
 
 <style>
-  /* salti alle sezioni, sul giallo: pillole nere di contorno da 44 px; passaggio e pressione si vedono nel colore */
+  /* salti alle sezioni, sul giallo: contorno nero da 44 px; passaggio e pressione si vedono nel colore */
   .aiuto-salti { margin-top: 4px; }
   .aiuto-salti ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
   .aiuto-salti a {
@@ -108,35 +104,27 @@ const sezioni = [
   @media (hover: hover) and (pointer: fine) { .aiuto-salti a:hover { background: var(--nero); color: var(--giallo); } }
   .aiuto-salti a:active { background: #262626; color: var(--giallo); }
 
-  /* righe della pagina: titolo a sinistra, contenuto a destra da 860 px; filetto nero sopra, come la strategia di «chi siamo» */
-  .aiuto-pagina { padding-block: clamp(32px, 5vw, 64px) clamp(56px, 8vw, 112px); }
-  .aiuto-blocco {
-    display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px;
-    padding-block: clamp(24px, 4vw, 48px) clamp(32px, 5vw, 56px);
-    border-top: 1.5px solid var(--nero);
-  }
-  @media (min-width: 860px) {
-    .aiuto-blocco { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--spazio-griglia); }
-  }
-  .aiuto-blocco > h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); max-width: 12ch; }
+  .aiuto-pagina section { scroll-margin-top: var(--testata-reale, var(--testata)); }
+  .aiuto-testa, .aiuto-blocco { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 0; padding: clamp(48px, 7vw, 112px) var(--margine); }
+  .aiuto-testa { align-items: end; padding-bottom: clamp(24px, 3vw, 48px); }
+  .aiuto-testa p { max-width: 48ch; font-size: 1.0625rem; }
+  .aiuto-blocco--grigio { background: var(--fondo-foto); }
+  .aiuto-pagina h2 { font-size: clamp(2.75rem, 6.2vw, 6rem); letter-spacing: -0.04em; line-height: 0.9; max-width: 9ch; }
 
-  /* tariffe: elenco a filetti, nome e tempi a sinistra, prezzo grande in CashMarket a destra */
-  .aiuto-tariffe { margin: 0 0 24px; }
-  .aiuto-tariffe > div {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 16px;
-    padding-block: 16px; border-bottom: 1px solid var(--grigio-2);
-  }
-  .aiuto-tariffe > div:first-child { padding-top: 0; }
-  .aiuto-tariffe dt { font-weight: 600; font-size: 1.0625rem; }
+  /* le due spedizioni sono due tessere attaccate: nome, prezzo grande, tempi */
+  .aiuto-tariffe { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .aiuto-tariffe > div { container-type: inline-size; background: var(--c); padding: clamp(20px, 3vw, 48px) var(--margine); display: grid; gap: 10px; }
+  .aiuto-tariffe dt { font: 700 clamp(1.5rem, 2.4vw, 2.25rem)/1 var(--f-titoli); letter-spacing: -0.03em; }
   .aiuto-tariffe dd { margin: 0; }
-  .aiuto-tempo { grid-column: 1; color: var(--voce); font-size: 0.9375rem; }
-  .aiuto-prezzo { grid-column: 2; grid-row: 1 / span 2; align-self: center; font: 700 clamp(1.5rem, 2.6vw, 2.125rem)/1 var(--f-titoli); letter-spacing: -0.02em; }
+  .aiuto-prezzo { font: 700 min(20cqi, 8rem)/0.95 var(--f-titoli); letter-spacing: -0.04em; }
+  .aiuto-tempo { font-size: 1.0625rem; font-weight: 500; }
+  @media (max-width: 860px) { .aiuto-testa, .aiuto-blocco, .aiuto-tariffe { grid-template-columns: minmax(0, 1fr); } }
 
   /* la prima frase dei resi è la risposta: si legge per prima */
-  .aiuto-attacco { font-size: clamp(1.125rem, 1.6vw, 1.375rem); line-height: 1.4; font-weight: 500; }
+  .aiuto-attacco { font-size: clamp(1.375rem, 2.4vw, 2.25rem); line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 1em; }
 
   /* le domande sono impaginate in global.css (.domande): qui solo il margine del paragrafo nella risposta */
-  .aiuto-contenuto.domande { border-top: 0; } /* il filetto nero c'è già sul blocco */
+  .aiuto-contenuto.domande { border-top: 0; }
   @media (min-width: 860px) { .aiuto-contenuto.domande { margin-top: -14px; } } /* la prima domanda si allinea al titolo */
   .aiuto-contenuto.domande .domanda-risposta p { margin: 0; }
 

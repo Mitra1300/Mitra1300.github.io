@@ -1,7 +1,7 @@
 ---
 /**
  * Il mio account (05/12/2026): area personale dopo l'accesso.
- * Ritmo: testa bassa fucsia → tessera col codice amico (da copiare o condividere) → rubrica delle persone
+ * Ritmo: fascia fucsia → tessera col codice amico (da copiare o condividere) → rubrica delle persone
  * (cerca, aggiungi con il codice amico, foto e nome scelti da te come nella rubrica del telefono) → profilo → uscita.
  * La scheda della persona si apre in un <dialog>: foto ritagliata a cerchio (trascina e ingrandisci), nome, colore delle
  * iniziali, preferita, anteprima sullo schermo tondo di VERA. Tutto resta nel browser (src/scripts/account.ts).
@@ -13,7 +13,7 @@ import Icona from '../components/Icona.astro';
 import { COLORI } from '../data/vera';
 ---
 <Base titolo="Il mio account VERA: codice amico e rubrica" descrizione="Gestisci il tuo account VERA: codice amico, rubrica delle persone con foto e nomi, profilo." noindex>
-  <TestaPagina parola="ciao!" titolo="Il mio account VERA" colore="var(--fucsia)" bassa>
+  <TestaPagina titolo="Il mio account VERA" colore="var(--fucsia)">
     <p data-saluto>La tua rubrica e il tuo codice amico.</p>
   </TestaPagina>
 
@@ -181,9 +181,9 @@ import { COLORI } from '../data/vera';
 <style>
   .account { display: grid; gap: 0; padding-top: clamp(32px, 5vw, 56px); }
   .account[hidden] { display: none; }
-  .account-blocco { padding-block: clamp(32px, 5vw, 56px); border-top: 1px solid var(--grigio-2); display: grid; gap: 20px; }
+  .account-blocco { padding-block: clamp(32px, 5vw, 56px); border-top: 2px solid var(--nero); display: grid; gap: 20px; }
   .account-blocco:first-child { border-top: 0; padding-top: 0; }
-  .account-blocco h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+  .account-blocco h2 { font-size: clamp(2.25rem, 4.6vw, 4.25rem); letter-spacing: -0.04em; line-height: 0.92; }
   .account-sotto { color: var(--voce); margin-top: 6px; max-width: 52ch; }
 
   .codice { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 24px 48px; }

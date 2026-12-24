@@ -2,7 +2,7 @@
 /**
  * Contatti (Fase 5c, pagina «da usare»): modulo con validazione accessibile. Non invia a nessun server:
  * alla conferma apre un mailto verso ciao@vera.example con oggetto e testo già compilati.
- * Ritmo: testa bassa su lime → modulo in due blocchi (chi scrive, cosa scrive) con la nota vicino al pulsante,
+ * Ritmo: manifesto lime con una persona della presentazione → modulo in due blocchi (chi scrive, cosa scrive) con la nota vicino al pulsante,
  * accanto gli altri riferimenti in un elenco a filetti, fermo a lato su schermi larghi.
  * Lo script in fondo dipende da: id «modulo-contatti», data-email, data-campo, name dei campi, data-invia,
  * data-etichetta, data-esito. Non cambiarli.
@@ -13,7 +13,7 @@ const EMAIL = 'ciao@vera.example';
 const ARGOMENTI = ['Il progetto', 'Un ordine di prova', 'La campagna', 'Altro'];
 ---
 <Base titolo="Contatti: scrivi al gruppo di VERA" descrizione="Domande sul progetto VERA, su un ordine di prova o sulla campagna: compila il modulo e prepara l’email in un clic." attiva="contatti">
-  <TestaPagina parola="contatti" titolo="Scrivi al gruppo di VERA" colore="var(--lime)" bassa>
+  <TestaPagina titolo="Scrivi al gruppo di VERA" colore="var(--lime)" foto="occhiali-giallo" pos="50% 0" altezza="medio" alt="Persona con gli occhiali da sole e una VERA gialla in mano">
     <p>Domande sul progetto, su un ordine di prova o sulla campagna. Anche i contatti fanno parte della simulazione: l’indirizzo è finto e non riceve posta.</p>
   </TestaPagina>
 
