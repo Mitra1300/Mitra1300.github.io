@@ -175,6 +175,7 @@ const METODI = [
   .pagamento-pagina { padding-bottom: clamp(64px, 9vw, 128px); }
   /* a ordine confermato i passaggi non servono più (carrello e dati sono cancellati) */
   .pagamento-pagina:has([data-pagamento-esito]:not([hidden])) > :global(nav) { display: none; }
+  .pagamento-pagina:has([data-pagamento-esito]:not([hidden])) { padding-top: clamp(40px, 5vw, 72px); }
 
   .pagamento-impianto { display: grid; gap: 40px; }
   @media (min-width: 860px) {

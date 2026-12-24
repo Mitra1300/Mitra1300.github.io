@@ -196,18 +196,22 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
   .man { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .man--inverti .man-colore { order: 0; }
   .man-foto { height: 48svh; min-height: 300px; }
+  .man--schermo .man-foto { height: 40svh; }
+  .man--schermo .man-colore { gap: 20px; }
   .man-colore { padding: 24px var(--margine) 32px; }
   .man-titolo { font-size: min(calc(100cqi / (var(--lettere) * 0.64)), var(--tetto, 8rem), 4.25rem); }
 }
 
 /* fascia di testa senza foto: pagine da compilare e da leggere */
 .testa-fascia { background: var(--c); color: var(--nero); }
-.testa-fascia-dentro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px clamp(24px, 5vw, 80px); align-items: end; padding-block: clamp(32px, 5vw, 72px) clamp(24px, 3vw, 40px); }
+/* fuori dal Percorso il contenuto arriva ai margini della testata e dei manifesti */
+main:not(:has([data-percorso], .percorso)) .wrap { width: calc(100% - 2 * var(--margine)); max-width: 1600px; }
+.testa-fascia-dentro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 0; align-items: end; padding-block: clamp(32px, 5vw, 72px) clamp(24px, 3vw, 40px); }
 .testa-fascia h1 { font-size: clamp(2.5rem, 6vw, 5.5rem); letter-spacing: -0.04em; line-height: 0.92; }
 .testa-fascia h1:focus { outline: none; }
-.testa-fascia-testo { display: grid; gap: 14px; justify-items: start; }
+.testa-fascia-testo { padding-left: var(--margine); display: grid; gap: 14px; justify-items: start; }
 .testa-fascia-testo p { margin: 0; max-width: 52ch; font-size: 1.0625rem; }
-@media (max-width: 760px) { .testa-fascia-dentro { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .testa-fascia-dentro { grid-template-columns: minmax(0, 1fr); } .testa-fascia-testo { padding-left: 0; } }
 
 /* tessere attaccate a tutta larghezza: metà immagine su grigio, metà colore con nome e prezzo */
 .scaffale { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -326,8 +330,7 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 /* ---------- passaggio tra le pagine (View Transitions tra documenti, senza JavaScript; Chrome ed Edge 126+) ----------
    La barra della testata resta ferma; il contenuto vecchio svanisce in fretta e il nuovo sale di poco e si mette a fuoco.
    Col movimento ridotto resta una dissolvenza semplice. Altrove la pagina cambia come sempre.
-   Il nome va sulla barra interna e su <main>, MAI sulla .testata: un view-transition-name sull’elemento col vetro
-   ne rompe lo sfondo (backdrop-filter), e il vetro restava solo su una fascia. */
+   Il nome va sulla barra interna e su <main>, MAI sulla .testata: è un elemento sticky e va lasciata ferma. */
 @view-transition { navigation: auto; }
 /* i nomi esistono SOLO durante il passaggio (classe is-transizione su <html>, messa e tolta da Base.astro):
    un view-transition-name permanente su <main> impedisce a Chrome di avviare le immagini loading=lazy che contiene */
@@ -342,32 +345,6 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
   ::view-transition-old(pagina) { animation: vt-esce 180ms ease both; }
   ::view-transition-new(pagina) { animation: vt-dissolve 220ms ease both; }
   @keyframes vt-dissolve { from { opacity: 0; } }
-}
-
-/* ---------- vetro (Rifinitura): «ciò che sta sopra il colore è traslucido» (DESIGN.md, regola del vetro) ----------
-   Solo dove dietro scorre qualcosa: barra del configuratore, cassetto, menu del telefono, frecce della fascia.
-   Non sulla testata (provato e tolto il 26/11). Fermo, non si muove da solo.
-   Velo bianco al 60% con un riflesso di luce su tutta l’altezza (più forte in alto, mai tagliato a metà), filo di luce sul bordo alto,
-   filo più tenue sul bordo basso e bordo bianco traslucido; nessuna ombra (il sistema è piatto).
-   Contrasto: sopra una sezione nera sfocata il velo diventa grigio (circa #999); il testo grigio voce scenderebbe sotto 3:1,
-   per questo il testo secondario sul vetro usa --vetro-testo (#2F2F2F, voce al 55% col nero), che regge 4,6:1. */
-:root {
-  --vetro-velo: rgb(255 255 255 / 0.6);
-  --vetro-luce: linear-gradient(to bottom, rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.06));
-  --vetro-sfoca: blur(18px) saturate(2.1);
-  --vetro-testo: color-mix(in srgb, var(--voce) 55%, var(--nero));
-}
-.vetro {
-  background: var(--vetro-luce), var(--vetro-velo);
-  -webkit-backdrop-filter: var(--vetro-sfoca); backdrop-filter: var(--vetro-sfoca);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(255 255 255 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.45);
-}
-/* rifrazione «liquida» su tutti i bordi: filtro SVG #vetro-liquido (in Testata.astro), solo su Chromium (classe messa da Testata) */
-.has-vetro-liquido .vetro--liquido { backdrop-filter: var(--vetro-sfoca) url(#vetro-liquido); }
-/* chi chiede meno trasparenza al sistema (su Windows: «Effetti di trasparenza» spenti) ha un vetro un po' più coprente:
-   come per il movimento ridotto, non si spegne tutto (lezione globale), si attenua; la rifrazione resta */
-@media (prefers-reduced-transparency: reduce) {
-  :root { --vetro-velo: rgb(255 255 255 / 0.7); --vetro-sfoca: blur(18px) saturate(1.9); }
 }
 
 /* ---------- movimento ridotto: spegne solo ciò che si muove da solo ---------- */

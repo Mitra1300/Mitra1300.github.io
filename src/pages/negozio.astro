@@ -16,7 +16,7 @@ import { COLORI, CHARM, PREZZI, euro } from '../data/vera';
   descrizione="Il dispositivo che legge il corpo mentre parli, in versione azzurra, fucsia, gialla o lime, più i charm in gomma da agganciare."
   attiva="negozio"
 >
-  <TestaPagina parola="dai!" titolo="VERA in quattro colori e otto charm" colore="var(--fucsia)" foto="nero-giallo" pos="50% 0" alt="Ragazza con i capelli neri mossi dal vento e una VERA gialla davanti al mento">
+  <TestaPagina parola="dai!" titolo="VERA in quattro colori e otto charm" colore="var(--fucsia)" foto="nero-giallo" pos="50% 45%" alt="Ragazza con i capelli neri mossi dal vento e una VERA gialla davanti al mento">
     <p>Il negozio è simulato: nessun ordine parte davvero.</p>
   </TestaPagina>
 
@@ -76,7 +76,7 @@ import { COLORI, CHARM, PREZZI, euro } from '../data/vera';
   /* tessera del dispositivo: metà render su grigio, metà colore */
   .dispositivo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: clamp(340px, 34vw, 600px); color: var(--nero); }
   .dispositivo-foto { background: var(--fondo-foto); overflow: hidden; }
-  .dispositivo-foto img { width: 100%; height: 100%; object-fit: contain; padding: 8% 4%; }
+  .dispositivo-foto img { width: 100%; height: 100%; object-fit: contain; scale: 1.7; }
   .dispositivo-colore { container-type: inline-size; background: var(--c); padding: clamp(16px, 2vw, 32px); display: flex; flex-direction: column; justify-content: space-between; transition: background-color 200ms ease, color 200ms ease; }
   .dispositivo-nome { font: 700 min(20.5cqi, 5rem)/0.92 var(--f-titoli); letter-spacing: -0.04em; }
   .dispositivo-prezzo { font-weight: 600; font-size: clamp(1.0625rem, 1.4vw, 1.375rem); }
@@ -87,12 +87,13 @@ import { COLORI, CHARM, PREZZI, euro } from '../data/vera';
 
   .charm-testa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 16px 0; padding: clamp(40px, 6vw, 96px) var(--margine) clamp(20px, 2.4vw, 36px); }
   .charm-testa h2 { font-size: clamp(3.5rem, 11vw, 9rem); letter-spacing: -0.04em; line-height: 0.86; }
-  .charm-testa p { max-width: 44ch; font-size: 1.125rem; }
+  .charm-testa p { margin-left: var(--margine); max-width: 44ch; font-size: 1.125rem; }
   .charm-scaffale { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   @media (max-width: 1000px) { .charm-scaffale { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 760px) {
     .dispositivo { height: 280px; }
     .charm-testa { grid-template-columns: minmax(0, 1fr); }
+    .charm-testa p { margin-left: 0; }
     .charm-scaffale :global(.tc) { min-height: 260px; }
   }
 </style>

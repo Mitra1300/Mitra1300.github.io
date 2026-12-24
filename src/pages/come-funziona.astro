@@ -142,7 +142,7 @@ const due = (n: number) => String(n).padStart(2, '0');
   ol, ul { list-style: none; }
   .cf-testa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 20px 0; padding: clamp(48px, 7vw, 112px) var(--margine) clamp(28px, 3.5vw, 56px); }
   .cf-testa h2 { font-size: clamp(2.75rem, 6.2vw, 6rem); letter-spacing: -0.04em; line-height: 0.9; max-width: 9ch; }
-  .cf-testa p { max-width: 54ch; font-size: 1.0625rem; padding-left: clamp(0px, 1.4vw, 24px); }
+  .cf-testa p { max-width: 54ch; font-size: 1.0625rem; padding-left: var(--margine); }
   .cf-passo { min-height: min(68svh, 640px); }
 
   /* terzo passaggio: lo schermo tondo in grande su nero */
@@ -191,7 +191,7 @@ const due = (n: number) => String(n).padStart(2, '0');
   .cf-dentro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 0; padding: clamp(48px, 7vw, 112px) var(--margine); }
   .cf-dentro--grigio { background: var(--fondo-foto); }
   .cf-dentro h2 { font-size: clamp(2.75rem, 6.2vw, 6rem); letter-spacing: -0.04em; line-height: 0.9; }
-  .cf-elenco { margin: 0; }
+  .cf-elenco { margin: 0; padding-left: var(--margine); }
   .cf-elenco div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4px 20px; align-items: baseline; padding-block: 14px; }
   .cf-elenco div + div { border-top: 1px solid #cfcfcf; }
   .cf-elenco div:first-child { padding-top: 0; }
@@ -199,7 +199,7 @@ const due = (n: number) => String(n).padStart(2, '0');
   .cf-elenco dd { margin: 0; }
   @media (max-width: 860px) {
     .cf-testa, .cf-dentro, .cf-sensori, .cf-sensore--testo .cf-sensore-testo { grid-template-columns: minmax(0, 1fr); }
-    .cf-testa p { padding-left: 0; }
+    .cf-testa p, .cf-elenco { padding-left: 0; }
     .cf-passo { min-height: 0; }
     .cf-elenco div { grid-template-columns: minmax(0, 1fr); }
   }

@@ -169,20 +169,21 @@ const persone = PERSONE.filter((p) => p.colore === id);
 <style>
   /* ---------- 1. primo schermo ---------- */
   .scheda { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
-  .scheda-palco { position: sticky; top: var(--testata-reale, var(--testata)); height: calc(100svh - var(--testata-reale, var(--testata))); min-height: 440px; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--fondo-foto); }
-  .scheda-vista-grande { width: 100%; height: 100%; min-height: 0; object-fit: contain; padding: clamp(16px, 4svh, 48px); transition: opacity 200ms ease; }
+  .scheda-palco { position: sticky; top: var(--testata-reale, var(--testata)); height: calc(100svh - var(--testata-reale, var(--testata))); min-height: 440px; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--fondo-foto); overflow: hidden; }
+  .scheda-vista-grande { width: 100%; height: 100%; min-height: 0; object-fit: contain; padding: 0; scale: 1.6; /* il render ha molto vuoto intorno */ transition: opacity 200ms ease; }
   .scheda-vista-grande.is-cambia { opacity: 0; }
   .scheda-miniature { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* le viste sono tre caselle attaccate: quella scelta prende il colore del dispositivo */
-  .scheda-miniatura { display: block; width: 100%; height: clamp(84px, 15svh, 130px); padding: 10px; border: 0; background: #e6e6e6; transition: background-color 160ms ease; }
-  .scheda-miniatura img { width: 100%; height: 100%; object-fit: contain; }
+  .scheda-miniatura { display: block; width: 100%; height: clamp(84px, 15svh, 130px); padding: 0; border: 0; overflow: hidden; background: #e6e6e6; transition: background-color 160ms ease; }
+  .scheda-miniatura img { width: 100%; height: 100%; object-fit: contain; scale: 1.5; }
+  .scheda-miniature { position: relative; z-index: 1; }
   .scheda-miniatura[aria-pressed='true'] { background: var(--c); }
   @media (hover: hover) and (pointer: fine) { .scheda-miniatura:not([aria-pressed='true']):hover { background: #d6d6d6; } }
   .scheda-miniatura:focus-visible { outline: 3px solid var(--nero); outline-offset: -5px; }
 
   .scheda-info { min-width: 0; }
   .scheda-colore-pieno { container-type: inline-size; display: grid; gap: clamp(28px, 7svh, 72px); padding: clamp(24px, 5svh, 56px) clamp(20px, 4vw, 64px) clamp(20px, 3.5svh, 36px); background: var(--c); }
-  .scheda-info h1 { font-size: min(18cqi, 8rem); letter-spacing: -0.04em; line-height: 0.9; }
+  .scheda-info h1 { font-size: min(13.6cqi, 8rem); letter-spacing: -0.04em; line-height: 0.9; }
   .scheda-prezzo { font: 700 clamp(1.5rem, 2.4vw, 2.25rem)/1 var(--f-titoli); letter-spacing: -0.02em; margin: 18px 0 8px; }
   .scheda-frase { font-weight: 500; }
   .scheda-acquisto { padding: clamp(24px, 3vw, 48px) clamp(20px, 4vw, 64px) clamp(40px, 5vw, 80px); max-width: 720px; }

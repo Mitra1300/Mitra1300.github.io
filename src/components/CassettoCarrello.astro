@@ -2,7 +2,7 @@
 /** Cassetto del carrello: si apre da destra quando si aggiunge un prodotto o si preme «Carrello». Il contenuto lo disegna lo script del layout. */
 import Icona from './Icona.astro';
 ---
-<dialog class="cassetto vetro" id="cassetto-carrello" aria-labelledby="cassetto-titolo">
+<dialog class="cassetto" id="cassetto-carrello" aria-labelledby="cassetto-titolo">
   <div class="cassetto-dentro">
     <header class="cassetto-testa">
       <h2 id="cassetto-titolo">Carrello</h2>
@@ -21,7 +21,7 @@ import Icona from './Icona.astro';
 <style>
   .cassetto {
     margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(440px, 100vw); max-width: 100vw;
-    border: 0; padding: 0; color: var(--nero); /* fondo: vetro (classe .vetro), la pagina si intravede sfocata */
+    border: 0; padding: 0; color: var(--nero); background: var(--bianco);
     transform: translateX(100%);
     transition: transform 240ms var(--curva), overlay 240ms allow-discrete, display 240ms allow-discrete;
   }
@@ -36,19 +36,18 @@ import Icona from './Icona.astro';
     @starting-style { .cassetto[open] { opacity: 0; transform: none; } }
   }
   .cassetto-dentro { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-  .cassetto-testa { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--grigio-2); }
+  .cassetto-testa { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1.5px solid var(--nero); }
   .cassetto-testa h2 { font-size: 1.5rem; }
   .cassetto-righe { overflow: auto; padding: 8px 20px; }
-  .cassetto-piede { padding: 16px 20px 20px; border-top: 1px solid var(--grigio-2); display: grid; gap: 10px; }
-  /* testo secondario sul vetro: il grigio più scuro che regge il contrasto */
-  .cassetto :global(.voce), :global(.carrello-vuoto) { color: var(--vetro-testo); }
+  .cassetto-piede { padding: 16px 20px 20px; border-top: 1.5px solid var(--nero); display: grid; gap: 10px; }
+  .cassetto :global(.voce), :global(.carrello-vuoto) { color: var(--voce); }
   .cassetto-totale { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.125rem; }
   :global(.riga-carrello) { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--grigio-2); }
   :global(.riga-carrello img), :global(.riga-carrello .riga-tessera) { width: 72px; height: 88px; object-fit: contain; border-radius: 10px; background: var(--grigio-1); }
   /* charm senza foto vera: tessera nel colore della faccina (come nel configuratore) */
   :global(.riga-carrello .riga-tessera) { display: block; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12); }
   :global(.riga-carrello b) { display: block; font-weight: 600; }
-  :global(.riga-carrello small) { display: block; color: var(--vetro-testo); font-size: 0.8125rem; }
+  :global(.riga-carrello small) { display: block; color: var(--voce); font-size: 0.8125rem; }
   :global(.riga-tolta) { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 8px 0; padding: 8px 8px 8px 16px; border-radius: 12px; background: var(--nero); color: var(--bianco); font-size: 0.9375rem; }
   :global(.riga-tolta .pulsante-icona) { background: var(--bianco); color: var(--nero); border-color: var(--bianco); }
   :global(.riga-tolta .pulsante-icona:focus-visible) { outline-color: var(--bianco); }

@@ -92,9 +92,9 @@ const idCharm = CHARM.map((c) => c.id);
 
 <style>
   /* ---------- scena ---------- */
-  .config { --sc-fondo: rgba(255, 255, 255, 0.45); --sc-voce: var(--nero); }
+  .config { --sc-fondo: var(--fondo-foto); --sc-voce: var(--nero); }
   .config-griglia { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
-  .config-palco { background: var(--fondo-foto); }
+  .config-palco { background: var(--fondo-foto); overflow: clip; }
   .config-palco > :global(.vera3d) { position: sticky; top: calc(var(--testata-reale, var(--testata)) + 16px); height: calc(100svh - var(--testata-reale, var(--testata)) - 116px); }
   .config-pannello { min-width: 0; display: grid; gap: 28px; align-content: start; padding: clamp(24px, 6svh, 64px) clamp(20px, 4vw, 64px) clamp(40px, 6vw, 80px); background: var(--c); transition: background-color 240ms ease; }
   .config-pannello h1 { font-size: clamp(2.75rem, 5.6vw, 6rem); letter-spacing: -0.04em; line-height: 0.9; }

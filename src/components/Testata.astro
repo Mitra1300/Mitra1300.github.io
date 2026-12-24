@@ -2,7 +2,7 @@
 /**
  * Intestazione (05/12/2026, richiesta di Jacopo: «sempre hamburger al posto del menu, oppure sticky»: tutte e due).
  * Barra ferma in alto a ogni larghezza: hamburger a sinistra, logo al centro, account e carrello a destra.
- * L'hamburger apre il menu a tutto schermo (dialog col vetro) con tutte le pagine principali.
+ * L'hamburger apre il menu a tutto schermo (dialog, fondo bianco) con tutte le pagine principali.
  */
 import Logo from './Logo.astro';
 import Icona from './Icona.astro';
@@ -23,16 +23,6 @@ const SERVIZIO = [
   { href: '/aiuto', etichetta: 'Aiuto', id: 'aiuto' },
   { href: '/contatti', etichetta: 'Contatti', id: 'contatti' },
 ];
-// Mappe di spostamento del vetro liquido, stirate sul box. Grigio 128 = nessuno spostamento.
-// Verticale (canale verde): verso il bordo basso scende a 0 e verso l'alto sale, così ciò che passa sotto i bordi
-// viene preso più verso l'interno, come al bordo di una lente. Orizzontale (canale rosso): lo stesso sui lati.
-const mappa = (x2: number, y2: number, stops: [number, string][]) => 'data:image/svg+xml,' + encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" y1="0" x2="${x2}" y2="${y2}">` +
-  stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('') +
-  '</linearGradient></defs><rect width="100" height="100" fill="url(#g)"/></svg>'
-);
-const mappaAltoBasso = mappa(0, 1, [[0, 'rgb(128,190,128)'], [0.2, 'rgb(128,128,128)'], [0.5, 'rgb(128,128,128)'], [1, 'rgb(128,0,128)']]);
-const mappaLati = mappa(1, 0, [[0, 'rgb(230,128,128)'], [0.07, 'rgb(128,128,128)'], [0.93, 'rgb(128,128,128)'], [1, 'rgb(26,128,128)']]);
 ---
 <header class="testata">
   <div class="wrap testata-barra">
@@ -66,21 +56,10 @@ const mappaLati = mappa(1, 0, [[0, 'rgb(230,128,128)'], [0.07, 'rgb(128,128,128)
     var misura = function () { document.documentElement.style.setProperty('--testata-reale', t.offsetHeight + 'px'); };
     misura();
     if ('ResizeObserver' in window) new ResizeObserver(misura).observe(t);
-    // la rifrazione del vetro (backdrop-filter con filtro SVG) la disegna bene solo Chromium; altrove resta il vetro di base
-    var ua = navigator.userAgentData;
-    if (ua && ua.brands && ua.brands.some(function (b) { return /Chromium/.test(b.brand); })) document.documentElement.classList.add('has-vetro-liquido');
   })();
 </script>
-<svg class="vetro-filtri" width="0" height="0" aria-hidden="true" focusable="false">
-  <filter id="vetro-liquido" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-    <feImage href={mappaAltoBasso} x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="mappaY" />
-    <feImage href={mappaLati} x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="mappaX" />
-    <feDisplacementMap in="SourceGraphic" in2="mappaY" scale="44" xChannelSelector="R" yChannelSelector="G" result="piegaY" />
-    <feDisplacementMap in="piegaY" in2="mappaX" scale="36" xChannelSelector="R" yChannelSelector="G" />
-  </filter>
-</svg>
 
-<dialog class="menu-principale vetro" id="menu-principale" aria-label="Menu">
+<dialog class="menu-principale" id="menu-principale" aria-label="Menu">
   <div class="menu-dentro wrap">
     <div class="menu-testa">
       <button class="pulsante-icona" type="button" data-chiudi aria-label="Chiudi il menu"><Icona nome="chiudi" /></button>
@@ -104,10 +83,8 @@ const mappaLati = mappa(1, 0, [[0, 'rgb(230,128,128)'], [0.07, 'rgb(128,128,128)
 </dialog>
 
 <style>
-  /* fondo bianco pieno: il vetro qui è stato provato e tolto (26/11), su Windows restava a fascia.
-     Il filtro SVG #vetro-liquido qui sotto resta perché lo usa la barra del configuratore. */
-  .testata { position: sticky; top: 0; z-index: var(--z-testata); background: var(--bianco); }
-  .vetro-filtri { position: absolute; width: 0; height: 0; overflow: hidden; }
+  /* bianco opaco al 99,6%: con un fondo del tutto opaco Chrome taglia in basso il 3D che le passa sotto (visto il 24/12/2026) */
+  .testata { position: sticky; top: 0; z-index: var(--z-testata); background: rgb(255 255 255 / 0.996); }
   /* la barra arriva ai margini della pagina, come i manifesti sotto */
   .testata-barra, .menu-dentro { width: calc(100% - 2 * var(--margine)); }
   .testata-barra {
@@ -141,8 +118,7 @@ const mappaLati = mappa(1, 0, [[0, 'rgb(230,128,128)'], [0.07, 'rgb(128,128,128)
   .menu-principale::backdrop { background: transparent; }
   .menu-principale[open] { opacity: 1; transition-duration: 220ms; }
   @starting-style { .menu-principale[open] { opacity: 0; } }
-  /* fondo quasi pieno: sul piè di pagina nero il velo del vetro diventava metà bianco e metà grigio */
-  .menu-principale { background: var(--vetro-luce), rgb(255 255 255 / 0.93); }
+  .menu-principale { background: var(--bianco); }
   .menu-dentro { padding-block: 0 32px; display: grid; gap: clamp(12px, 3svh, 40px); }
   /* stessa altezza della testata: la X prende il posto esatto dell'hamburger */
   .menu-testa { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: var(--testata-reale, var(--testata)); }
@@ -156,6 +132,6 @@ const mappaLati = mappa(1, 0, [[0, 'rgb(230,128,128)'], [0.07, 'rgb(128,128,128)
   .menu-sotto, .menu-servizio { display: flex; flex-wrap: wrap; gap: 0 24px; }
   .menu-sotto { padding-bottom: 10px; }
   .menu-piccola { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; font-size: 1.0625rem; transition: color 160ms ease; }
-  @media (hover: hover) and (pointer: fine) { .menu-principale nav a:hover { color: var(--vetro-testo, #3a3a3a); } }
+  @media (hover: hover) and (pointer: fine) { .menu-principale nav a:hover { color: var(--voce); } }
 </style>
 
