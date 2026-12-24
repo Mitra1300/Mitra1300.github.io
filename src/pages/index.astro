@@ -2,7 +2,7 @@
 /**
  * Home (24/12/2026, seconda versione: «ha troppa roba», «non voglio cose che ci sono in altre schermate», «mi piaceva di più il modello centrale»).
  * Una scena sola: VERA grande al centro su un campo di colore; il pay-off, su due righe, sta sotto ed è più piccolo di lei (Jacopo, 24/12: «mai così protagonista»):
- * la punta del modello gli passa appena davanti. Scorrendo il modello gira su sé stesso,
+ * la punta del modello gli passa appena davanti. Niente prezzo né descrizione (Jacopo, 24/12): stanno nelle schede. Scorrendo il modello gira su sé stesso,
  * si avvicina e il suo schermo nero riempie la finestra; da quel nero sale il film di lancio, che vive solo qui.
  * Tutto il resto sta nelle altre pagine: campagna e persone in «Dove siamo», filosofia in «Chi siamo», interazione in «Come funziona».
  * Il campo non ha mai il colore del dispositivo (DESIGN.md, regola del contatto): a ogni VERA il suo campo.
@@ -11,7 +11,7 @@
 import Base from '../layouts/Base.astro';
 import Vera3D from '../components/Vera3D.astro';
 import VideoVera from '../components/VideoVera.astro';
-import { COLORI, PREZZI, colore, euro, type IdColore } from '../data/vera';
+import { COLORI, colore, type IdColore } from '../data/vera';
 
 const CAMPO: Record<IdColore, IdColore> = { giallo: 'fucsia', fucsia: 'lime', lime: 'azzurro', azzurro: 'giallo' };
 const INIZIALE = colore('giallo');
@@ -21,18 +21,14 @@ const INIZIALE = colore('giallo');
     <div class="scena-palco" id="palco">
       <Vera3D colore={INIZIALE.id} zona="palco" class="scena-modello" />
       <div class="scena-testo" data-scena-testo>
-        <p class="scena-payoff"><span>non per dire,</span> <span>ma per davvero</span></p>
-        <div class="scena-cosa">
-          <h1>Il dispositivo che manda il tuo corpo insieme alla tua voce</h1>
-          <p class="prezzo">{euro(PREZZI.dispositivo)}</p>
-        </div>
+        <h1 class="scena-payoff"><span>non per dire,</span> <span>ma per davvero</span></h1>
         <div class="scena-scelta">
           <div class="schede-colore scena-colori" role="group" aria-label="Colore di VERA">
             {COLORI.map((c) => (
               <button type="button" class="scheda-colore" data-colore={c.id} data-hex={c.hex} data-campo={colore(CAMPO[c.id]).hex} data-nome={c.nome} aria-pressed={c.id === INIZIALE.id ? 'true' : 'false'}>{c.nome}</button>
             ))}
           </div>
-          <a class="pulsante" href={`/vera-${INIZIALE.id}`} data-link-colore><span>Vedi VERA <span data-nome-link>{INIZIALE.nome}</span></span></a>
+          <a class="pulsante" href={`/vera-${INIZIALE.id}`} data-link-colore><span>Scopri VERA <span data-nome-link>{INIZIALE.nome}</span></span></a>
         </div>
       </div>
       <div class="scena-buio" data-scena-buio aria-hidden="true"></div>
@@ -63,11 +59,8 @@ const INIZIALE = colore('giallo');
     display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 24px clamp(20px, 2.4vw, 48px);
   }
   .scena-testo > * { pointer-events: auto; }
-  .scena-payoff { grid-column: 2; grid-row: 1; margin: 0; text-align: center; font: 700 min(3.6vw, 7.4svh, 5.5rem)/0.9 var(--f-titoli); letter-spacing: -0.04em; pointer-events: none; position: relative; z-index: -1; /* dietro al modello */ }
+  .scena-payoff { grid-column: 2; grid-row: 1; margin: 0; max-width: none; text-align: center; font: 700 min(3.6vw, 7.4svh, 5.5rem)/0.9 var(--f-titoli); letter-spacing: -0.04em; pointer-events: none; position: relative; z-index: -1; /* dietro al modello */ }
   .scena-payoff span { display: block; white-space: nowrap; }
-  .scena-cosa { grid-column: 1; grid-row: 1; display: grid; gap: 10px; }
-  .scena-cosa h1 { max-width: 17em; font: 600 clamp(1.0625rem, 1.45vw, 1.5rem)/1.2 var(--f-testo); letter-spacing: -0.01em; text-wrap: balance; }
-  .scena-cosa p { margin: 0; font-weight: 500; font-size: clamp(1rem, 1.2vw, 1.25rem); }
   .scena-scelta { grid-column: 3; grid-row: 1; display: grid; justify-items: end; gap: 14px; }
   .scena-colori { flex-wrap: nowrap; margin-right: 0; }
   .scena-colori .scheda-colore { min-height: 44px; padding-inline: 0.55em; font-size: clamp(1rem, 1.3vw, 1.5rem); }
@@ -82,7 +75,6 @@ const INIZIALE = colore('giallo');
     .scena-testo { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; text-align: center; }
     .scena-testo > * { grid-column: 1; grid-row: auto; }
     .scena-payoff { font-size: min(calc((100vw - 2 * var(--margine)) / 9.4), 6svh); }
-    .scena-cosa { justify-items: center; gap: 4px; }
     .scena-scelta { justify-items: center; gap: 12px; }
     .scena-colori { margin-right: 0; }
     .scena-colori .scheda-colore { padding-inline: min(2.4vw, 20px); font-size: min(4.6vw, 1.375rem); }
