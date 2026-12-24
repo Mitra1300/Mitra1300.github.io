@@ -104,6 +104,7 @@ const idCharm = CHARM.map((c) => c.id);
   .etichetta b { font-weight: 400; }
 
   .config-colori { width: 100%; }
+  @media (max-width: 480px) { .config-colori { display: grid; grid-template-columns: repeat(4, auto); } .config-colori .scheda-colore { padding-inline: 4px; font-size: clamp(0.9375rem, 4.6vw, 1.125rem); } }
   .config-colori .scheda-colore[aria-pressed='true'] { color: var(--c); }
 
   .dopo { margin: 0; max-width: 52ch; }

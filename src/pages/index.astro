@@ -90,6 +90,8 @@ const INTERAZIONE = 'L’interazione è corporea, inequivocabile e priva di filt
 
 <style>
   .hero-modello { position: absolute; inset: clamp(8px, 2vw, 32px); }
+  /* al telefono il pay-off resta su due righe intere, come nei manifesti: «ma per davvero» è largo 6,9 volte il corpo */
+  @media (max-width: 860px) { :global(#hero .man-titolo) { font-size: min(calc(100cqi / 7.05), 5rem); text-wrap: balance; } }
   .hero-h1 { font: 600 clamp(1.125rem, 1.7vw, 1.5rem)/1.2 var(--f-testo); letter-spacing: -0.01em; text-wrap: balance; }
 
   /* ---------- 2. scelta del colore ---------- */
