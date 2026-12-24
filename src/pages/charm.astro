@@ -1,112 +1,40 @@
 ---
 /**
- * Charm (Fase 5): gli otto charm in gomma, nel mondo della home (DESIGN.md).
- * Ritmo: parola gigante «charm» su fucsia → i tre charm fotografati, uno per riga, grandi sul bianco e alternati
- * a destra e a sinistra → gli altri cinque, la cui immagine è la frase stessa nel colore della faccina.
- * Ogni voce ha l'id charm-N per i link dal negozio (/charm#charm-N). Si aggiungono da soli al carrello
- * o si portano nel configuratore insieme a una VERA.
- * Le immagini in /img/charm/ hanno le targhette illeggibili: non si usano.
+ * Charm. Rifatta il 24/12/2026 nella direzione «Manifesto»: testa con i charm della presentazione, poi uno scaffale solo con gli otto charm.
+ * Ogni voce ha l'id charm-N per i link dal negozio (/charm#charm-N). Si aggiungono da soli al carrello o si portano nel configuratore.
+ * Le immagini in /img/charm/ hanno le targhette illeggibili: non si usano. I charm 4-8 sono la loro frase, in attesa delle foto.
  */
 import Base from '../layouts/Base.astro';
 import TestaPagina from '../components/TestaPagina.astro';
-import Icona from '../components/Icona.astro';
+import TesseraCharm from '../components/negozio/TesseraCharm.astro';
 import { CHARM, PREZZI, euro } from '../data/vera';
-
-const charmVeri = CHARM.slice(0, 3); // fotografati nella slide 41 della presentazione
-const charmFrase = CHARM.slice(3); // senza foto vera: la frase diventa l'immagine
-// colore della faccina al femminile, per gli alt (lime e fucsia sono invariabili)
-const FACCINA: Record<string, string> = { azzurro: 'azzurra', fucsia: 'fucsia', giallo: 'gialla', lime: 'lime' };
-const DIM_CHARM: Record<string, [number, number]> = { 'charm-1': [625, 718], 'charm-2': [623, 718], 'charm-3': [613, 718] };
 ---
 <Base
   titolo="Charm: otto frasi in gomma per VERA"
   descrizione="Faccine colorate e frasi da agganciare al dispositivo, oppure da tenere da sole. Aggiungile al carrello simulato."
   attiva="negozio"
 >
-  <TestaPagina parola="charm" titolo="Otto charm in gomma per VERA" colore="var(--fucsia)">
-    <p>Otto charm in gomma, ognuno con una faccina e una frase. Li agganci a VERA oppure li prendi da soli, <span class="prezzo">{euro(PREZZI.charm)}</span> l’uno.</p>
-    <a class="pulsante" href="/configura">Configura la tua VERA<span class="freccia"><Icona nome="freccia" /></span></a>
+  <TestaPagina titolo="Otto charm in gomma per VERA" colore="var(--lime)" foto="charm-opachi" pos="50% 0" alt="Tre VERA, fucsia, gialla e azzurra, ognuna con un charm in gomma opaco agganciato">
+    <p>Ognuno ha una faccina e una frase. Li agganci a VERA oppure li prendi da soli, <span class="prezzo">{euro(PREZZI.charm)}</span> l’uno.</p>
   </TestaPagina>
 
-  <!-- 1. I tre charm fotografati: foto scontornata sul bianco, grande, alternata a destra e a sinistra -->
-  <section class="sezione charm-veri-sezione" aria-label="Charm fotografati">
-    <ul class="wrap charm-veri">
-      {charmVeri.map((ch, i) => (
-        <li class="voce-charm charm-vero" id={ch.id}>
-          <div class="charm-foto">
-            <img src={`/img/charm-vere/${ch.id}-opaco.webp`} alt={`Charm in gomma con la faccina ${FACCINA[ch.faccina]} e la targhetta «${ch.frase}»`} width={DIM_CHARM[ch.id][0]} height={DIM_CHARM[ch.id][1]} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
-          </div>
-          <div class="charm-testo">
-            <h2 id={`t-${ch.id}`} class="charm-vero-frase">«{ch.frase}»</h2>
-            <p class="charm-prezzo prezzo">{euro(PREZZI.charm)}</p>
-            <div class="fila-pulsanti charm-azioni">
-              <button type="button" class="pulsante" data-aggiungi-charm={ch.id} aria-describedby={`t-${ch.id}`}>Aggiungi al carrello<span class="freccia"><Icona nome="freccia" /></span></button>
-              <a class="pulsante pulsante--secondario" href={`/configura?charm=${ch.id}`} aria-describedby={`t-${ch.id}`}>Aggancia a una VERA</a>
-            </div>
-          </div>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <!-- 2. Gli altri cinque: la frase, scritta in grande nel colore della faccina, fa da immagine (ed è il titolo) -->
-  <section class="sezione charm-frase-sezione" aria-label="Altri charm">
-    <div class="wrap charm-frasi-palco"><ul class="charm-frasi">
-      {charmFrase.map((ch) => (
-        <li class="voce-charm charm-con-frase" id={ch.id} style={`--c:var(--${ch.faccina})`}>
-          <h2 id={`t-${ch.id}`} class="charm-frase-grande">«{ch.frase}»</h2>
-          <div class="charm-piede">
-            <p class="charm-prezzo prezzo">{euro(PREZZI.charm)}</p>
-            <div class="fila-pulsanti charm-azioni">
-              <button type="button" class="pulsante" data-aggiungi-charm={ch.id} aria-describedby={`t-${ch.id}`}>Aggiungi al carrello<span class="freccia"><Icona nome="freccia" /></span></button>
-              <a class="pulsante pulsante--secondario" href={`/configura?charm=${ch.id}`} aria-describedby={`t-${ch.id}`}>Aggancia a una VERA</a>
-            </div>
-          </div>
-        </li>
-      ))}
-    </ul></div>
+  <section aria-label="Gli otto charm">
+    <ul class="charm-elenco">{CHARM.map((ch, i) => <TesseraCharm charm={ch} azioni subito={i < 3} />)}</ul>
     <p class="sr" role="status" data-esito-charm></p>
   </section>
 </Base>
 
 <style>
-  ul { list-style: none; }
-  .charm-veri-sezione { padding-bottom: clamp(32px, 5vw, 64px); }
-
-  /* ---------- 1. charm fotografati: una riga ciascuno, foto e testo alternati ---------- */
-  .charm-veri { display: grid; gap: clamp(48px, 8vw, 112px); }
-  .charm-vero {
-    display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px clamp(24px, 5vw, 80px); align-items: center;
+  /* i tre fotografati riempiono la prima riga, poi le frasi: sei colonne da dividere in tre, due e tre */
+  .charm-elenco { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .charm-elenco > :global(li) { grid-column: span 2; }
+  .charm-elenco > :global(li:nth-child(4)), .charm-elenco > :global(li:nth-child(5)) { grid-column: span 3; }
+  @media (max-width: 900px) {
+    .charm-elenco { grid-template-columns: minmax(0, 1fr); }
+    .charm-elenco > :global(li:nth-child(n)) { grid-column: auto; min-height: 0; }
+    .charm-elenco > :global(li:nth-child(-n + 3)) { min-height: 540px; }
+    .charm-elenco > :global(li:nth-child(n + 4)) { min-height: 300px; }
   }
-  @media (min-width: 760px) {
-    .charm-vero { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-    .charm-vero:nth-child(even) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-    .charm-vero:nth-child(even) .charm-foto { order: 2; }
-  }
-  /* scontornato direttamente sul bianco, senza pannello */
-  .charm-foto { display: grid; place-items: center; }
-  .charm-foto img { width: min(100%, 440px); aspect-ratio: 5 / 6; object-fit: contain; }
-  .charm-testo { min-width: 0; display: grid; gap: 16px; justify-items: start; }
-  .charm-vero-frase { font-size: clamp(2.25rem, 5vw, 4.5rem); letter-spacing: -0.035em; line-height: 0.98; max-width: 14ch; }
-
-  /* ---------- 2. charm con la frase: due per riga, tre da 1100 px ---------- */
-  .charm-frase-sezione { padding-top: clamp(32px, 5vw, 64px); }
-  .charm-frasi-palco { container-type: inline-size; }
-  .charm-frasi { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(40px, 5vw, 64px) var(--spazio-griglia); }
-  @container (min-width: 600px) { .charm-frasi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @container (min-width: 1100px) { .charm-frasi { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .charm-con-frase { display: grid; gap: 16px; align-content: start; }
-  /* la regola comune dà la dimensione ai titoli: qui il titolo è la tessera stessa */
-  .charm-con-frase .charm-frase-grande { margin: 0; font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1; }
-  .charm-piede { display: grid; gap: 12px; justify-items: start; }
-
-  /* ---------- comuni ---------- */
-  .charm-prezzo { margin: 0; font-weight: 600; font-size: 1.125rem; }
-  .charm-azioni .pulsante { white-space: normal; text-align: left; }
-  /* il charm raggiunto da un link del negozio si riconosce dall'anello nero attorno all'immagine */
-  .voce-charm { scroll-margin-top: calc(var(--testata-reale, var(--testata)) + 24px); }
-  .voce-charm:target .charm-foto img,
-  .voce-charm:target .charm-frase-grande { outline: 3px solid var(--nero); outline-offset: 8px; border-radius: var(--r); }
 </style>
 
 <script>

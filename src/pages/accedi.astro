@@ -7,7 +7,6 @@
  */
 import Base from '../layouts/Base.astro';
 import TestaPagina from '../components/TestaPagina.astro';
-import Icona from '../components/Icona.astro';
 ---
 <Base titolo="Accedi al tuo account VERA" descrizione="Entra nel tuo account VERA per gestire il profilo, il codice amico e la rubrica delle persone." noindex>
   <TestaPagina parola="entra" titolo="Accedi al tuo account VERA" colore="var(--azzurro)" bassa>
@@ -37,7 +36,7 @@ import Icona from '../components/Icona.astro';
         </div>
         <p class="accedi-esito" role="alert" data-esito></p>
         <button class="pulsante pulsante--blocco" type="submit">
-          <span>Accedi</span><span class="freccia"><Icona nome="freccia" /></span>
+          <span>Accedi</span>
         </button>
       </form>
 
@@ -64,7 +63,7 @@ import Icona from '../components/Icona.astro';
         </div>
         <p class="accedi-esito" role="alert" data-esito></p>
         <button class="pulsante pulsante--blocco" type="submit">
-          <span>Crea l’account</span><span class="freccia"><Icona nome="freccia" /></span>
+          <span>Crea l’account</span>
         </button>
       </form>
 
@@ -76,9 +75,9 @@ import Icona from '../components/Icona.astro';
 <style>
   .accedi { display: grid; justify-items: start; padding-top: clamp(32px, 5vw, 56px); }
   .accedi-riquadro { width: min(100%, 480px); display: grid; gap: 24px; }
-  .linguette { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: var(--pillola); background: var(--grigio-1); }
+  .linguette { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: var(--r); background: var(--grigio-1); }
   .linguette button {
-    min-height: 44px; border: 0; border-radius: var(--pillola); background: transparent; color: var(--voce);
+    min-height: 44px; border: 0; border-radius: var(--r); background: transparent; color: var(--voce);
     font: 600 0.9375rem/1 var(--f-testo); cursor: pointer; transition: background-color 160ms ease, color 160ms ease;
   }
   .linguette button[aria-selected='true'] { background: var(--nero); color: var(--bianco); }
@@ -89,7 +88,7 @@ import Icona from '../components/Icona.astro';
   .campo-password input { padding-right: 88px; }
   .mostra-password {
     position: absolute; right: 6px; top: 50%; translate: 0 -50%; min-height: 36px; padding: 0 12px;
-    border: 0; border-radius: var(--pillola); background: var(--grigio-1); font: 600 0.8125rem/1 var(--f-testo); cursor: pointer;
+    border: 0; border-radius: var(--r); background: var(--grigio-1); font: 600 0.8125rem/1 var(--f-testo); cursor: pointer;
   }
   .mostra-password:active { background: var(--grigio-2); }
   .accedi-esito { margin: 0; font-weight: 600; color: var(--errore); }

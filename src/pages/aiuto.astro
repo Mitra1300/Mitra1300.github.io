@@ -8,7 +8,6 @@
  */
 import Base from '../layouts/Base.astro';
 import TestaPagina from '../components/TestaPagina.astro';
-import Icona from '../components/Icona.astro';
 import { PREZZI, SPEDIZIONE, RESO_GIORNI, euro } from '../data/vera';
 const { standard, express } = SPEDIZIONE;
 const sezioni = [
@@ -91,7 +90,7 @@ const sezioni = [
       <h2 id="h-altro">Altre domande</h2>
       <div class="aiuto-chiusura-azione">
         <p>Se qui non c’è la risposta, il modulo prepara un’email di prova: anche l’indirizzo fa parte della simulazione.</p>
-        <a class="pulsante" href="/contatti">Scrivi un messaggio<span class="freccia"><Icona nome="freccia" /></span></a>
+        <a class="pulsante" href="/contatti">Scrivi un messaggio</a>
       </div>
     </div>
   </section>
@@ -102,7 +101,7 @@ const sezioni = [
   .aiuto-salti { margin-top: 4px; }
   .aiuto-salti ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
   .aiuto-salti a {
-    display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: var(--pillola);
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: var(--r);
     border: 1.5px solid var(--nero); color: var(--nero); font-weight: 600; font-size: 0.9375rem;
     transition: background-color 160ms ease, color 160ms ease;
   }

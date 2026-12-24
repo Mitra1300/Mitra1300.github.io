@@ -1,0 +1,50 @@
+---
+/**
+ * Manifesto (24/12/2026, direzione «B» scelta da Jacopo): lo schermo diviso in due come i manifesti della campagna.
+ * Metà immagine (o quello che arriva dallo slot «immagine», es. il 3D), metà colore pieno con il segno del logo in alto e il testo grande in basso.
+ * Al telefono le due metà si impilano, immagine sopra.
+ * Il titolo si misura da solo: --lettere è la parola più lunga, così non va mai a capo a metà parola.
+ */
+import Foto from './Foto.astro';
+import Segno from './Segno.astro';
+import type { NomeFoto } from '../data/foto';
+interface Props {
+  titolo: string;
+  /** h1 per la testa della pagina, h2 per le sezioni, p per una frase che non è un titolo */
+  livello?: 'h1' | 'h2' | 'p';
+  colore?: string;
+  foto?: NomeFoto;
+  alt?: string;
+  /** «riempi» taglia ai bordi, «intero» mostra tutta l'immagine */
+  modo?: 'riempi' | 'intero';
+  pos?: string;
+  /** fondo della metà immagine */
+  fondo?: string;
+  /** il colore va a sinistra */
+  inverti?: boolean;
+  /** «schermo» riempie il primo schermo, «medio» circa tre quarti */
+  altezza?: 'schermo' | 'medio';
+  segno?: boolean;
+  /** tetto del titolo in rem */
+  tetto?: number;
+  id?: string;
+  idTitolo?: string;
+  subito?: boolean;
+  class?: string;
+}
+const { titolo, livello: T = 'h2', colore = 'var(--lime)', foto, alt = '', modo = 'riempi', pos, fondo, inverti = false, altezza = 'medio', segno = true, tetto = 8, id, idTitolo, subito = false, class: classe, ...resto } = Astro.props;
+const lettere = Math.max(4, ...titolo.split(/\s+/).map((p) => p.length));
+---
+<section class:list={['man', `man--${altezza}`, { 'man--inverti': inverti }, classe]} id={id} aria-labelledby={idTitolo} style={`--c:${colore};--lettere:${lettere};--tetto:${tetto}rem`} {...resto}>
+  <div class:list={['man-foto', `man-foto--${modo}`]} style={fondo ? `background:${fondo}` : undefined}>
+    <slot name="immagine">{foto && <Foto nome={foto} alt={alt} pos={pos} subito={subito} />}</slot>
+  </div>
+  <div class="man-colore">
+    {segno && <Segno />}
+    <div class="man-testo">
+      <slot name="prima" />
+      <T class="man-titolo" id={idTitolo}>{titolo}</T>
+      <slot />
+    </div>
+  </div>
+</section>

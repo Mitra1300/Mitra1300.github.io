@@ -1,14 +1,14 @@
 /**
- * Testi brevi del negozio scritti per il sito (non vengono da VERA_libreria/06_testi/testi.md).
- * Dicono solo ciò che è vero del progetto: i quattro colori sono traslucidi.
+ * Descrizioni brevi del negozio. 24/12/2026: solo etichette descrittive e vere (i quattro gusci sono traslucidi),
+ * niente frasi a effetto: quelle del marchio stanno in VERA_libreria/06_testi/testi.md.
  */
 import type { IdColore } from '../../data/vera';
 
 export const FRASE_COLORE: Record<IdColore, string> = {
-  azzurro: 'Azzurro traslucido: dentro si vede tutto, come dovrebbe essere.',
-  fucsia: 'Fucsia traslucido, per chi non passa inosservato e non ci prova nemmeno.',
-  giallo: 'Giallo traslucido, il più facile da ritrovare in fondo alla borsa.',
-  lime: 'Lime acido e traslucido, come una caramella tenuta controluce.',
+  azzurro: 'Guscio azzurro traslucido.',
+  fucsia: 'Guscio fucsia traslucido.',
+  giallo: 'Guscio giallo traslucido.',
+  lime: 'Guscio lime traslucido.',
 };
 
 /** Le quattro viste dei render, con la descrizione per l’alt */
@@ -18,4 +18,3 @@ export const VISTE = [
   { id: 'back34', nome: 'di tre quarti dal retro' },
   { id: 'side', nome: 'di fianco' },
 ] as const;
-

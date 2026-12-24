@@ -1,0 +1,15 @@
+---
+/** Immagine dell'ultima presentazione (tabella src/data/foto.ts), servita nella misura giusta. `sizes` va dato in base al posto che occupa. */
+import { FOTO, type NomeFoto } from '../data/foto';
+interface Props { nome: NomeFoto; alt: string; sizes?: string; subito?: boolean; pos?: string; class?: string }
+const { nome, alt, sizes = '(max-width: 760px) 100vw, 50vw', subito = false, pos, class: classe } = Astro.props;
+const f = FOTO[nome];
+const url = (m: number) => `/img/presentazione/${nome}-${m}.webp`;
+---
+<img
+  class={classe} src={url(f.misure[f.misure.length - 1])}
+  srcset={f.misure.length > 1 ? f.misure.map((m) => `${url(m)} ${m}w`).join(', ') : undefined}
+  sizes={f.misure.length > 1 ? sizes : undefined}
+  alt={alt} width={f.w} height={f.h} loading={subito ? 'eager' : 'lazy'} fetchpriority={subito ? 'high' : undefined} decoding="async"
+  style={pos ? `object-position:${pos}` : undefined}
+/>

@@ -1,15 +1,14 @@
 ---
 /**
  * Configuratore: colore e charm facoltativo, con il modello 3D che cambia colore dal vivo.
- * Il primo schermo è una fascia nel colore scelto (come la fascia della home): a sinistra VERA 3D grande in una cornice
- * ad arco traslucida, a destra la scelta. Il colore scelto riempie tutta la scena (variabile --c sul modulo).
+ * 24/12/2026, direzione «Manifesto»: a sinistra VERA in 3D su grigio, ferma mentre si sceglie; a destra il colore scelto riempie
+ * tutta la metà della scelta (variabile --c sul modulo).
  * In fondo una barra fissa al bordo inferiore con riepilogo, totale e aggiunta al carrello: il totale si vede sempre.
  * I colori sono un gruppo di pulsanti con aria-pressed (schede colore), i charm un gruppo di radio (SceltaCharm).
  * Accetta ?colore=lime&charm=charm-3 per partire da una scelta (link dalle schede e dalla pagina dei charm).
  */
 import Base from '../layouts/Base.astro';
 import Vera3D from '../components/Vera3D.astro';
-import Icona from '../components/Icona.astro';
 import SceltaCharm from '../components/negozio/SceltaCharm.astro';
 import { COLORI, CHARM, PREZZI, euro } from '../data/vera';
 
@@ -22,12 +21,10 @@ const idCharm = CHARM.map((c) => c.id);
   descrizione="Scegli uno dei quattro colori traslucidi, aggancia un charm in gomma se vuoi e guarda il modello cambiare colore mentre decidi."
   attiva="negozio"
 >
-  <form class="config fascia-prodotto" data-form-config style={`--c:${COLORI[0].hex}`} novalidate aria-labelledby="h1-config">
-    <div class="wrap griglia config-griglia">
+  <form class="config" data-form-config style={`--c:${COLORI[0].hex}`} novalidate aria-labelledby="h1-config">
+    <div class="config-griglia">
       <div class="config-palco" id="palco-config">
-        <div class="cornice-arco cornice-arco--vetro config-arco">
-          <Vera3D colore="azzurro" zona="palco-config" />
-        </div>
+        <Vera3D colore="azzurro" zona="palco-config" />
       </div>
 
       <div class="config-pannello">
@@ -38,7 +35,7 @@ const idCharm = CHARM.map((c) => c.id);
           <p class="etichetta" id="et-colore-config">1. Colore: <b data-nome-colore>{COLORI[0].nome}</b></p>
           <div class="schede-colore config-colori" role="group" aria-labelledby="et-colore-config">
             {COLORI.map((c, i) => (
-              <button type="button" class="scheda-colore" data-scegli-colore={c.id} style={`--punto:${c.hex}`} aria-pressed={i === 0 ? 'true' : 'false'}><span class="punto" aria-hidden="true"></span>{c.nome}</button>
+              <button type="button" class="scheda-colore" data-scegli-colore={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>{c.nome}</button>
             ))}
           </div>
         </div>
@@ -50,8 +47,8 @@ const idCharm = CHARM.map((c) => c.id);
     </div>
 
     <!-- barra del riepilogo: resta attaccata al bordo inferiore finché il configuratore è sullo schermo -->
-    <div class="wrap config-barra-palco">
-      <div class="config-barra vetro vetro--liquido">
+    <div class="config-barra-palco">
+      <div class="config-barra">
         <div class="barra-scelta">
           <span class="barra-charm" data-barra-charm hidden>
             <img data-barra-charm-foto src="/img/charm-vere/charm-1-opaco.webp" alt="" width="625" height="718" loading="lazy" decoding="async" hidden />
@@ -62,7 +59,7 @@ const idCharm = CHARM.map((c) => c.id);
           </div>
         </div>
         <p class="barra-totale"><span class="piccolo">Totale</span><span class="prezzo" data-totale aria-live="polite">{euro(PREZZI.dispositivo)}</span></p>
-        <button type="submit" class="pulsante barra-pulsante">Aggiungi al carrello<span class="freccia"><Icona nome="freccia" /></span></button>
+        <button type="submit" class="pulsante barra-pulsante">Aggiungi al carrello</button>
         <p class="esito piccolo" role="status" data-esito></p>
       </div>
     </div>
@@ -94,42 +91,28 @@ const idCharm = CHARM.map((c) => c.id);
 </Base>
 
 <style>
-  /* ---------- scena: fascia nel colore scelto (.fascia-prodotto) ---------- */
-  .config { padding-block: clamp(24px, 4vw, 56px) 16px; }
-  /* tutto ciò che sta sulla fascia è nero (regola della fascia, DESIGN.md) */
-  .config { --sc-fondo: rgba(255, 255, 255, 0.4); --sc-voce: var(--nero); }
-  .config-griglia { align-items: start; }
-  .config-palco { grid-column: span 7; }
-  .config-pannello { grid-column: span 5; min-width: 0; display: grid; gap: 28px; align-content: start; }
-  @media (min-width: 1024px) { .config-palco { position: sticky; top: calc(var(--testata-reale, var(--testata)) + 16px); } }
-
-  /* teca di vetro sopra il colore (.cornice-arco--vetro), come nella fascia della home; lascia spazio alla barra in basso */
-  .config-arco {
-    height: min(calc(100svh - var(--testata-reale, var(--testata)) - 150px), 760px, 125vw); width: auto; max-width: 100%;
-    margin-inline: auto; padding: clamp(16px, 4vw, 48px);
-  }
-
-  .config-pannello h1 { font-size: clamp(2.5rem, 4.6vw, 4rem); }
+  /* ---------- scena ---------- */
+  .config { --sc-fondo: rgba(255, 255, 255, 0.45); --sc-voce: var(--nero); }
+  .config-griglia { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+  .config-palco { background: var(--fondo-foto); }
+  .config-palco > :global(.vera3d) { position: sticky; top: calc(var(--testata-reale, var(--testata)) + 16px); height: calc(100svh - var(--testata-reale, var(--testata)) - 116px); }
+  .config-pannello { min-width: 0; display: grid; gap: 28px; align-content: start; padding: clamp(24px, 6svh, 64px) clamp(20px, 4vw, 64px) clamp(40px, 6vw, 80px); background: var(--c); transition: background-color 240ms ease; }
+  .config-pannello h1 { font-size: clamp(2.75rem, 5.6vw, 6rem); letter-spacing: -0.04em; line-height: 0.9; }
   .intro { margin: 0; max-width: 46ch; }
   @media (hover: none) { .intro-mouse { display: none; } }
   .etichetta { font-weight: 600; font-size: 0.9375rem; margin: 0 0 12px; }
   .etichetta b { font-weight: 400; }
 
-  /* schede colore sulla fascia: l'attiva ha fondo nero e testo nel colore della scena */
-  .config-colori .scheda-colore { gap: 10px; min-height: 44px; padding: 0 18px 0 14px; font-size: 1.125rem; }
-  .punto { width: 14px; height: 14px; border-radius: 50%; background: var(--punto); box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.35); flex: none; }
-  .scheda-colore[aria-pressed='true'] .punto { box-shadow: none; }
-  .scheda-colore:active { background: rgba(0, 0, 0, 0.16); }
-  .scheda-colore[aria-pressed='true']:active { background: var(--nero); }
-  .scheda-colore:focus-visible { outline: 3px solid var(--nero); outline-offset: 3px; }
+  .config-colori { width: 100%; }
+  .config-colori .scheda-colore[aria-pressed='true'] { color: var(--c); }
 
   .dopo { margin: 0; max-width: 52ch; }
 
   /* ---------- barra del riepilogo ---------- */
-  .config-barra-palco { position: sticky; bottom: 12px; z-index: 2; margin-top: clamp(32px, 5vw, 64px); }
+  .config-barra-palco { position: sticky; bottom: 0; z-index: 2; background: var(--nero); }
   .config-barra {
     display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px 24px;
-    color: var(--nero); border-radius: var(--r); padding: 12px 12px 12px 16px; /* fondo: vetro (classe .vetro) sopra la scena colorata */
+    color: var(--bianco); padding: 14px var(--margine);
   }
   .config-barra p { margin: 0; }
   .barra-scelta { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -139,31 +122,28 @@ const idCharm = CHARM.map((c) => c.id);
   .barra-charm--tinta { background: var(--tinta); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
   .barra-testo { min-width: 0; }
   .barra-nome { font-family: var(--f-titoli); font-weight: 700; font-size: 1.125rem; letter-spacing: -0.02em; line-height: 1.15; }
-  .barra-dettaglio { color: var(--vetro-testo); overflow-wrap: anywhere; }
+  .barra-dettaglio { color: rgb(255 255 255 / 0.78); overflow-wrap: anywhere; }
   .barra-totale { display: grid; justify-items: end; gap: 2px; }
-  .barra-totale .piccolo { color: var(--vetro-testo); }
+  .barra-totale .piccolo { color: rgb(255 255 255 / 0.78); }
   .barra-totale .prezzo { font-family: var(--f-titoli); font-weight: 700; font-size: clamp(1.25rem, 2vw, 1.625rem); letter-spacing: -0.02em; line-height: 1; }
+  .barra-pulsante { background: var(--c); border-color: var(--c); color: var(--nero); }
+  @media (hover: hover) and (pointer: fine) { .barra-pulsante:hover { background: var(--bianco); border-color: var(--bianco); color: var(--nero); } }
+  .config-barra :focus-visible { outline-color: var(--bianco); }
   .esito { grid-column: 1 / -1; }
   /* vuoto non occupa spazio, ma resta nella pagina perché i lettori di schermo annuncino l'esito */
   .esito:empty { margin-top: -12px; }
 
-  @media (max-width: 1023px) {
-    .config-palco, .config-pannello { grid-column: auto; }
-    /* altezza dalla larghezza utile (finestra meno i margini): l'arco 4:5 non viene mai schiacciato da max-width */
-    .config-arco { height: min(52svh, (100vw - 2 * var(--margine)) * 1.25); }
-  }
-  @media (max-width: 640px) {
+  @media (max-width: 860px) {
     /* al telefono i colori devono stare nel primo schermo, sopra la barra */
-    .config { padding-top: 12px; }
-    .config-griglia { row-gap: 16px; }
-    .config-arco { height: 30svh; padding: 10px; }
-    .config-pannello { gap: 18px; }
-    .config-pannello h1 { font-size: 2rem; }
+    .config-griglia { grid-template-columns: minmax(0, 1fr); }
+    .config-palco > :global(.vera3d) { position: relative; top: 0; height: 32svh; min-height: 200px; }
+    .config-pannello { gap: 18px; padding-top: 20px; }
+    .config-pannello h1 { font-size: 2.25rem; }
   }
   @media (max-width: 640px) {
     /* al telefono una riga sola: nome e totale a sinistra, pulsante a destra (il charm scelto è scritto sotto la scelta) */
-    .config-barra { grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; padding: 8px 8px 8px 14px; }
-    .barra-charm, .barra-dettaglio, .barra-totale .piccolo, .barra-pulsante .freccia { display: none; }
+    .config-barra { grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; padding: 8px var(--margine); }
+    .barra-charm, .barra-dettaglio, .barra-totale .piccolo { display: none; }
     .barra-nome { font-size: 0.9375rem; }
     .barra-totale { justify-items: start; }
     .barra-pulsante { grid-column: 2; grid-row: 1 / span 2; padding: 0 16px; white-space: normal; line-height: 1.1; }

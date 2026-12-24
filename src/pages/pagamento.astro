@@ -9,7 +9,6 @@
 import Base from '../layouts/Base.astro';
 import TestaPagina from '../components/TestaPagina.astro';
 import Passi from '../components/acquisto/Passi.astro';
-import Icona from '../components/Icona.astro';
 import Riepilogo from '../components/acquisto/Riepilogo.astro';
 
 const METODI = [
@@ -56,7 +55,6 @@ const METODI = [
 
             <button type="submit" class="pulsante pulsante--blocco" data-pagamento-conferma>
               <span data-pagamento-etichetta>Conferma l’ordine simulato</span>
-              <span class="freccia"><Icona nome="freccia" /></span>
             </button>
           </form>
         </div>
@@ -78,7 +76,7 @@ const METODI = [
             <p data-e-nota></p>
           </div>
           <div class="fila-pulsanti">
-            <a class="pulsante" href="/negozio">Acquista ancora <span class="freccia"><Icona nome="freccia" /></span></a>
+            <a class="pulsante" href="/negozio">Acquista ancora</a>
             <a class="pulsante pulsante--secondario" href="/come-funziona">Scopri come funziona VERA</a>
           </div>
         </section>

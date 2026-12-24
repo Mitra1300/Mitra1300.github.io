@@ -1,90 +1,54 @@
 ---
 /**
- * Home. Revisione del 28/11/2026 (richieste di Jacopo):
- * - hero: VERA in 3D in alto, sotto il pay-off grande, centrato, su due righe intere (niente parole divise ai lati);
- * - fascia colori: il 3D che si gira con un cursore al posto delle tre viste;
- * - i ritratti delle persone con VERA in un giro continuo, foto attaccate (arrivano da chi siamo; giro chiesto da Jacopo il 29/11/2026);
- * - la pagina finisce con la filosofia di VERA e la campagna (collage con il logo gigante): niente più collezione dei charm.
- * Regole: il modello 3D non copre mai il testo (sta in una riga sua), niente sottolineature decorative, niente rimbalzo;
- * nessun effetto sulle scritte (05/12/2026), i charm oscillano solo col movimento attivo.
+ * Home. Rifatta il 24/12/2026 nella direzione «Manifesto» scelta da Jacopo: ogni schermata è un manifesto della campagna.
+ * 1. VERA in 3D e il pay-off; 2. scelta del colore con il 3D che si gira; 3. le dodici persone della presentazione, in giro continuo;
+ * 4. la filosofia (il «what if» ufficiale) e la campagna; 5. il logo gigante con i charm appesi.
+ * Restano le richieste di Jacopo: 3D in alto e pay-off grande (28/11), ritratti che girano da soli con la pausa e foto attaccate (29/11),
+ * un bottone per azione, nessun effetto sulle scritte (05/12). Immagini dell'ultima presentazione (src/data/foto.ts).
  */
 import Base from '../layouts/Base.astro';
+import Manifesto from '../components/Manifesto.astro';
+import Foto from '../components/Foto.astro';
+import Segno from '../components/Segno.astro';
 import Vera3D from '../components/Vera3D.astro';
 import Vera3DGirevole from '../components/Vera3DGirevole.astro';
-import Icona from '../components/Icona.astro';
 import Logo from '../components/Logo.astro';
-import { COLORI, PREZZI, PAYOFF, euro } from '../data/vera';
+import { COLORI, PREZZI, colore, euro } from '../data/vera';
+import { PERSONE } from '../data/persone';
 
-// pay-off su due righe intere, centrate sotto il modello
-const RIGHE = ['non per dire,', 'ma per davvero'];
-// ritmo per parola più ritmo per lettera: il pay-off si legge parola per parola e chiude in meno di un secondo
-let parolaN = 0;
-const lettere = (riga: string) => riga.split(' ').flatMap((p, k) => {
-  const w = parolaN++;
-  const ls = [...p].map((l, i) => ({ l, w, i, spazio: false }));
-  return k === 0 ? ls : [{ l: ' ', w, i: 0, spazio: true }, ...ls];
-});
-const righe = RIGHE.map(lettere);
-// la riga più lunga decide la misura: le due righe riempiono la larghezza senza andare a capo
-const caratteri = Math.max(...RIGHE.map((r) => r.length));
-
-const COLORE_INIZIALE = COLORI.find((c) => c.id === 'fucsia')!;
-
+const INIZIALE = COLORI.find((c) => c.id === 'fucsia')!;
 // testi ufficiali (VERA_libreria/06_testi/testi.md)
 const WHAT_IF = 'E se si potesse conoscere la reale intenzione dietro ogni messaggio?';
 const INTERAZIONE = 'L’interazione è corporea, inequivocabile e priva di filtri: si scelgono i propri contatti facendo scorrere una rotella fisica. Durante la registrazione vocale, il dispositivo legge i parametri tratti direttamente dai polpastrelli, che si devono obbligatoriamente posizionare all’interno di appositi incavi.';
-
-// ritratti della campagna, scontornati su bianco: [file, altezza a 480, alt] (spostati qui da chi siamo il 28/11/2026)
-const RITRATTI: [string, number, string][] = [
-  ['fucsia', 592, 'Ragazza con i capelli raccolti e gli orecchini a cerchio, a bocca aperta per lo stupore, con una VERA fucsia in mano'],
-  ['cappello', 587, 'Ragazzo con il cappellino al contrario e la polo bianca e blu, imbronciato, con una VERA gialla in mano'],
-  ['cuffie', 582, 'Ragazzo con i paraorecchie rosa che tiene una VERA lime accostata al viso'],
-  ['gomma', 587, 'Ragazza con i codini che fa una bolla di gomma e mostra una VERA gialla'],
-  ['ricci', 644, 'Ragazza con i capelli ricci che ride con una VERA lime in mano'],
-  ['nero', 601, 'Ragazza con i capelli neri mossi dal vento e un maglione traforato, con una VERA gialla vicino alle labbra'],
-  ['verde', 604, 'Ragazza con la maglia verde che tiene una VERA lime all’orecchio come un telefono'],
-  ['occhiali', 602, 'Ragazzo con gli occhiali e una felpa nera che tiene una VERA gialla davanti alla bocca'],
-];
 ---
 <Base titolo="VERA: il dispositivo che manda il corpo insieme alla voce" descrizione="Tieni VERA in mano mentre registri un vocale: legge battito, sudorazione, pressione e tremori e li invia con la tua voce. Quattro colori traslucidi.">
-  <!-- 1. Hero: VERA in 3D, sotto il pay-off gigante centrato -->
-  <section class="hero" id="hero" aria-labelledby="h1">
-    <div class="wrap hero-palco">
-      <div class="hero-modello"><Vera3D colore={COLORE_INIZIALE.id} zona="hero" /></div>
-      <p class="hero-parole" aria-hidden="true" style={`--n:${caratteri}`}>
-        {righe.map((r) => (
-          <span class="riga">{r.map((x) => x.spazio ? <span> </span> : <span class="lettera" style={`--w:${x.w};--l:${x.i}`}>{x.l}</span>)}</span>
-        ))}
-      </p>
-    </div>
-    <div class="wrap hero-piede">
-      <h1 id="h1">Il dispositivo che manda il tuo corpo insieme alla tua voce</h1>
-      <!-- riga ufficiale della campagna (testi.md, manifesto 4) -->
-      <p class="voce">Vera confronta le parole che usi con quello che senti. Lo tieni in mano mentre registri un vocale. {euro(PREZZI.dispositivo)}.</p>
-      <a class="pulsante" href="#colori">Scegli il tuo colore<span class="freccia"><Icona nome="freccia" /></span></a>
-    </div>
-    <p class="sr">{PAYOFF}</p>
-  </section>
+  <!-- 1. il 3D reagisce al cursore su tutto il manifesto -->
+  <Manifesto livello="p" titolo="non per dire, ma per davvero" colore="var(--lime)" altezza="schermo" id="hero">
+    <div slot="immagine" class="hero-modello"><Vera3D colore={INIZIALE.id} zona="hero" /></div>
+    <h1 class="hero-h1">Il dispositivo che manda il tuo corpo insieme alla tua voce</h1>
+    <!-- riga ufficiale della campagna (testi.md, manifesto 4) -->
+    <p>Vera confronta le parole che usi con quello che senti. Lo tieni in mano mentre registri un vocale. <span class="prezzo">{euro(PREZZI.dispositivo)}</span>.</p>
+    <a class="pulsante" href="#colori">Scegli il tuo colore</a>
+  </Manifesto>
 
-  <!-- 2. Fascia colore: le schede cambiano il colore della fascia e del modello 3D, che si gira con il cursore -->
-  <section class="fascia-colori" id="colori" aria-labelledby="h-colori" style={`--c:${COLORE_INIZIALE.hex}`} data-fascia>
-    <div class="wrap">
-      <!-- come nel video, il titolo visivo sono le schede stesse -->
-      <h2 id="h-colori" class="sr">Quattro colori traslucidi</h2>
-      <div class="schede" role="group" aria-label="Colore di VERA">
-        {COLORI.map((c) => (
-          <button type="button" class="scheda" data-colore={c.id} data-hex={c.hex} data-nome={c.nome} aria-pressed={c.id === COLORE_INIZIALE.id ? 'true' : 'false'}>{c.nome}</button>
-        ))}
-      </div>
-      <Vera3DGirevole colore={COLORE_INIZIALE.id} id="fascia-3d" zona="colori" vetro />
-      <div class="fascia-piede">
-        <p class="fascia-prezzo"><span data-nome-colore>VERA {COLORE_INIZIALE.nome}</span> · <span class="prezzo">{euro(PREZZI.dispositivo)}</span></p>
-        <a class="pulsante" href={`/vera-${COLORE_INIZIALE.id}`} data-link-colore><span>Vedi VERA <span data-nome-link>{COLORE_INIZIALE.nome}</span></span><span class="freccia"><Icona nome="freccia" /></span></a>
+  <!-- 2. i nomi dei colori sono i comandi: cambiano fondo, modello e link -->
+  <section class="man man--medio man--inverti scelta-colore" id="colori" aria-labelledby="h-colori" style={`--c:${INIZIALE.hex}`} data-fascia>
+    <div class="man-foto"><Vera3DGirevole colore={INIZIALE.id} id="fascia-3d" zona="colori" /></div>
+    <div class="man-colore">
+      <Segno />
+      <div class="man-testo">
+        <h2 id="h-colori" class="sr">Quattro colori traslucidi</h2>
+        <div class="nomi" role="group" aria-label="Colore di VERA">
+          {COLORI.map((c) => (
+            <button type="button" class="scheda" data-colore={c.id} data-hex={c.hex} data-nome={c.nome} aria-pressed={c.id === INIZIALE.id ? 'true' : 'false'}>{c.nome}</button>
+          ))}
+        </div>
+        <a class="pulsante" href={`/vera-${INIZIALE.id}`} data-link-colore><span>Vedi VERA <span data-nome-link>{INIZIALE.nome}</span></span></a>
       </div>
     </div>
   </section>
 
-  <!-- 3. Le persone con VERA: i ritratti girano da soli in cerchio, foto attaccate senza spazi (29/11/2026).
+  <!-- 3. Le persone con VERA: girano da sole in cerchio, foto attaccate (29/11/2026).
        Due copie della fila; la seconda è solo visiva (aria-hidden). Gira anche col movimento ridotto (scelta di Jacopo);
        si ferma al passaggio del mouse, col Tab e col pulsante di pausa. -->
   <section class="persone" aria-labelledby="h-persone" data-giro>
@@ -93,14 +57,10 @@ const RITRATTI: [string, number, string][] = [
       <div class="persone-nastro">
         {[0, 1].map((copia) => (
           <ul class="persone-fila" aria-hidden={copia === 1 ? 'true' : undefined}>
-            {RITRATTI.map(([f, h480, alt]) => (
-              <li>
-                <img
-                  src={`/img/persone/ritratto-${f}-480.webp`}
-                  srcset={`/img/persone/ritratto-${f}-480.webp 480w, /img/persone/ritratto-${f}-800.webp 800w`}
-                  sizes="(max-width: 760px) 50vw, 20vw"
-                  alt={copia === 1 ? '' : alt} width="480" height={h480} decoding="async"
-                />
+            {PERSONE.map((p) => (
+              <li style={`--c:${colore(p.colore).hex}`}>
+                <Foto nome={p.foto} alt={copia === 1 ? '' : p.alt} sizes="(max-width: 760px) 62vw, 25vw" subito />
+                <span class="persone-colore" aria-hidden="true">{colore(p.colore).nome}</span>
               </li>
             ))}
           </ul>
@@ -113,116 +73,64 @@ const RITRATTI: [string, number, string][] = [
     </div>
   </section>
 
-  <!-- 4. Filosofia e campagna: il «what if» che si scurisce mentre scorri, foto della campagna, logo gigante con i charm -->
-  <section class="sezione collage" aria-labelledby="h-cosa">
-    <div class="wrap griglia">
-      <div class="collage-testo">
-        <h2 id="h-cosa" class="collage-titolo">{WHAT_IF}</h2>
-        <p class="collage-par">{INTERAZIONE}</p>
-        <a class="pulsante pulsante--secondario" href="/come-funziona">Leggi come funziona</a>
-      </div>
-      <div class="collage-immagini">
-        <img class="collage-foto" src="/img/campagna/campagna-fermata-900.webp" srcset="/img/campagna/campagna-fermata-900.webp 900w, /img/campagna/campagna-fermata-1600.webp 1600w" sizes="(max-width: 860px) 92vw, 600px" alt="Manifesto lime alla fermata dell’autobus, ripreso con un grandangolo: «Non ho niente, davvero.»" width="1600" height="1113" loading="lazy" decoding="async" />
-      </div>
-      <!-- il logo gigante chiude la pagina a tutta larghezza; i charm traslucidi ci pendono sopra, nella fascia libera tra le lettere -->
-      <div class="logo-palco">
-        <div class="logo-grande" aria-hidden="true"><Logo /></div>
-        <img class="charm-oscilla charm-a" src="/img/charm-vere/charm-1-traslucido.webp" alt="Charm traslucido con la targhetta «La voce finge, il corpo confessa»" width="620" height="718" loading="lazy" decoding="async" data-movimento-automatico />
-        <img class="charm-oscilla charm-b" src="/img/charm-vere/charm-3-traslucido.webp" alt="Charm azzurro traslucido, scettico, con la targhetta «Scegli di essere chi sei»" width="614" height="718" loading="lazy" decoding="async" data-movimento-automatico />
-      </div>
-    </div>
-  </section>
+  <!-- 4. filosofia e campagna -->
+  <Manifesto titolo={WHAT_IF} idTitolo="h-cosa" colore="var(--giallo)" tetto={4.75} altezza="schermo" foto="campo" pos="50% 62%" alt="Quattro ragazzi su un campo da gioco, con le VERA azzurre e gialle agganciate alle borse">
+    <p>{INTERAZIONE}</p>
+    <a class="pulsante" href="/come-funziona">Leggi come funziona</a>
+  </Manifesto>
+  <Manifesto livello="p" titolo="Lunedì inizio sul serio!" colore="var(--azzurro)" inverti foto="pensilina-notte" pos="46% 50%" alt="Pensilina dell’autobus di notte con il manifesto azzurro di VERA: un ragazzo con una ciambella in bocca e la frase «Lunedì inizio sul serio!»" />
+
+  <!-- 5. il logo chiude la pagina; i charm traslucidi pendono dall'alto, nella fascia libera tra le lettere -->
+  <div class="chiusura">
+    <div class="chiusura-logo" aria-hidden="true"><Logo /></div>
+    <img class="charm-oscilla charm-a" src="/img/charm-vere/charm-1-traslucido.webp" alt="Charm traslucido con la targhetta «La voce finge, il corpo confessa»" width="620" height="718" loading="lazy" decoding="async" data-movimento-automatico />
+    <img class="charm-oscilla charm-b" src="/img/charm-vere/charm-3-traslucido.webp" alt="Charm azzurro traslucido, scettico, con la targhetta «Scegli di essere chi sei»" width="614" height="718" loading="lazy" decoding="async" data-movimento-automatico />
+  </div>
 </Base>
 
 <style>
-  /* ---------- 1. hero: modello in una riga sua, pay-off sotto, centrato: il testo non può finire sotto il 3D ---------- */
-  .hero { padding-block: clamp(8px, 2vw, 24px) clamp(40px, 6vw, 72px); }
-  .hero-palco { display: grid; justify-items: center; gap: clamp(8px, 1.6vw, 20px); container-type: inline-size; }
-  .hero-modello { position: relative; width: min(100%, 520px); height: min(46svh, 440px); }
-  /* le righe riempiono la larghezza (CashMarket ≈ 0,6 em per carattere), mai oltre 9,5rem; ognuna resta intera */
-  .hero-parole {
-    margin: 0; text-align: center; font-family: var(--f-titoli); font-weight: 700; line-height: 0.92; letter-spacing: -0.04em;
-    font-size: min(calc(100cqi / (var(--n) * 0.6)), 9.5rem);
-  }
-  .riga { display: block; white-space: nowrap; }
-  /* il pay-off è fermo: niente lettere che entrano (05/12/2026) */
-  .hero-piede { display: grid; justify-items: center; text-align: center; gap: 14px; margin-top: clamp(24px, 3.5vw, 44px); }
-  .hero-piede h1 { font-size: clamp(1.375rem, 2.2vw, 1.875rem); letter-spacing: -0.02em; line-height: 1.1; max-width: 22ch; }
-  .hero-piede .voce { max-width: 46ch; margin: 0 0 6px; }
-  /* da computer titolo e pulsante devono stare nel primo schermo: modello e pay-off si misurano sull'altezza */
-  @media (min-width: 761px) {
-    .hero-modello { height: min(31svh, 440px); }
-    .hero-parole { font-size: min(calc(100cqi / (var(--n) * 0.6)), 13.5svh, 9.5rem); }
-    .hero-piede { margin-top: clamp(16px, 2.6svh, 36px); gap: 12px; }
-    .hero-piede h1 { max-width: none; }
-    .hero-piede .voce { max-width: 72ch; }
-  }
-  @media (max-width: 760px) {
-    .hero-modello { height: min(40svh, 340px); }
-  }
+  .hero-modello { position: absolute; inset: clamp(8px, 2vw, 32px); }
+  .hero-h1 { font: 600 clamp(1.125rem, 1.7vw, 1.5rem)/1.2 var(--f-testo); letter-spacing: -0.01em; text-wrap: balance; }
 
-  /* ---------- 2. fascia colore ---------- */
-  .fascia-colori { background: var(--c); color: var(--nero); padding-block: clamp(56px, 7vw, 96px); transition: background-color 240ms ease; }
-  .schede { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; margin-bottom: clamp(28px, 4vw, 48px); }
+  /* ---------- 2. scelta del colore ---------- */
+  .scelta-colore .man-foto { transition: none; }
+  .nomi { display: grid; justify-items: start; margin-left: -0.1em; }
   .scheda {
-    min-height: 48px; padding: 0 22px; border-radius: var(--pillola); border: 2px solid var(--nero); background: transparent; color: var(--nero);
-    font: 700 clamp(1.125rem, 2vw, 1.625rem)/1 var(--f-titoli); letter-spacing: -0.02em;
-    transition: background-color 240ms ease, color 240ms ease;
+    border: 0; padding: 0.04em 0.16em 0.1em; border-radius: var(--r); background: transparent; color: var(--nero);
+    font: 700 min(15cqi, 11svh, 6.5rem)/0.98 var(--f-titoli); letter-spacing: -0.04em; transition: background-color 160ms ease, color 160ms ease;
   }
   .scheda[aria-pressed='true'] { background: var(--nero); color: var(--c); }
-  @media (hover: hover) and (pointer: fine) { .scheda:not([aria-pressed='true']):hover { background: rgba(0, 0, 0, 0.08); } }
-  .scheda:focus-visible { outline: 3px solid var(--nero); outline-offset: 3px; }
-  /* sul colore il pomello del cursore resta nero con anello bianco (componente Vera3DGirevole) */
-  .fascia-piede { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-top: clamp(28px, 4vw, 48px); }
-  .fascia-prezzo { margin: 0; font-family: var(--f-titoli); font-weight: 700; font-size: clamp(1.25rem, 2vw, 1.75rem); letter-spacing: -0.02em; }
+  @media (hover: hover) and (pointer: fine) { .scheda:not([aria-pressed='true']):hover { background: rgba(0, 0, 0, 0.12); } }
+  .scheda:focus-visible { outline: 3px solid var(--nero); outline-offset: 3px; border-radius: var(--r); }
 
   /* ---------- 3. persone ---------- */
-  /* giro continuo: il nastro contiene due copie identiche e scorre di metà della sua larghezza, poi riparte da capo
-     senza scatto. Foto attaccate, a tutta larghezza dello schermo. Niente barra: la fila non si scorre a mano. */
-  .persone { padding-block: clamp(48px, 7vw, 96px); overflow: hidden; }
+  /* il nastro contiene due copie identiche e scorre di metà della sua larghezza, poi riparte da capo senza scatto */
+  .persone { overflow: hidden; }
   .persone-giro { position: relative; }
-  .persone-nastro { display: flex; width: max-content; animation: persone-giro var(--giro-durata, 60s) linear infinite; }
+  .persone-nastro { display: flex; width: max-content; animation: persone-giro var(--giro-durata, 80s) linear infinite; }
   .persone-fila { display: flex; list-style: none; margin: 0; padding: 0; }
-  .persone-fila li { flex: none; width: clamp(180px, 20vw, 320px); }
-  .persone-fila img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center bottom; }
+  .persone-fila li { flex: none; width: clamp(230px, 25vw, 480px); background: var(--fondo-foto); }
+  .persone-fila img { display: block; width: 100%; aspect-ratio: 5 / 6; object-fit: cover; object-position: 50% 0; }
+  .persone-colore { display: block; padding: 14px 20px 18px; background: var(--c); font: 700 clamp(1.5rem, 2.4vw, 2.5rem)/1 var(--f-titoli); letter-spacing: -0.03em; }
   @keyframes persone-giro { to { transform: translateX(-50%); } }
-  /* si ferma quando ci si passa sopra, quando ha il focus o con il pulsante */
   .persone-giro:hover .persone-nastro, .persone-giro:focus-within .persone-nastro,
   .persone[data-fermo] .persone-nastro { animation-play-state: paused; }
   .persone-pausa {
-    position: absolute; right: var(--margine, 20px); bottom: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%;
-    display: grid; place-items: center; background: var(--nero); color: var(--bianco); cursor: pointer;
-    transition: background-color 160ms ease;
+    position: absolute; right: var(--margine); top: 16px; width: 44px; height: 44px; border: 0; border-radius: var(--r);
+    display: grid; place-items: center; background: var(--nero); color: var(--bianco); cursor: pointer; transition: background-color 160ms ease;
   }
   .persone-pausa:hover { background: #3a3a3a; }
   .persone-pausa:focus-visible { outline: 2px solid var(--nero); outline-offset: 3px; }
   .persone-pausa svg { width: 20px; height: 20px; fill: currentColor; }
   .persone-pausa[data-in-corso='true'] .persone-pausa-avvia, .persone-pausa[data-in-corso='false'] .persone-pausa-ferma { display: none; }
 
-  /* ---------- 4. collage: filosofia e campagna ---------- */
-  .collage { padding-top: 0; }
-  .collage-testo { grid-column: 1 / span 6; display: grid; gap: 24px; align-content: start; }
-  .collage-titolo { font-size: clamp(2rem, 3.6vw, 3.25rem); line-height: 1.02; }
-  .collage-par { font-size: clamp(1.0625rem, 1.3vw, 1.25rem); line-height: 1.5; max-width: 52ch; margin: 0; }
-  /* parole che si scuriscono: il grigio iniziale è già leggibile (4,5:1), mai testo nascosto */
-  .collage-testo .pulsante { justify-self: start; }
-  .collage-immagini { grid-column: 7 / span 6; align-self: start; }
-  .collage-foto { width: 100%; height: auto; border-radius: var(--r); }
-  /* logo a tutta larghezza; i charm pendono dall'alto sopra il logo, mai sopra un testo */
-  .logo-palco { grid-column: 1 / -1; position: relative; margin-top: clamp(32px, 6vw, 88px); }
-  .logo-grande { color: var(--fucsia); }
-  .logo-grande :global(svg) { display: block; width: 100%; height: auto; }
-  .charm-oscilla { position: absolute; top: -14%; height: auto; transform-origin: 50% 0; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.18)); }
-  .charm-a { left: 31%; width: 13%; animation: oscilla 4.6s ease-in-out infinite; }
-  .charm-b { right: 6%; width: 11%; animation: oscilla 5.4s ease-in-out -1.8s infinite; }
+  /* ---------- 5. logo e charm ---------- */
+  .chiusura { position: relative; background: var(--lime); padding: clamp(150px, 17vw, 300px) var(--margine) clamp(28px, 4vw, 64px); overflow: hidden; }
+  .chiusura-logo :global(svg) { display: block; width: 100%; height: auto; }
+  .charm-oscilla { position: absolute; top: -2%; height: auto; transform-origin: 50% 0; }
+  .charm-a { left: 31%; width: clamp(110px, 17vw, 300px); animation: oscilla 4.6s ease-in-out infinite; }
+  .charm-b { right: 8%; width: clamp(100px, 15vw, 260px); animation: oscilla 5.4s ease-in-out -1.8s infinite; }
   @keyframes oscilla { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
-  @media (max-width: 860px) {
-    .collage-testo, .collage-immagini { grid-column: 1 / -1; }
-    .collage-immagini { margin-top: 16px; }
-    .logo-palco { margin-top: 64px; }
-    .charm-oscilla { top: -48%; }
-    .charm-a { left: 30%; width: 19%; } .charm-b { right: 4%; width: 16%; }
-  }
 </style>
 
 <script>
@@ -236,7 +144,7 @@ const RITRATTI: [string, number, string][] = [
     });
   });
 
-  // ---- fascia colore: le schede cambiano colore della fascia, del modello 3D, nome e link ----
+  // ---- scelta del colore: cambia il fondo, il modello 3D, il nome e il link ----
   const fascia = document.querySelector<HTMLElement>('[data-fascia]');
   type ConVisore = HTMLElement & { visore?: { impostaColore(n: string): void } };
   fascia?.querySelectorAll<HTMLButtonElement>('.scheda').forEach((b) => {
@@ -244,7 +152,6 @@ const RITRATTI: [string, number, string][] = [
       const { colore, hex, nome } = b.dataset as { colore: string; hex: string; nome: string };
       fascia.querySelectorAll('.scheda').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       fascia.style.setProperty('--c', hex);
-      fascia.querySelector('[data-nome-colore]')!.textContent = `VERA ${nome}`;
       fascia.querySelector('[data-nome-link]')!.textContent = nome;
       fascia.querySelector<HTMLAnchorElement>('[data-link-colore]')!.href = `/vera-${colore}`;
       const el = fascia.querySelector('[data-vera3d]') as ConVisore | null;

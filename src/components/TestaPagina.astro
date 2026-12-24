@@ -1,63 +1,26 @@
 ---
 /**
- * Testa delle pagine interne, nel mondo della home (DESIGN.md): una parola gigante in CashMarket a tutta larghezza,
- * sotto, tutto a sinistra (28/11/2026): h1 piccolo che nomina la categoria, testo e azione (slot), poi il micro-titolo.
- * La parola gigante è decorativa (aria-hidden): il titolo vero per i lettori di schermo è l'h1.
- * Le lettere entrano una volta, parola per parola, anche col movimento ridotto (scelta di Jacopo del 28/11/2026).
+ * Testa delle pagine interne (24/12/2026, direzione «Manifesto»).
+ * Con una foto è un manifesto a tutta larghezza; senza foto (pagine da compilare o da leggere) è una fascia di colore bassa,
+ * titolo a sinistra e testo a destra, così il contenuto arriva subito.
+ * `parola` è il richiamo gigante sopra il titolo: lo usa solo il negozio («dai!», richiesta di Jacopo).
+ * Lo slot riceve paragrafo e pulsante.
  */
-interface Props {
-  /** parola gigante, corta (es. «negozio»); deve stare in una riga a ogni larghezza */
-  parola: string;
-  /** h1 piccolo che nomina la categoria */
-  titolo: string;
-  /** micro-titolo a sinistra, facoltativo */
-  micro?: string;
-  /** colore del brand dietro la parola (var(--fucsia) ecc.); senza, la parola è nera su bianco */
-  colore?: string;
-  /** testa bassa per le pagine di acquisto e servizio: la parola resta gigante in larghezza ma non supera ~22% dell'altezza, così il contenuto arriva subito */
-  bassa?: boolean;
-}
-const { parola, titolo, micro, colore, bassa = false } = Astro.props;
-let w = 0;
-const parti = parola.split(' ').flatMap((p, k) => {
-  const pw = w++;
-  const ls = [...p].map((l, i) => ({ l, w: pw, i, spazio: false }));
-  return k === 0 ? ls : [{ l: ' ', w: pw, i: 0, spazio: true }, ...ls];
-});
-// la dimensione si ricava dal numero di caratteri: la parola riempie la larghezza senza mai andare a capo
-const n = Math.max(parola.length, 4);
-// con line-height 0,86 le gambe di g, p, q, y, j escono dal riquadro: si riserva il loro spazio, così non toccano la riga sotto
-const discende = /[gjpqy]/.test(parola);
+import Manifesto from './Manifesto.astro';
+import type { NomeFoto } from '../data/foto';
+interface Props { titolo: string; parola?: string; colore?: string; foto?: NomeFoto; alt?: string; modo?: 'riempi' | 'intero'; pos?: string; fondo?: string; inverti?: boolean; altezza?: 'schermo' | 'medio'; tetto?: number }
+const { titolo, parola, colore = '#f1f1f1', foto, tetto, ...resto } = Astro.props;
 ---
-<header class:list={['testa-gigante', { 'testa-gigante--colore': colore, 'testa-gigante--bassa': bassa }]} style={colore ? `--c:${colore}` : undefined}>
-  <div class="wrap testa-gigante-palco" style={`--n:${n}`}>
-    <p class:list={['testa-gigante-parola', { 'testa-gigante-parola--discende': discende }]} aria-hidden="true">
-      {parti.map((x) => x.spazio ? <span>{x.l}</span> : <span class="testa-lettera" style={`--w:${x.w};--l:${x.i}`}>{x.l}</span>)}
-    </p>
-  </div>
-  <div class="wrap testa-gigante-piede">
-    {micro && <p class="testa-gigante-micro">{micro}</p>}
-    <div class="testa-gigante-azione">
+{foto ? (
+  <Manifesto livello="h1" titolo={titolo} colore={colore} foto={foto} tetto={parola ? 2.75 : tetto} subito data-testa idTitolo="testa-titolo" {...resto}>
+    {parola && <p slot="prima" class="man-parola" aria-hidden="true">{parola}</p>}
+    <slot />
+  </Manifesto>
+) : (
+  <header class="testa-fascia" style={`--c:${colore}`} data-testa>
+    <div class="wrap testa-fascia-dentro">
       <h1>{titolo}</h1>
-      <slot />
+      <div class="testa-fascia-testo"><slot /></div>
     </div>
-  </div>
-</header>
-
-<script>
-  // la parola riempie esattamente la larghezza: il CSS dà una misura prudente (non sborda mai),
-  // qui la si corregge sulla larghezza vera di CashMarket, una volta caricato il carattere e a ogni ridimensionamento
-  const adatta = () => document.querySelectorAll<HTMLElement>('.testa-gigante-parola').forEach((p) => {
-    p.style.fontSize = '';
-    const palco = p.parentElement!;
-    const disponibile = palco.clientWidth;
-    const ora = p.getBoundingClientRect().width;
-    if (!ora || !disponibile) return;
-    const base = parseFloat(getComputedStyle(p).fontSize);
-    const tetto = p.closest('.testa-gigante--bassa') ? 0.22 : 0.42; // le parole corte non devono occupare tutto lo schermo
-    p.style.fontSize = `${Math.min(base * (disponibile / ora) * 0.98, 520, innerHeight * tetto)}px`;
-  });
-  document.fonts.ready.then(adatta);
-  let attesa = 0;
-  addEventListener('resize', () => { cancelAnimationFrame(attesa); attesa = requestAnimationFrame(adatta); });
-</script>
+  </header>
+)}

@@ -9,7 +9,6 @@
 import Base from '../layouts/Base.astro';
 import TestaPagina from '../components/TestaPagina.astro';
 import Passi from '../components/acquisto/Passi.astro';
-import Icona from '../components/Icona.astro';
 import Riepilogo from '../components/acquisto/Riepilogo.astro';
 import { PREZZI, SPEDIZIONE, euro } from '../data/vera';
 
@@ -98,7 +97,7 @@ const metodi = Object.values(SPEDIZIONE);
         </fieldset>
 
         <div class="checkout-azione">
-          <button type="submit" class="pulsante pulsante--blocco">Vai al pagamento <span class="freccia"><Icona nome="freccia" /></span></button>
+          <button type="submit" class="pulsante pulsante--blocco">Vai al pagamento</button>
           <p class="nota-simulata">Nel passaggio successivo scegli come pagare: non ti chiederemo alcun dato della carta.</p>
         </div>
       </form>

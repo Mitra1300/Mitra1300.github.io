@@ -27,7 +27,8 @@ const COLONNE = [
 </footer>
 
 <style>
-  .piede { margin-top: clamp(64px, 9vw, 128px); }
+  .piede { margin-top: 0; } /* le pagine finiscono con una fascia a tutta larghezza: attacca subito */
+  .piede-griglia { width: calc(100% - 2 * var(--margine)); }
   .piede-griglia { display: grid; grid-template-columns: minmax(0, 5fr) repeat(4, minmax(0, 2fr)); gap: 32px 24px; padding-block: 64px 40px; }
   .piede-marchio a { display: inline-flex; color: var(--fucsia); min-height: 44px; align-items: center; }
   .piede-marchio :global(svg) { height: 34px; width: auto; }

@@ -25,11 +25,12 @@
   --f-titoli: 'CashMarket', 'Geist', 'Helvetica Neue', Arial, sans-serif;
   --f-testo: 'Geist', 'Helvetica Neue', Arial, sans-serif;
 
-  --margine: clamp(20px, 5vw, 80px);
+  --margine: clamp(20px, 4vw, 64px);
   --larghezza: 1280px;
   --spazio-griglia: 24px;
-  --r: 16px;
-  --pillola: 999px;
+  --r: 12px; /* pulsanti, campi, schede: un solo raggio. I manifesti e le fasce sono a spigolo vivo */
+  --pillola: 999px; /* resta solo nella pagina «Il percorso» */
+  --fondo-foto: #f1f1f1; /* dietro le persone scontornate e i render */
   --testata: 76px;
   /* altezza vera della testata, già giusta al primo disegno (barra in riga: 76 px; fino a 860 px due righe: circa 100 px); Testata.astro la rimisura subito */
   --testata-reale: 76px;
@@ -88,7 +89,7 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 .sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .salta {
   position: absolute; left: 12px; top: -80px; z-index: 100;
-  background: var(--nero); color: var(--bianco); padding: 12px 18px; border-radius: var(--pillola); font-weight: 600;
+  background: var(--nero); color: var(--bianco); padding: 12px 18px; border-radius: var(--r); font-weight: 600;
 }
 .salta:focus { top: 12px; }
 
@@ -106,20 +107,14 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 .link { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.18em; font-weight: 600; }
 @media (hover: hover) and (pointer: fine) { .link:hover { text-decoration-thickness: 2.5px; } }
 
-/* ---------- pulsanti: stato premuto con il colore, mai con la scala ---------- */
+/* ---------- pulsanti: rettangolo nero, senza freccia; stato premuto con il colore, mai con la scala ---------- */
 .pulsante {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  min-height: 48px; padding: 0 8px 0 22px; border-radius: var(--pillola);
+  min-height: 52px; padding: 0 24px; border-radius: var(--r);
   border: 1.5px solid var(--nero); background: var(--nero); color: var(--bianco);
-  font: 600 0.9375rem/1 var(--f-testo); white-space: nowrap; cursor: pointer;
+  font: 600 1rem/1.1 var(--f-testo); white-space: nowrap; cursor: pointer;
   transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 }
-.pulsante .freccia {
-  display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
-  border: 1.5px solid currentColor; flex: none;
-}
-.pulsante .freccia svg { width: 14px; height: 14px; }
-.pulsante:not(:has(.freccia)) { padding: 0 22px; }
 .pulsante--secondario { background: transparent; color: var(--nero); }
 .pulsante--blocco { width: 100%; }
 @media (hover: hover) and (pointer: fine) {
@@ -132,7 +127,7 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 
 .pulsante-icona {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: var(--pillola);
+  min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: var(--r);
   border: 1.5px solid var(--grigio-2); background: transparent; font-weight: 600; font-size: 0.9375rem;
   transition: border-color 160ms ease, background-color 160ms ease;
 }
@@ -155,7 +150,7 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 .campo .aiuto { font-size: 0.8125rem; color: var(--voce); }
 .campo input, .campo select, .campo textarea {
   width: 100%; min-height: 52px; padding: 13px 16px; font-size: 1rem;
-  border-radius: 10px; border: 1.5px solid var(--bordo-campo); background: var(--bianco);
+  border-radius: var(--r); border: 1.5px solid var(--bordo-campo); background: var(--bianco);
   transition: border-color 160ms ease;
 }
 .campo textarea { min-height: 150px; resize: vertical; }
@@ -178,47 +173,51 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 @media (max-width: 860px) { :root { --testata-reale: 68px; } }
 @media (max-width: 760px) { .fila { grid-auto-columns: 80%; } }
 
-/* ---------- Fase 5: il mondo della home esteso alle pagine interne (DESIGN.md) ---------- */
-/* testa gigante (componente TestaPagina) */
-.testa-gigante { padding-block: clamp(24px, 4vw, 56px) clamp(32px, 5vw, 64px); }
-.testa-gigante--colore { background: var(--c); }
-.testa-gigante-palco { container-type: inline-size; }
-.testa-gigante-parola {
-  margin: 0; font-family: var(--f-titoli); font-weight: 700; line-height: 0.86; letter-spacing: -0.04em;
-  /* CashMarket ha caratteri larghi circa 0,62 em: con --n caratteri la parola riempie la larghezza */
-  font-size: calc(100cqi / (var(--n) * 0.6)); white-space: nowrap; width: max-content; max-width: none; margin-inline: 0; /* a sinistra, come titolo e testo sotto (28/11/2026) */
+/* ---------- manifesto (componenti Manifesto e TestaPagina): metà immagine, metà colore ---------- */
+.man { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); scroll-margin-top: -16px; }
+.man--schermo { min-height: min(calc(100svh - var(--testata-reale, var(--testata))), 960px); }
+.man--medio { min-height: min(78svh, 760px); }
+.man-foto { position: relative; overflow: hidden; background: var(--fondo-foto); }
+.man-foto > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+.man-foto--intero > img { object-fit: contain; padding: clamp(20px, 4vw, 56px); object-position: 50% 50%; }
+.man--inverti .man-colore { order: -1; }
+.man-colore {
+  container-type: inline-size; display: flex; flex-direction: column; justify-content: space-between; gap: clamp(20px, 4svh, 48px);
+  padding: clamp(28px, 6svh, 64px) clamp(24px, 4vw, 64px); background: var(--c); color: var(--nero); transition: background-color 240ms ease;
 }
-.testa-gigante-parola--discende { padding-bottom: 0.16em; }
-.testa-lettera { display: inline; }
+.man--schermo { --alto: 13svh; }
+.segno { width: clamp(64px, min(7vw, 14svh), 112px); height: auto; flex: none; }
+.man-testo { display: grid; gap: clamp(14px, 1.6vw, 22px); justify-items: start; margin-top: auto; }
+/* CashMarket è largo circa 0,62 em a lettera: la parola più lunga riempie la colonna senza spezzarsi */
+.man-titolo { margin: 0; font: 700 min(calc(100cqi / (var(--lettere) * 0.64)), var(--tetto, 8rem), var(--alto, 15svh))/0.92 var(--f-titoli); letter-spacing: -0.04em; text-wrap: balance; }
+.man-parola { margin: 0 0 -0.02em; font: 700 min(38cqi, 40svh, 20rem)/0.86 var(--f-titoli); letter-spacing: -0.04em; }
+.man-testo p:not(.man-titolo, .man-parola) { margin: 0; max-width: 44ch; font-size: clamp(1.0625rem, 1.35vw, 1.25rem); line-height: 1.42; font-weight: 500; }
+@media (max-width: 760px) {
+  .man { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .man--inverti .man-colore { order: 0; }
+  .man-foto { height: 48svh; min-height: 300px; }
+  .man-colore { padding: 24px var(--margine) 32px; }
+  .man-titolo { font-size: min(calc(100cqi / (var(--lettere) * 0.64)), var(--tetto, 8rem), 4.25rem); }
+}
+
+/* fascia di testa senza foto: pagine da compilare e da leggere */
+.testa-fascia { background: var(--c); color: var(--nero); }
+.testa-fascia-dentro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px clamp(24px, 5vw, 80px); align-items: end; padding-block: clamp(32px, 5vw, 72px) clamp(24px, 3vw, 40px); }
+.testa-fascia h1 { font-size: clamp(2.5rem, 6vw, 5.5rem); letter-spacing: -0.04em; line-height: 0.92; }
+.testa-fascia h1:focus { outline: none; }
+.testa-fascia-testo { display: grid; gap: 14px; justify-items: start; }
+.testa-fascia-testo p { margin: 0; max-width: 52ch; font-size: 1.0625rem; }
+@media (max-width: 760px) { .testa-fascia-dentro { grid-template-columns: minmax(0, 1fr); } }
+
+/* tessere attaccate a tutta larghezza: metà immagine su grigio, metà colore con nome e prezzo */
+.scaffale { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 760px) { .scaffale { grid-template-columns: minmax(0, 1fr); } }
 
 /* niente effetti sulle scritte (05/12/2026, richiesta di Jacopo): al massimo una dissolvenza leggerissima
    dell'intero blocco quando arriva sullo schermo. Solo opacità, nessun movimento, una volta sola.
    Base.astro mette .is-dissolvi-attesa solo sui blocchi ancora sotto lo schermo: senza script si vede tutto. */
 .is-dissolvi-attesa { opacity: 0; }
 .is-dissolvi { opacity: 1; transition: opacity 600ms ease; }
-/* sotto la parola gigante, tutto a sinistra in una colonna larga (28/11/2026, richiesta di Jacopo: il sottotitolo sotto il titolo, non a destra).
-   Prima h1, testo e azioni; il micro-titolo segue, piccolo (sopra il titolo sarebbe un'etichetta). */
-.testa-gigante-piede { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; justify-items: start; margin-top: clamp(20px, 3vw, 40px); }
-.testa-gigante-micro { order: 2; color: var(--voce); margin: 0; max-width: 60ch; font-size: 0.9375rem; }
-.testa-gigante--colore .testa-gigante-micro { color: var(--nero); }
-.testa-gigante-azione { order: 1; max-width: 46rem; display: grid; gap: 14px; justify-items: start; }
-.testa-gigante-azione h1 { font-size: clamp(1.5rem, 2.6vw, 2.25rem); letter-spacing: -0.02em; line-height: 1.08; }
-.testa-gigante-azione p { margin: 0; color: var(--voce); max-width: 60ch; font-size: clamp(1rem, 1.2vw, 1.125rem); }
-.testa-gigante--colore .testa-gigante-azione p { color: var(--nero); }
-
-/* teca a capsula (Rifinitura, era la cornice ad arco): curva sopra e sotto come il guscio di VERA.
-   Sul bianco tiene la tinta leggera del colore (altrimenti il prodotto galleggia nel vuoto) con un riflesso e un filo di luce;
-   sopra il colore (.cornice-arco--vetro) niente riempimento: solo vetro. Il render sta al centro, lontano dai bordi curvi. */
-.cornice-arco {
-  display: block; aspect-ratio: 4 / 5; border-radius: 999px; overflow: hidden;
-  background: linear-gradient(to bottom, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 50%), color-mix(in srgb, var(--c, var(--grigio-1)) 24%, var(--bianco));
-  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.95), inset 0 0 0 1px rgb(0 0 0 / 0.06);
-  transition: background-color 240ms ease;
-}
-.cornice-arco img { width: 100%; height: 100%; object-fit: contain; }
-.cornice-arco--vetro { background: linear-gradient(to bottom, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0) 45%); box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.85), inset 0 0 0 1px rgb(255 255 255 / 0.5); }
-.cornice-arco--piena { background: var(--c); }
-
 /* fascia nel colore del prodotto, a tutta larghezza */
 .fascia-prodotto { background: var(--c); color: var(--nero); padding-block: clamp(56px, 7vw, 96px); transition: background-color 240ms ease; }
 
@@ -226,15 +225,18 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 .testa-sezione { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; margin-bottom: clamp(24px, 3vw, 40px); }
 .testa-sezione p { margin: 0; max-width: 46ch; color: var(--voce); }
 
-/* scheda attiva in una fila di schede (come la fascia della home): fondo nero, testo nel colore */
-.schede-colore { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+/* scelta tra poche voci (colore, tipo di prodotto): segmenti attaccati, quello attivo è nero */
+.schede-colore { display: flex; flex-wrap: wrap; border: 2px solid var(--nero); border-radius: var(--r); overflow: hidden; width: fit-content; max-width: 100%; }
+.schede-colore > li { display: contents; }
 .scheda-colore {
-  display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: var(--pillola); border: 2px solid var(--nero); background: transparent; color: var(--nero);
-  font: 700 clamp(1.125rem, 2vw, 1.625rem)/1 var(--f-titoli); letter-spacing: -0.02em; transition: background-color 240ms ease, color 240ms ease;
+  flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 clamp(14px, 1.6vw, 24px); border: 0; border-radius: 0; background: transparent; color: var(--nero);
+  font: 700 clamp(1.125rem, 1.6vw, 1.5rem)/1 var(--f-titoli); letter-spacing: -0.02em; transition: background-color 160ms ease, color 160ms ease;
 }
-.scheda-colore[aria-pressed='true'], .scheda-colore[aria-current='page'], .scheda-colore[aria-current='true'] { background: var(--nero); color: var(--c, var(--bianco)); }
-@media (hover: hover) and (pointer: fine) { .scheda-colore:not([aria-pressed='true']):not([aria-current]):hover { background: rgba(0, 0, 0, 0.08); } }
-.scheda-colore:focus-visible { outline: 3px solid var(--nero); outline-offset: 3px; border-radius: var(--pillola); }
+.scheda-colore[aria-pressed='true'], .scheda-colore[aria-current='page'], .scheda-colore[aria-current='true'] { background: var(--nero); color: var(--bianco); }
+@media (hover: hover) and (pointer: fine) { .scheda-colore:not([aria-pressed='true']):not([aria-current]):hover { background: rgba(0, 0, 0, 0.1); } }
+.scheda-colore:active { background: rgba(0, 0, 0, 0.18); }
+.scheda-colore:focus-visible { outline: 3px solid var(--nero); outline-offset: -6px; border-radius: var(--r); }
+.scheda-colore[aria-pressed='true']:focus-visible, .scheda-colore[aria-current]:focus-visible { outline-color: var(--bianco); }
 
 /* frase di un charm senza foto vera: la frase stessa diventa l'immagine (charm 4-8, in attesa delle foto del gruppo) */
 .charm-frase-grande {
@@ -244,28 +246,21 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 }
 
 /* ---------- Fase 5c: acquisto e servizio. Precisione prima dell'effetto: stessa tipografia, componenti condivisi ---------- */
-/* il tetto del 22% vale già nel CSS (niente salto quando parte lo script, e anche senza JavaScript) */
-.testa-gigante--bassa .testa-gigante-parola { font-size: min(calc(100cqi / (var(--n) * 0.6)), 22svh); }
-.testa-gigante--bassa { padding-block: clamp(16px, 2.5vw, 32px) clamp(24px, 3.5vw, 44px); }
-.testa-gigante--bassa .testa-gigante-piede { margin-top: clamp(12px, 2vw, 24px); }
-
-/* passaggi dell'acquisto (componente acquisto/Passi): la sequenza è informazione, per questo è numerata */
-.passi { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0 0 clamp(24px, 3vw, 40px); padding: 0; counter-reset: passo; }
+/* passaggi dell'acquisto (componente acquisto/Passi): tre segmenti attaccati, la sequenza è informazione e per questo è numerata */
+.passi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 0 calc(50% - 50vw) clamp(28px, 4vw, 56px); padding: 0; counter-reset: passo; border-bottom: 2px solid var(--nero); }
 .passi li { counter-increment: passo; }
 .passi li > a, .passi li > .passo {
-  display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 20px 6px 10px; line-height: 1.15; border-radius: var(--pillola);
-  border: 1.5px solid var(--grigio-2); font-weight: 600; font-size: 0.9375rem; color: var(--voce);
-  transition: border-color 160ms ease, color 160ms ease;
+  display: flex; align-items: baseline; gap: 10px; height: 100%; min-height: 72px; padding: 16px clamp(12px, 2vw, 32px); font: 700 clamp(1rem, 1.8vw, 1.625rem)/1.05 var(--f-titoli); letter-spacing: -0.02em; color: var(--voce);
+  transition: background-color 160ms ease;
 }
-.passi li > a::before, .passi li > .passo::before {
-  content: counter(passo); display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
-  background: var(--grigio-1); color: var(--nero); font: 700 0.9375rem/1 var(--f-titoli); letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
-}
-.passi small { display: block; margin-top: 2px; font-size: 0.8125rem; font-weight: 400; }
+.passi li:first-child > * { padding-left: var(--margine); }
+.passi li > a::before, .passi li > .passo::before { content: counter(passo); font-variant-numeric: tabular-nums; }
+.passi small { display: block; margin-top: 4px; font: 400 0.875rem/1.3 var(--f-testo); letter-spacing: 0; }
 .passi a { color: var(--nero); }
-@media (hover: hover) and (pointer: fine) { .passi a:hover { border-color: var(--nero); } }
-.passi li > [aria-current='step'] { background: var(--nero); border-color: var(--nero); color: var(--bianco); }
-.passi li > [aria-current='step']::before { background: var(--bianco); }
+@media (hover: hover) and (pointer: fine) { .passi a:hover { background: var(--grigio-1); } }
+.passi a:focus-visible { outline-offset: -4px; }
+.passi li > [aria-current='step'] { background: var(--nero); color: var(--bianco); }
+@media (max-width: 560px) { .passi li > a, .passi li > .passo { flex-direction: column; gap: 2px; padding-inline: 12px; } }
 
 /* blocco di un modulo: legenda in CashMarket, campi sotto. Usare su <fieldset> */
 .blocco-modulo { margin: 0; padding: 0 0 clamp(28px, 4vw, 40px); border: 0; display: grid; gap: 16px; min-width: 0; }
@@ -300,8 +295,7 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 .conto-voci .conto-totale dd, .totale-grande { font: 700 clamp(1.75rem, 3vw, 2.25rem)/1 var(--f-titoli); letter-spacing: -0.02em; }
 
 /* nota del negozio simulato: sempre visibile vicino all'azione, mai nascosta in fondo */
-.nota-simulata { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; margin: 0; font-size: 0.875rem; line-height: 1.45; color: var(--voce); }
-.nota-simulata::before { content: ''; width: 10px; height: 10px; margin-top: 0.35em; border-radius: 50%; background: var(--fucsia); }
+.nota-simulata { margin: 0; font-size: 0.875rem; line-height: 1.45; color: var(--voce); }
 
 /* domande che si aprono (details/summary): funzionano senza JavaScript */
 .domande { border-top: 1.5px solid var(--nero); }
@@ -312,12 +306,11 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 }
 .domanda > summary::-webkit-details-marker { display: none; }
 .domanda > summary::after {
-  content: ''; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--nero);
-  background: linear-gradient(var(--nero), var(--nero)) center / 12px 1.5px no-repeat, linear-gradient(var(--nero), var(--nero)) center / 1.5px 12px no-repeat;
-  transition: background-size 200ms var(--curva), background-color 160ms ease;
+  content: ''; width: 32px; height: 32px;
+  background: linear-gradient(var(--nero), var(--nero)) center / 20px 3px no-repeat, linear-gradient(var(--nero), var(--nero)) center / 3px 20px no-repeat;
+  transition: background-size 200ms var(--curva);
 }
-.domanda[open] > summary::after { background-size: 12px 1.5px, 1.5px 0; }
-@media (hover: hover) and (pointer: fine) { .domanda > summary:hover::after { background-color: var(--grigio-1); } }
+.domanda[open] > summary::after { background-size: 20px 3px, 3px 0; }
 .domanda > summary:focus-visible { outline-offset: 4px; }
 .domanda-risposta { padding: 0 48px 24px 0; color: var(--voce); max-width: 65ch; }
 .domanda-risposta strong { color: var(--nero); }

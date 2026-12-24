@@ -1,20 +1,17 @@
 ---
 /**
- * Scheda prodotto di VERA, una per colore: /vera-azzurro, /vera-fucsia, /vera-giallo, /vera-lime.
- * Nel mondo della home (DESIGN.md), dall'alto in basso (riordinata il 28/11/2026 su richiesta di Jacopo):
- * 1. primo schermo: a sinistra VERA nella teca a capsula con tre viste (tre quarti, fianco, retro) da scegliere con
- *    le miniature sotto; a destra percorso, h1, prezzo, frase, colori come schede-link, charm facoltativo,
- *    quantità, totale e aggiunta al carrello simulato;
- * 2. VERA in 3D al centro, su bianco, da girare con il cursore (componente Vera3DGirevole);
- * 3. dettagli (cosa fa, componenti, misure, spedizione);
- * 4. tre foto di VERA in situazione (pedana, ritratti, campagna), scelte per colore: fila che scorre al telefono,
- *    tre colonne su computer.
+ * Scheda prodotto di VERA, una per colore. Rifatta il 24/12/2026 nella direzione «Manifesto»; l'ordine resta quello chiesto da Jacopo il 28/11:
+ * 1. a sinistra VERA con tre viste da scegliere (ferma mentre si scorre), a destra il blocco di colore con nome e prezzo e sotto l'acquisto;
+ * 2. VERA in 3D da girare con il cursore; 3. dettagli; 4. le tre persone della presentazione con questo colore e la foto sulla pedana.
  */
 import Base from '../layouts/Base.astro';
 import Vera3DGirevole from '../components/Vera3DGirevole.astro';
 import Icona from '../components/Icona.astro';
+import Foto from '../components/Foto.astro';
+import Segno from '../components/Segno.astro';
 import SceltaCharm from '../components/negozio/SceltaCharm.astro';
 import { FRASE_COLORE, VISTE } from '../components/negozio/testi';
+import { PERSONE } from '../data/persone';
 import { COLORI, PREZZI, SPEDIZIONE, RESO_GIORNI, colore, euro, type IdColore } from '../data/vera';
 
 export function getStaticPaths() {
@@ -45,61 +42,22 @@ const exp = SPEDIZIONE.express;
 const VISTE_SCHEDA = (['front34', 'side', 'back34'] as const).map((v) => VISTE.find((x) => x.id === v)!);
 const altVista = (nome: string) => `VERA ${c.nome} vista ${nome}`;
 
-// tre foto in situazione per colore. «ritratto» = scontornato su bianco (contain); gli altri riempiono la tessera (cover).
-// Alt: pedana come nel negozio, ritratti come in chi-siamo.astro, fermata come in index.astro.
-interface FotoSituazione { src: string; srcset?: string; w: number; h: number; alt: string; ritratto?: boolean; pos?: string }
-const PEDANA: FotoSituazione = { src: `/img/scheda/${id}-pedana.webp`, w: 928, h: 1152, alt: `VERA ${c.nome} su una pedana, su fondo ${c.nome.toLowerCase()}` };
-const ritratto = (f: string, h800: number, alt: string): FotoSituazione => ({
-  src: `/img/persone/ritratto-${f}-800.webp`, srcset: `/img/persone/ritratto-${f}-480.webp 480w, /img/persone/ritratto-${f}-800.webp 800w`,
-  w: 800, h: h800, alt, ritratto: true,
-});
-const campagna = (f: string, h1600: number, alt: string, pos?: string): FotoSituazione => ({
-  src: `/img/campagna/campagna-${f}-1600.webp`, srcset: `/img/campagna/campagna-${f}-900.webp 900w, /img/campagna/campagna-${f}-1600.webp 1600w`,
-  w: 1600, h: h1600, alt, pos,
-});
-const FERMATA = campagna('fermata', 1113, 'Manifesto lime alla fermata dell’autobus, ripreso con un grandangolo: «Non ho niente, davvero.»', '56% 50%');
-const FOTO_SITUAZIONE: Record<IdColore, FotoSituazione[]> = {
-  fucsia: [
-    PEDANA,
-    ritratto('fucsia', 987, 'Ragazza con i capelli raccolti e gli orecchini a cerchio, a bocca aperta per lo stupore, con una VERA fucsia in mano'),
-    FERMATA,
-  ],
-  giallo: [
-    PEDANA,
-    ritratto('gomma', 978, 'Ragazza con i codini che fa una bolla di gomma e mostra una VERA gialla'),
-    { src: '/img/campagna/mano-giallo.webp', w: 1200, h: 1607, alt: 'Una mano con il maglione senape tiene una VERA gialla traslucida su fondo giallo', pos: '50% 58%' },
-  ],
-  lime: [
-    PEDANA,
-    ritratto('verde', 1006, 'Ragazza con la maglia verde che tiene una VERA lime all’orecchio come un telefono'),
-    campagna('pensilina', 900, 'Manifesto lime in una pensilina dell’autobus, ripreso con un grandangolo, con un uomo seduto in attesa: «Non ho niente, davvero.»'),
-  ],
-  azzurro: [
-    PEDANA,
-    FERMATA,
-    campagna('metro', 1067, 'Manifesto fucsia in una stazione della metropolitana, sopra una fila di sedie blu: una ragazza in lacrime con VERA all’orecchio e la frase «Tutto bene, grazie!»'),
-  ],
-};
-const fotoSituazione = FOTO_SITUAZIONE[id];
+const persone = PERSONE.filter((p) => p.colore === id);
 ---
 <Base
   titolo={`VERA ${c.nome}: il dispositivo nel colore ${c.nome.toLowerCase()}`}
   descrizione={`${frase} Scegli un charm, la quantità e aggiungilo al carrello simulato.`}
   attiva="negozio"
 >
-  <!-- 1. primo schermo: le tre viste nella teca a capsula e l'acquisto -->
-  <section class="wrap scheda griglia" aria-labelledby="h1-scheda">
-    <div class="scheda-palco" style={`--c:${c.hex}`} data-scheda-viste>
-      <div class="cornice-arco palco-arco">
-        <img class="scheda-vista-grande" src={`/img/render/${id}-${VISTE_SCHEDA[0].id}.webp`} alt={altVista(VISTE_SCHEDA[0].nome)} width="1200" height="1500" loading="eager" fetchpriority="high" decoding="async" data-scheda-vista-grande />
-      </div>
+  <!-- 1. viste e acquisto -->
+  <section class="scheda" aria-labelledby="h1-scheda" style={`--c:${c.hex}`}>
+    <div class="scheda-palco" data-scheda-viste>
+      <img class="scheda-vista-grande" src={`/img/render/${id}-${VISTE_SCHEDA[0].id}.webp`} alt={altVista(VISTE_SCHEDA[0].nome)} width="1200" height="1500" loading="eager" fetchpriority="high" decoding="async" data-scheda-vista-grande />
       <ul class="scheda-miniature" aria-label="Viste">
         {VISTE_SCHEDA.map((v, i) => (
           <li>
             <button type="button" class="scheda-miniatura" aria-pressed={i === 0 ? 'true' : 'false'} data-vista-src={`/img/render/${id}-${v.id}.webp`} data-vista-alt={altVista(v.nome)}>
-              <span class="cornice-arco scheda-miniatura-arco">
-                <img src={`/img/render/${id}-${v.id}.webp`} alt={altVista(v.nome)} width="1200" height="1500" decoding="async" />
-              </span>
+              <img src={`/img/render/${id}-${v.id}.webp`} alt={altVista(v.nome)} width="1200" height="1500" decoding="async" />
             </button>
           </li>
         ))}
@@ -107,20 +65,22 @@ const fotoSituazione = FOTO_SITUAZIONE[id];
     </div>
 
     <div class="scheda-info">
-      <nav aria-label="Percorso" class="percorso piccolo">
-        <ol><li><a href="/negozio">Acquista</a></li><li aria-current="page">VERA {c.nome}</li></ol>
-      </nav>
-      <h1 id="h1-scheda">VERA {c.nome}</h1>
-      <p class="scheda-prezzo prezzo">{euro(PREZZI.dispositivo)}</p>
-      <p class="scheda-frase">{frase}</p>
-
+      <div class="scheda-colore-pieno">
+        <Segno />
+        <div>
+          <h1 id="h1-scheda">VERA {c.nome}</h1>
+          <p class="scheda-prezzo prezzo">{euro(PREZZI.dispositivo)}</p>
+          <p class="scheda-frase">{frase}</p>
+        </div>
+      </div>
+      <div class="scheda-acquisto">
       <form class="acquisto" data-form-scheda data-colore={id} novalidate>
         <div>
           <p class="etichetta" id="et-colore">Colore</p>
           <!-- le schede sono link alle altre schede prodotto; quella attiva ha fondo nero e testo nel suo colore -->
-          <ul class="schede-colore scheda-colori" aria-labelledby="et-colore">
+          <ul class="scheda-colori" aria-labelledby="et-colore">
             {COLORI.map((x) => (
-              <li><a class="scheda-colore" href={`/vera-${x.id}`} style={`--c:${x.hex}`} aria-current={x.id === id ? 'page' : undefined}><span class="punto" aria-hidden="true"></span>{x.nome}</a></li>
+              <li><a class="scheda-colore" href={`/vera-${x.id}`} style={`--c:${x.hex}`} aria-current={x.id === id ? 'page' : undefined}>{x.nome}</a></li>
             ))}
           </ul>
         </div>
@@ -139,7 +99,7 @@ const fotoSituazione = FOTO_SITUAZIONE[id];
           <p class="totale"><span class="voce piccolo">Totale</span><span class="prezzo" data-totale aria-live="polite">{euro(PREZZI.dispositivo)}</span></p>
         </div>
 
-        <button type="submit" class="pulsante pulsante--blocco">Aggiungi al carrello<span class="freccia"><Icona nome="freccia" /></span></button>
+        <button type="submit" class="pulsante pulsante--blocco">Aggiungi al carrello</button>
         <p class="esito piccolo" role="status" data-esito></p>
       </form>
 
@@ -150,19 +110,17 @@ const fotoSituazione = FOTO_SITUAZIONE[id];
         <li>Negozio simulato: nessun ordine parte e non ti chiediamo mai i dati della carta.</li>
       </ul>
     </div>
-  </section>
-
-  <!-- 2. VERA in 3D al centro, su bianco: si gira con il cursore; il mouse la inclina su tutta la sezione (id = zona) -->
-  <section class="sezione scheda-3d-sezione" id="scheda-3d" aria-labelledby="h-girala" style={`--c:${c.hex}`}>
-    <div class="wrap scheda-3d">
-      <h2 id="h-girala">Girala</h2>
-      <Vera3DGirevole colore={id} id="scheda-3d" />
     </div>
   </section>
 
+  <!-- 2. il cursore gira il modello; il mouse lo inclina su tutta la sezione (id = zona) -->
+  <section class="man man--medio" id="scheda-3d" aria-labelledby="h-girala" style={`--c:${c.hex}`}>
+    <div class="man-colore"><Segno /><div class="man-testo"><h2 id="h-girala" class="man-titolo" style="--lettere:6">Girala</h2></div></div>
+    <div class="man-foto"><Vera3DGirevole colore={id} id="scheda-3d" /></div>
+  </section>
+
   <!-- 3. dettagli -->
-  <section class="sezione dettagli-sezione" aria-labelledby="h-dettagli">
-    <div class="wrap griglia">
+  <section class="dettagli-sezione" aria-labelledby="h-dettagli">
       <h2 id="h-dettagli" class="dettagli-titolo">Dettagli</h2>
       <div class="dettagli">
         <details open>
@@ -195,131 +153,88 @@ const fotoSituazione = FOTO_SITUAZIONE[id];
           </div>
         </details>
       </div>
-    </div>
   </section>
 
-  <!-- 4. tre foto di VERA in situazione: fila che scorre con dito, rotella e frecce al telefono, tre colonne su computer.
-       La pedana ha il fondo generato con AI e corretto al colore del brand, il dispositivo è il render vero
-       (VERA_libreria/02_prodotto/fondi-generati/PROVENIENZA.md). -->
-  <section class="sezione scheda-foto-sezione" aria-labelledby="h-foto">
-    <div class="wrap">
-      <div class="testa-sezione">
-        <h2 id="h-foto">In foto</h2>
-      </div>
-      <ul class="fila scheda-foto-fila" tabindex="0" aria-label={`Foto di VERA ${c.nome} in situazione`}>
-        {fotoSituazione.map((f) => (
-          <li class:list={['scheda-foto', { 'scheda-foto--ritratto': f.ritratto }]}>
-            <img src={f.src} srcset={f.srcset} sizes={f.srcset ? '(max-width: 760px) 80vw, 33vw' : undefined} alt={f.alt} width={f.w} height={f.h} loading="lazy" decoding="async" style={f.pos ? `object-position:${f.pos}` : undefined} />
-          </li>
-        ))}
-      </ul>
-    </div>
+  <!-- 4. le persone con questo colore, foto attaccate. La pedana ha il fondo generato con AI e corretto al colore del brand,
+       il dispositivo è il render vero (VERA_libreria/02_prodotto/fondi-generati/PROVENIENZA.md). -->
+  <section aria-labelledby="h-foto">
+    <h2 id="h-foto" class="sr">In foto</h2>
+    <ul class="scheda-foto">
+      <li><img src={`/img/scheda/${id}-pedana.webp`} alt={`VERA ${c.nome} su una pedana, su fondo ${c.nome.toLowerCase()}`} width="928" height="1152" loading="lazy" decoding="async" /></li>
+      {persone.map((p) => <li><Foto nome={p.foto} alt={p.alt} sizes="(max-width: 760px) 50vw, 25vw" /></li>)}
+    </ul>
   </section>
 </Base>
 
 <style>
   /* ---------- 1. primo schermo ---------- */
-  .scheda { padding-block: clamp(24px, 4vw, 56px) clamp(64px, 8vw, 112px); align-items: start; }
-  .scheda-palco { grid-column: span 7; }
-  .scheda-info { grid-column: span 5; min-width: 0; }
-  @media (min-width: 1024px) {
-    .scheda-palco { position: sticky; top: calc(var(--testata-reale, var(--testata)) + 16px); }
-  }
-
-  /* la teca a capsula comune (.cornice-arco, 4:5) misurata sulla larghezza: sul computer lascia nel primo schermo
-     anche la fila delle miniature (circa 140 px), al telefono non supera la larghezza utile */
-  .palco-arco {
-    width: min(100%, 600px, max(280px, (100svh - var(--testata-reale, var(--testata)) - 48px - 140px) * 0.8));
-    margin-inline: auto; padding: clamp(16px, 4vw, 48px);
-  }
-  .scheda-vista-grande { transition: opacity 200ms ease; }
+  .scheda { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .scheda-palco { position: sticky; top: var(--testata-reale, var(--testata)); height: calc(100svh - var(--testata-reale, var(--testata))); min-height: 440px; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--fondo-foto); }
+  .scheda-vista-grande { width: 100%; height: 100%; min-height: 0; object-fit: contain; padding: clamp(16px, 4svh, 48px); transition: opacity 200ms ease; }
   .scheda-vista-grande.is-cambia { opacity: 0; }
+  .scheda-miniature { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* le viste sono tre caselle attaccate: quella scelta prende il colore del dispositivo */
+  .scheda-miniatura { display: block; width: 100%; height: clamp(84px, 15svh, 130px); padding: 10px; border: 0; background: #e6e6e6; transition: background-color 160ms ease; }
+  .scheda-miniatura img { width: 100%; height: 100%; object-fit: contain; }
+  .scheda-miniatura[aria-pressed='true'] { background: var(--c); }
+  @media (hover: hover) and (pointer: fine) { .scheda-miniatura:not([aria-pressed='true']):hover { background: #d6d6d6; } }
+  .scheda-miniatura:focus-visible { outline: 3px solid var(--nero); outline-offset: -5px; }
 
-  /* miniature: tre piccole teche; quella scelta ha un anello nero (mai il colore del brand come stato sul bianco) */
-  .scheda-miniature { list-style: none; display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
-  .scheda-miniatura { display: block; padding: 4px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; }
-  .scheda-miniatura-arco { width: clamp(56px, 7vw, 76px); padding: 10% 6%; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06); transition: box-shadow 160ms ease; }
-  .scheda-miniatura[aria-pressed='true'] .scheda-miniatura-arco { box-shadow: 0 0 0 2px var(--bianco), 0 0 0 4px var(--nero); }
-  @media (hover: hover) and (pointer: fine) {
-    .scheda-miniatura:not([aria-pressed='true']):hover .scheda-miniatura-arco { box-shadow: 0 0 0 2px var(--bianco), 0 0 0 3px #9a9a9a; }
-  }
-  .scheda-miniatura:active .scheda-miniatura-arco { background: color-mix(in srgb, var(--c) 40%, var(--bianco)); }
-  .scheda-miniatura:focus-visible { outline: 3px solid var(--nero); outline-offset: 2px; }
+  .scheda-info { min-width: 0; }
+  .scheda-colore-pieno { container-type: inline-size; display: grid; gap: clamp(28px, 7svh, 72px); padding: clamp(24px, 5svh, 56px) clamp(20px, 4vw, 64px) clamp(20px, 3.5svh, 36px); background: var(--c); }
+  .scheda-info h1 { font-size: min(18cqi, 8rem); letter-spacing: -0.04em; line-height: 0.9; }
+  .scheda-prezzo { font: 700 clamp(1.5rem, 2.4vw, 2.25rem)/1 var(--f-titoli); letter-spacing: -0.02em; margin: 18px 0 8px; }
+  .scheda-frase { font-weight: 500; }
+  .scheda-acquisto { padding: clamp(24px, 3vw, 48px) clamp(20px, 4vw, 64px) clamp(40px, 5vw, 80px); max-width: 720px; }
 
-  .percorso ol { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--voce); margin-bottom: 8px; }
-  .percorso li + li::before { content: '/'; margin-right: 8px; }
-  .percorso a { display: inline-flex; align-items: center; min-height: 44px; }
-  @media (hover: hover) and (pointer: fine) { .percorso a:hover { color: var(--nero); } }
-
-  .scheda-info h1 { font-size: clamp(2.5rem, 5vw, 4.5rem); }
-  .scheda-prezzo { font-family: var(--f-titoli); font-weight: 700; font-size: clamp(1.25rem, 2vw, 1.75rem); letter-spacing: -0.02em; margin: 16px 0 8px; }
-  .scheda-frase { color: var(--voce); max-width: 44ch; }
-
-  .acquisto { margin-top: 32px; display: grid; gap: 28px; }
+  .acquisto { display: grid; gap: 28px; }
   .etichetta { font-weight: 600; font-size: 0.9375rem; margin-bottom: 12px; display: block; }
-
-  /* schede colore sul bianco, un po' più piccole che sulla fascia, con il pallino del colore */
-  .scheda-colori { list-style: none; }
-  .scheda-colori .scheda-colore { gap: 10px; min-height: 44px; padding: 0 18px 0 14px; font-size: 1.125rem; }
-  .punto { width: 14px; height: 14px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15); flex: none; }
-  .scheda-colore[aria-current='page'] .punto { box-shadow: none; }
-  .scheda-colore:active { background: rgba(0, 0, 0, 0.16); }
-  .scheda-colore[aria-current='page']:active { background: var(--nero); }
+  /* i quattro colori sono quattro campi pieni; quello di questa pagina è nero */
+  .scheda-colori { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-radius: var(--r); overflow: hidden; }
+  .scheda-colori .scheda-colore { display: flex; width: 100%; background: var(--c); padding: 0 6px; min-height: 60px; font-size: clamp(1rem, 1.4vw, 1.25rem); }
+  .scheda-colori .scheda-colore[aria-current='page'] { background: var(--nero); color: var(--c); }
+  @media (hover: hover) and (pointer: fine) { .scheda-colori .scheda-colore:not([aria-current]):hover { background: color-mix(in srgb, var(--c) 82%, var(--nero)); } }
 
   .fila-quantita { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
   .passo { display: flex; align-items: center; gap: 8px; }
   .passo input {
-    width: 64px; min-height: 44px; text-align: center; border: 1.5px solid var(--bordo-campo); border-radius: 10px;
+    width: 64px; min-height: 44px; text-align: center; border: 1.5px solid var(--bordo-campo); border-radius: var(--r);
     font-size: 1rem; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield;
   }
   .passo input::-webkit-inner-spin-button, .passo input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   .passo input:focus { outline: 2px solid var(--nero); outline-offset: 1px; border-color: var(--nero); }
   .totale { display: grid; justify-items: end; gap: 2px; margin: 0; }
-  .totale .prezzo { font-family: var(--f-titoli); font-weight: 700; font-size: clamp(1.25rem, 2vw, 1.75rem); letter-spacing: -0.02em; }
+  .totale .prezzo { font: 700 clamp(1.75rem, 2.6vw, 2.5rem)/1 var(--f-titoli); letter-spacing: -0.02em; }
   .esito { min-height: 1.45em; margin-top: -16px; }
-
-  .note { list-style: none; display: grid; gap: 6px; margin-top: 24px; color: var(--voce); }
-
-  /* ---------- 2. 3D da girare, al centro su bianco ---------- */
-  .scheda-3d-sezione { border-top: 1px solid var(--grigio-2); }
-  .scheda-3d { display: grid; justify-items: center; gap: clamp(20px, 3vw, 36px); text-align: center; }
-  /* il 3D prende la larghezza della teca della home, non quella del contenuto (28/11/2026) */
-  .scheda-3d :global(.girevole) { width: 100%; }
+  .note { list-style: none; display: grid; gap: 6px; margin-top: 12px; color: var(--voce); }
 
   /* ---------- 3. dettagli ---------- */
-  .dettagli-sezione { padding-top: 0; }
-  .dettagli-titolo { grid-column: 1 / span 4; }
-  .dettagli { grid-column: 6 / span 7; border-top: 1px solid var(--grigio-2); }
-  details { border-bottom: 1px solid var(--grigio-2); }
+  .dettagli-sezione { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-block: clamp(48px, 7vw, 112px); }
+  .dettagli-titolo { padding-inline: var(--margine); font-size: clamp(3rem, 7.5vw, 7rem); letter-spacing: -0.04em; line-height: 0.88; }
+  .dettagli { padding-inline: clamp(20px, 4vw, 64px); min-width: 0; }
+  details { border-bottom: 2px solid var(--nero); }
   summary {
-    display: flex; align-items: center; justify-content: space-between; min-height: 64px;
-    font-family: var(--f-titoli); font-weight: 700; font-size: clamp(1.125rem, 1.6vw, 1.375rem); letter-spacing: -0.02em;
-    cursor: pointer; list-style: none;
+    display: flex; align-items: center; justify-content: space-between; min-height: 72px;
+    font: 700 clamp(1.375rem, 2.2vw, 2rem)/1.1 var(--f-titoli); letter-spacing: -0.03em; cursor: pointer; list-style: none;
   }
+  details:first-child summary { min-height: 0; padding-bottom: 20px; }
   summary::-webkit-details-marker { display: none; }
-  summary::after { content: '+'; font-family: var(--f-testo); font-size: 1.5rem; font-weight: 400; }
+  summary::after { content: '+'; font-size: 2rem; line-height: 1; }
   details[open] summary::after { content: '−'; }
-  @media (hover: hover) and (pointer: fine) { summary:hover { color: #333; } }
-  .dettagli-corpo { padding-bottom: 24px; max-width: 60ch; }
+  .dettagli-corpo { padding-bottom: 28px; max-width: 62ch; }
   .elenco { padding-left: 1.2em; display: grid; gap: 4px; }
-  .esploso { margin-top: 20px; border-radius: var(--r); background: var(--grigio-1); width: 100%; }
+  .esploso { margin-top: 20px; background: var(--fondo-foto); width: 100%; }
 
-  /* ---------- 4. foto in situazione ---------- */
-  .scheda-foto-sezione { padding-top: 0; }
-  .scheda-foto-fila { list-style: none; gap: 20px; padding: 4px 4px 12px; }
-  .scheda-foto { border-radius: 16px; overflow: hidden; background: var(--grigio-1); }
-  .scheda-foto img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
-  /* i ritratti sono scontornati su bianco: si vedono interi */
-  .scheda-foto--ritratto { background: var(--bianco); }
-  .scheda-foto--ritratto img { object-fit: contain; }
-  @media (min-width: 761px) {
-    .scheda-foto-fila { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
-  }
+  /* ---------- 4. foto ---------- */
+  .scheda-foto { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--fondo-foto); }
+  .scheda-foto :global(img) { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 0; }
 
-  @media (max-width: 1023px) {
-    .scheda-palco, .scheda-info, .dettagli-titolo, .dettagli { grid-column: auto; }
-    /* al telefono la teca prende la larghezza utile, senza superare il 60% dell'altezza */
-    .palco-arco { width: min(100%, 60svh * 0.8); }
+  @media (max-width: 860px) {
+    .scheda, .dettagli-sezione { grid-template-columns: minmax(0, 1fr); }
+    .scheda-palco { position: static; height: 56svh; min-height: 380px; }
+    .scheda-foto { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dettagli-titolo { margin-bottom: 28px; }
+    .dettagli { padding-inline: var(--margine); }
   }
 </style>
 

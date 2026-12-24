@@ -1,18 +1,18 @@
 ---
 /**
  * VERA in 3D che si gira con un cursore (28/11/2026, richiesta di Jacopo: «modello 3D che si può girare con uno slider»).
- * Il modello sta in una teca a capsula; sotto, un cursore nativo (input range) da -180° a 180°: funziona con mouse,
+ * Il modello riempie lo spazio che gli dà la pagina, senza cornici; sotto, un cursore nativo (input range) da -180° a 180°: funziona con mouse,
  * dito e frecce della tastiera, e resta attivo col movimento ridotto perché lo muove chi guarda.
  * Il cursore del mouse continua a inclinare il modello (LEZIONI: il 3D reagisce al cursore) dentro la zona indicata.
  * Per cambiare colore da fuori: elemento [data-vera3d] dentro questo componente, proprietà .visore.impostaColore(nome).
- * Props: colore iniziale, id univoco, zona (id dell'elemento in cui il mouse inclina il modello), vetro (teca senza riempimento, sopra il colore).
+ * Props: colore iniziale, id univoco, zona (id dell'elemento in cui il mouse inclina il modello).
  */
 import Vera3D from './Vera3D.astro';
-interface Props { colore?: 'azzurro' | 'fucsia' | 'giallo' | 'lime'; id: string; zona?: string; vetro?: boolean; class?: string }
-const { colore = 'fucsia', id, zona, vetro = false, class: classe = '' } = Astro.props;
+interface Props { colore?: 'azzurro' | 'fucsia' | 'giallo' | 'lime'; id: string; zona?: string; class?: string }
+const { colore = 'fucsia', id, zona, class: classe = '' } = Astro.props;
 ---
 <div class:list={['girevole', classe]} data-girevole>
-  <div class:list={['cornice-arco', 'girevole-teca', { 'cornice-arco--vetro': vetro }]}>
+  <div class="girevole-palco">
     <Vera3D colore={colore} zona={zona ?? id} />
   </div>
   <div class="girevole-comandi">
@@ -22,8 +22,8 @@ const { colore = 'fucsia', id, zona, vetro = false, class: classe = '' } = Astro
 </div>
 
 <style>
-  .girevole { display: grid; justify-items: center; gap: clamp(16px, 2vw, 24px); }
-  .girevole-teca { width: min(100%, 460px); padding: 6% 4%; }
+  .girevole { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: clamp(8px, 1.4vw, 20px); width: 100%; height: 100%; padding: clamp(16px, 2.5vw, 40px); }
+  .girevole-palco { width: 100%; min-height: 0; }
   .girevole-comandi[hidden] { display: none; }
   .girevole-comandi { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; width: min(100%, 460px); }
   .girevole-etichetta { font: 700 clamp(1.125rem, 1.6vw, 1.375rem)/1 var(--f-titoli); letter-spacing: -0.02em; white-space: nowrap; }

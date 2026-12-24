@@ -6,7 +6,6 @@
  * Sotto, come nelle teste delle altre pagine: h1 piccolo, la frase e i due pulsanti. Tutto nero sul fucsia. Non indicizzata.
  */
 import Base from '../layouts/Base.astro';
-import Icona from '../components/Icona.astro';
 ---
 <Base titolo="Pagina non trovata: VERA" descrizione="La pagina che cercavi non esiste o è stata spostata. Torna alla home o vai ad Acquista." noindex>
   <section class="nt" aria-labelledby="h-nontrovata">
@@ -18,7 +17,7 @@ import Icona from '../components/Icona.astro';
       <div class="nt-azione">
         <p class="nt-frase">Forse non è mai esistita, forse si è spostata. Niente panico, non lo diciamo a nessuno.</p>
         <div class="fila-pulsanti">
-          <a class="pulsante" href="/">Torna alla home<span class="freccia"><Icona nome="freccia" /></span></a>
+          <a class="pulsante" href="/">Torna alla home</a>
           <a class="pulsante pulsante--secondario" href="/negozio">Acquista</a>
         </div>
       </div>

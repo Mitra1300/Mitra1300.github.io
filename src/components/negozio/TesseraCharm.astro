@@ -1,0 +1,53 @@
+---
+/**
+ * Un charm nello scaffale: i tre fotografati stanno su grigio, gli altri cinque sono la loro frase nel colore della faccina
+ * (non hanno ancora una foto vera). `azioni` aggiunge i comandi (pagina Charm); senza, tutta la tessera porta a /charm.
+ */
+import { colore, euro, PREZZI, type Charm } from '../../data/vera';
+interface Props { charm: Charm; azioni?: boolean; subito?: boolean }
+const { charm: ch, azioni = false, subito = false } = Astro.props;
+const FACCINA: Record<string, string> = { azzurro: 'azzurra', fucsia: 'fucsia', giallo: 'gialla', lime: 'lime' };
+const FOTO: Record<string, [number, number]> = { 'charm-1': [625, 718], 'charm-2': [623, 718], 'charm-3': [613, 718] };
+const foto = FOTO[ch.id];
+---
+<li class:list={['tc', { 'tc--foto': foto, 'tc--azioni': azioni }]} id={azioni ? ch.id : undefined} style={`--c:${colore(ch.faccina).hex}`}>
+  {foto && <img src={`/img/charm-vere/${ch.id}-opaco.webp`} alt={`Charm in gomma con la faccina ${FACCINA[ch.faccina]} e la targhetta «${ch.frase}»`} width={foto[0]} height={foto[1]} loading={subito ? 'eager' : 'lazy'} decoding="async" />}
+  <div class="tc-testo">
+    {azioni
+      ? <h2 id={`t-${ch.id}`} class="tc-frase">{ch.frase}</h2>
+      : <a class="tc-frase tc-link" href={`/charm#${ch.id}`}>{ch.frase}</a>}
+    {azioni && (
+      <div class="tc-azioni">
+        <button type="button" class="pulsante" data-aggiungi-charm={ch.id} aria-describedby={`t-${ch.id}`}>Aggiungi al carrello</button>
+        <a class="link tc-aggancia" href={`/configura?charm=${ch.id}`} aria-describedby={`t-${ch.id}`}>Aggancia a una VERA</a>
+      </div>
+    )}
+    {azioni && <p class="sr">{euro(PREZZI.charm)}</p>}
+  </div>
+</li>
+
+<style>
+  .tc { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: clamp(300px, 31vw, 520px); background: var(--c); color: var(--nero); min-width: 0; }
+  .tc--foto { background: var(--fondo-foto); }
+  .tc img { flex: 1; min-height: 0; height: 0; width: 100%; object-fit: contain; object-position: 50% 0; padding: 0 12% 16px; }
+  .tc--foto { min-height: clamp(380px, 31vw, 520px); }
+  .tc--azioni { min-height: clamp(400px, 38vw, 620px); scroll-margin-top: calc(var(--testata-reale, var(--testata)) - 16px); }
+  .tc--foto.tc--azioni { min-height: clamp(560px, 44vw, 720px); }
+  .tc-testo { container-type: inline-size; padding: clamp(16px, 1.8vw, 28px); display: grid; gap: 18px; }
+  .tc--foto .tc-testo { background: var(--c); }
+  .tc:not(.tc--foto) .tc-testo { flex: 1; align-content: space-between; }
+  .tc-frase { font: 700 clamp(1.5rem, 11cqi, 3rem)/0.96 var(--f-titoli); letter-spacing: -0.035em; text-wrap: balance; }
+  .tc:not(.tc--foto) .tc-frase { font-size: clamp(2rem, 15cqi, 4rem); }
+  .tc-link::after { content: ''; position: absolute; inset: 0; }
+  .tc-link:focus-visible { outline: none; }
+  .tc:has(.tc-link:focus-visible) { outline: 4px solid var(--nero); outline-offset: -8px; }
+  @media (hover: hover) and (pointer: fine) {
+    .tc:has(.tc-link):hover .tc-testo { background: var(--nero); color: var(--c); }
+    .tc:has(.tc-link):not(.tc--foto):hover { background: var(--nero); }
+  }
+  .tc-testo { transition: background-color 200ms ease, color 200ms ease; }
+  .tc-azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
+  .tc-aggancia { display: inline-flex; align-items: center; min-height: 44px; }
+  /* arrivati da un link del negozio, il charm si riconosce dalla cornice nera */
+  .tc:target { outline: 6px solid var(--nero); outline-offset: -6px; }
+</style>
