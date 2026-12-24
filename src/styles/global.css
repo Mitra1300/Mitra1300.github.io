@@ -205,6 +205,8 @@ html { scrollbar-color: rgba(0, 0, 0, 0.35) transparent; scrollbar-width: thin; 
 /* fascia di testa senza foto: pagine da compilare e da leggere */
 .testa-fascia { background: var(--c); color: var(--nero); }
 /* fuori dal Percorso il contenuto arriva ai margini della testata e dei manifesti */
+/* .passi esce fino al bordo con 50vw, che conta anche la barra di scorrimento: si taglia qui, senza creare un contenitore che scorre */
+main:not(:has([data-percorso], .percorso)) { overflow-x: clip; }
 main:not(:has([data-percorso], .percorso)) .wrap { width: calc(100% - 2 * var(--margine)); max-width: 1600px; }
 .testa-fascia-dentro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 0; align-items: end; padding-block: clamp(32px, 5vw, 72px) clamp(24px, 3vw, 40px); }
 .testa-fascia h1 { font-size: clamp(2.5rem, 6vw, 5.5rem); letter-spacing: -0.04em; line-height: 0.92; }

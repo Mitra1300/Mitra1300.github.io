@@ -96,6 +96,7 @@ import Foto from '../components/Foto.astro';
     font: 700 1.25rem/1 var(--f-titoli); letter-spacing: -0.02em; cursor: pointer; transition: background-color 160ms ease, color 160ms ease;
   }
   .linguette button[aria-selected='true'] { background: var(--nero); color: var(--bianco); }
+  @media (max-width: 380px) { .linguette button { font-size: 1.0625rem; } }
   .linguette button:focus-visible { outline: 3px solid var(--fucsia); outline-offset: -5px; }
   .accedi-modulo { display: grid; gap: 18px; }
   .accedi-modulo[hidden] { display: none; }

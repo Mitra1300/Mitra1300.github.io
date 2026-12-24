@@ -66,7 +66,10 @@ const persone = PERSONE.filter((p) => p.colore === id);
 
     <div class="scheda-info">
       <div class="scheda-colore-pieno">
-        <Segno />
+        <div class="scheda-capo">
+          <Segno />
+          <nav aria-label="Percorso"><ol><li><a class="link" href="/negozio">Acquista</a></li><li aria-current="page">VERA {c.nome}</li></ol></nav>
+        </div>
         <div>
           <h1 id="h1-scheda">VERA {c.nome}</h1>
           <p class="scheda-prezzo prezzo">{euro(PREZZI.dispositivo)}</p>
@@ -167,6 +170,9 @@ const persone = PERSONE.filter((p) => p.colore === id);
 </Base>
 
 <style>
+  .scheda-capo { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+  .scheda-capo ol { display: flex; gap: 12px; margin: 0; padding: 0; list-style: none; font-size: 0.9375rem; font-weight: 600; }
+  .scheda-capo li + li::before { content: '/'; margin-right: 12px; }
   /* ---------- 1. primo schermo ---------- */
   .scheda { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .scheda-palco { position: sticky; top: var(--testata-reale, var(--testata)); height: calc(100svh - var(--testata-reale, var(--testata))); min-height: 440px; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--fondo-foto); overflow: hidden; }
