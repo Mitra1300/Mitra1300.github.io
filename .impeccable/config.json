@@ -30,6 +30,12 @@
         ],
         "createdAt": "2026-11-28T11:48:40.486Z",
         "reason": "Claude: pila monospazio di sistema solo per i <code> delle pagine legali (nomi tecnici come vera-carrello-v1), uso corretto del monospazio per codice"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-23T23:53:01.355Z",
+        "reason": "user confirmed: Jacopo, 24/12/2026, «il font geist ci tocca tenerlo»"
       }
     ]
   }

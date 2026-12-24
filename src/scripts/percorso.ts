@@ -171,7 +171,7 @@ const foto = (cartella: string, righe: [string, string, string][]): Passo[] => r
 const TEMPO: Passo[][] = [
   foto('img', [
     ['6.10', 'Quattro posti per le dita', 'foglio'], ['6.10', 'La cover di un telefono', 'cover'], ['16.10', 'La cover diventa scura', 'nera'],
-    ['20.10', 'Un «pager» portatile', 'pager'], ['23.10', 'Una tromba che ascolta', 'tromba'], ['27.10', 'Trasparente, nel palmo', 'fumo2'],
+    ['20.10', 'Un «pager» portatile', 'pager'], ['23.10', 'Una tromba', 'tromba'], ['27.10', 'Trasparente, nel palmo', 'fumo2'],
     ['30.10', 'Un orecchio di creta', 'creta1'], ['3.11', 'Appeso ai jeans', 'jeans'], ['6.11', 'Lucido, viola', 'viola'], ['6.11', 'In cinque colori', 'gocce'],
     ['Nov.', 'Il primo prototipo stampato', 'stampa'], ['Nov.', 'Trasparente, in blister', 'blister'], ['Dic.', 'Con il charm', 'f07'],
   ]),

@@ -65,7 +65,7 @@ spacing:
   larghezza: "1280px"
   sezione: "clamp(64px, 9vw, 128px)"
   testata: "76px"
-  testata-reale: "142px da 861 px, 76px fino a 860 px (misurata da Testata.astro)"
+  testata-reale: "76px (misurata da Testata.astro)"
 components:
   pulsante:
     backgroundColor: "{colors.nero}"
@@ -131,7 +131,7 @@ La densità è bassa: poche frasi, tutte dai testi ufficiali, e grandi aree di b
 Rifiuti confermati: la landing a schede tutte uguali, l'hero con la foto di sfondo, il dispositivo o le persone disegnati in SVG, il rosa cipria di HUSH, testi inventati o in inglese.
 
 **Key Characteristics:**
-- Pay-off gigante in CashMarket diviso attorno a una colonna centrale riservata al modello 3D.
+- VERA 3D in una riga sua e, sotto, il pay-off gigante in CashMarket su due righe centrate.
 - Bianco pieno e nero; un solo colore del brand alla volta, quello del dispositivo scelto.
 - Pillola nera con la freccia nel cerchio come unica azione principale.
 - Teche a capsula di vetro sopra la fascia di colore.
@@ -167,7 +167,7 @@ Bianco e nero come struttura, quattro colori saturi del dispositivo come materia
 ## Typography
 
 **Display Font:** CashMarket Bold Rounded (con Geist, Helvetica Neue, Arial)
-**Body Font:** Geist (con Helvetica Neue, Arial), caricato da Google Fonts, pesi 300-700
+**Body Font:** Geist (con Helvetica Neue, Arial), caricato da Google Fonts, pesi 300-700. È il font del progetto e resta (Jacopo, 24/12/2026)
 
 **Character:** un grassetto arrotondato, pieno e un po' infantile, che parla forte come un manifesto alla fermata; accanto, un grottesco neutro e preciso per tutto ciò che si legge o si usa.
 
@@ -251,7 +251,7 @@ Il titolo visivo della fascia sono le schede stesse.
 - Cerchi di 44 px nel colore `--c`, filetto interno nero al 12%; selezionato con doppio anello bianco 3 px e nero 5 px.
 
 ### Inputs / Fields
-- **Style:** etichetta sopra (Geist 600), campo di almeno 52 px, bordo #BDBDBD di 1,5 px, raggio 10 px, testo a 16 px; aiuto ed errore sotto il campo.
+- **Style:** etichetta sopra (Geist 600), campo di almeno 52 px, bordo #8A8A8A di 1,5 px (`--bordo-campo`), raggio 10 px, testo a 16 px; aiuto ed errore sotto il campo.
 - **Hover:** bordo grigio voce (`voce`); con il mouse soltanto.
 - **Focus:** bordo nero e anello nero di 2 px con 1 px di distacco.
 - **Error:** bordo e messaggio nel colore errore, messaggio in 600; gli esiti in `role="status"`.
@@ -280,7 +280,7 @@ Precisione prima dell'effetto: la stessa testa con parola gigante, ma bassa, e c
 
 ### Navigation
 - **Testata** (dal 05/12/2026, richiesta di Jacopo: «sempre hamburger oppure sticky»): barra bianca sempre visibile in alto (`position: sticky`), a ogni larghezza in tre parti: a sinistra il pulsante a pillola «Menu» con l'icona hamburger, al centro il logo (28 px), a destra l'icona dell'account (porta a `/account`, che rimanda a `/accedi` se non hai fatto l'accesso) e il carrello col contatore. Altezza misurata in `--testata-reale`.
-- **Menu**: `<dialog>` a tutto schermo in vetro, con le voci in CashMarket grande (Acquista, Come funziona, Chi siamo, Charm, Configura la tua VERA, Il mio account, Aiuto, Contatti) e un pallino fucsia sulla pagina attuale; entra e esce in dissolvenza (160/220 ms), si chiude con la X, con Esc o scegliendo una voce.
+- **Menu**: `<dialog>` a tutto schermo su bianco quasi pieno (93%), con le voci in CashMarket grande (Acquista, con sotto Configura la tua VERA e Charm; Come funziona, Chi siamo, Il percorso) e una riga piccola con Il mio account, Aiuto e Contatti, e un pallino fucsia sulla pagina attuale; entra e esce in dissolvenza (160/220 ms), si chiude con la X, con Esc o scegliendo una voce.
 - **Niente effetti sulle scritte** (05/12/2026, richiesta di Jacopo): parole giganti, titoli e pay-off sono fermi. L'unico movimento è una dissolvenza leggerissima dell'intero blocco (`section` dentro `main`) quando entra sullo schermo scorrendo: opacità da 0 a 1 in 600 ms, solo per i blocchi che all'apertura sono sotto lo schermo (classi `is-dissolvi-attesa` e `is-dissolvi`, script in `Base.astro`). Resta anche col movimento ridotto, perché è guidata dallo scorrimento.
 - **Piè di pagina** nero: logo fucsia, pay-off in CashMarket, quattro colonne di link (fucsia al passaggio), nota legale sul progetto speculativo e sul negozio simulato.
 
@@ -312,7 +312,7 @@ Tutte le immagini vengono dalla libreria `../VERA_libreria/` (indice in `../VERA
 ## Do's and Don'ts
 
 ### Do:
-- **Do** tenere la colonna centrale del 34% libera per VERA 3D e mettere le parole solo nelle colonne laterali; al telefono, sopra e sotto il modello.
+- **Do** tenere per VERA 3D una riga sua sopra il pay-off, senza parole sotto o ai lati, a ogni larghezza.
 - **Do** misurare la tipografia gigante in `cqi` sul suo contenitore.
 - **Do** usare la pillola nera con la freccia nel cerchio per l'azione principale di ogni sezione, una sola per sezione.
 - **Do** colorare la fascia con la sola variabile `--c` e tenere nero tutto ciò che ci sta sopra.
@@ -326,7 +326,7 @@ Tutte le immagini vengono dalla libreria `../VERA_libreria/` (indice in `../VERA
 ### Don't:
 - **Don't** mettere sottolineature decorative su titoli, immagini, render, charm, poster o pulsanti, né sottolineature animate.
 - **Don't** usare `scale` o rimbalzi alla pressione.
-- **Don't** spegnere col movimento ridotto le interazioni guidate dall'utente; si spengono solo autoplay, oscillazioni, fluttuazioni, entrate, parallasse e scroll agganciato. Unica eccezione voluta da Jacopo (28/11/2026): i titoli che si scrivono restano attivi.
+- **Don't** spegnere col movimento ridotto le interazioni guidate dall'utente; si spengono solo autoplay, oscillazioni, fluttuazioni, entrate, parallasse e scroll agganciato.
 - **Don't** lasciare che il modello 3D o un charm copra un testo, a nessuna larghezza.
 - **Don't** usare fucsia, lime, giallo o azzurro come colore di pulsanti o link sul bianco.
 - **Don't** usare CashMarket con spaziatura più stretta di -0,04 em né in un peso diverso dal grassetto.

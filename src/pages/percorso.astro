@@ -27,7 +27,7 @@ const mondo = [
 ];
 // indice fermo sotto la testata: la pagina è lunga oltre venti schermate, da qui si salta e si vede dove si è
 const indice = [
-  ['bacheca', 'Era già lì'], ['prove', 'Sette volte'], ['tempo', 'La macchina del tempo'], ['logo', 'Il logo'], ['schermo', 'Lo schermo'],
+  ['bacheca', 'I post-it'], ['prove', 'Sette volte'], ['tempo', 'La macchina del tempo'], ['logo', 'Il logo'], ['schermo', 'Lo schermo'],
   ['colori', 'Il modello 3D'], ['campagna', 'La campagna e il negozio'], ['film', 'Il film'], ['muro', '368 slide'],
 ];
 ---
@@ -57,8 +57,8 @@ const indice = [
     <!-- 1. La board del primo giorno, ridisegnata dai testi originali -->
     <section id="bacheca" aria-labelledby="pc-h-bacheca">
       <div class="pc-sez pc-sez--attaccata">
-        <h2 id="pc-h-bacheca">Era già lì</h2>
-        <p class="pc-intro">Settembre, primo giorno: 85 post-it attorno a una parola. Trascina la bacheca, oppure vai dritto a quelli che contano.</p>
+        <h2 id="pc-h-bacheca">85 post-it, una parola</h2>
+        <p class="pc-intro">Settembre, primo giorno. Trascina la bacheca, oppure vai dritto a quelli che contano.</p>
         <div class="pc-fila">
           <button type="button" class="pc-pill pc-lime" data-pc-vai="linguaggio">Linguaggio, espressione</button>
           <button type="button" class="pc-pill pc-giallo" data-pc-vai="linguistica">Linguistica</button>
@@ -91,7 +91,7 @@ const indice = [
           <div>
             <p class="pc-nota">{p.nota}</p>
             <p class="pc-fonte">{p.fonte}</p>
-            <p class="pc-poi">{p.poi}</p>
+            {p.poi && <p class="pc-poi">{p.poi}</p>}
           </div>
         </div>
         <button type="button" class="pc-tieni" aria-expanded="false"><i></i><span>Tieni premuto</span><span class="sr">: la nota della revisione</span></button>
