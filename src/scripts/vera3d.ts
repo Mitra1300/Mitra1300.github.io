@@ -178,7 +178,7 @@ export function creaVisore(o: OpzioniVisore): Visore {
     const w = contenitore.clientWidth, h = contenitore.clientHeight, { alto, altezza } = racconto.area();
     if (!w || !h || altezza <= 0) return;
     const tan = Math.tan((camera.fov * Math.PI) / 360);
-    const riposoZ = Math.max(altezzaModello / 0.9 / (altezza / h), larghezzaModello / 0.8 / (w / h)) / 2 / tan;
+    const riposoZ = Math.max(altezzaModello / 0.92 / (altezza / h), larghezzaModello / 0.8 / (w / h)) / 2 / tan;
     const e = morbido((avanz - 0.06) / 0.94), verso = morbido(avanz / 0.7);
     // la distanza dallo schermo scende in proporzione: l'avvicinamento sembra costante
     // e si ferma appena il disco nero (raggio circa 18 mm) copre anche gli angoli: su telefono e computer il buio arriva allo stesso punto
